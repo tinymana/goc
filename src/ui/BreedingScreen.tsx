@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import gameData from '../data';
+import { isProven } from '../game/bloodlines';
 import {
   KENNEL_RULES as K, ATTR_LABEL, breed, breedingCheck, breedingForm, findDog, kennel, litterBoost, rareOutlook, studFee, useKennel, type KennelDog, type KennelState, type PendingLitter,
 } from '../game/kennel';
@@ -47,7 +48,7 @@ function Picker({ title, dogs, value, onPick, note }: { title: string; dogs: Ken
         <button key={d.id} className={`dog-row ${value === d.id ? 'selected' : ''}`} onClick={() => onPick(d.id)}>
           <CoatSwatch look={d.look} size={30} />
           <div className="dog-row-main">
-            <strong>{d.name}</strong>
+            <strong>{d.name}{isProven(kennel.getState(), d.id) && <span className="proven-badge" title="Proven parent: offspring have won titles or races. Adds to a litter's breeding form.">⭐ PROVEN</span>}</strong>
             <span>{ageLabel(d.ageMonths)} · {d.origin === 'stud' ? `Stud fee ${studFee(d)} cr` : d.status === 'retired' ? 'Retired' : gameData.styles[d.runningStyle].name}</span>
           </div>
           <span className="dog-row-rating" title="Genetic potential (scouted)">{stars(overallPotential(d.potentials))}</span>

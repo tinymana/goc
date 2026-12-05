@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useKennel, type KennelDog } from '../game/kennel';
+import { bloodlines, dynastyDepth, type Line } from '../game/bloodlines';
+import BL from '../data/bloodlines.json';
 import { fame, inductees, kennelRecords, legendsInWaiting, trophyCabinet } from '../game/hall';
 import { gradeOf, gradeInfo, titleName } from '../game/racing';
 import H from '../data/hall.json';
@@ -10,7 +12,7 @@ import type { Call } from '../game/announcer';
 // The Hall of Fame (docs/HALL_OF_FAME.md): your kennel's legends on brass plaques, the trophy room
 // with every championship you've won, and the kennel record book. One per career save.
 
-type Tab = 'hall' | 'trophies' | 'records';
+type Tab = 'hall' | 'trophies' | 'records' | 'lines';
 
 export function HallScreen({ onBack }: { onBack: () => void }) {
   const k = useKennel();
@@ -40,7 +42,7 @@ export function HallScreen({ onBack }: { onBack: () => void }) {
         </div>
       </div>
       <div className="hall-tabs" role="tablist">
-        {([['hall', '⭐ LEGENDS'], ['trophies', '🏆 TROPHY ROOM'], ['records', '📜 RECORDS']] as const).map(([id, label]) => (
+        {([['hall', '⭐ LEGENDS'], ['trophies', '🏆 TROPHY ROOM'], ['records', '📜 RECORDS'], ['lines', '🧬 BLOODLINES']] as const).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={`venue-chip ${tab === id ? 'on' : ''}`} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -87,6 +89,7 @@ export function HallScreen({ onBack }: { onBack: () => void }) {
             ))}
           </div>
         )}
+        {tab === 'lines' && <Bloodlines />}
         {tab === 'records' && (
           <>
             <div className="panel record-totals">
@@ -131,3 +134,39 @@ function Plaque({ dog, waiting }: { dog: KennelDog; waiting?: boolean }) {
     </div>
   );
 }
+
+function Bloodlines() {
+  const k = useKennel();
+  const { sires, dams } = bloodlines(k);
+  const depth = dynastyDepth(k);
+  const table = (title: string, lines: Line[]) => (
+    <div className="panel record-book">
+      <h3 className="hall-sub">{title}</h3>
+      {lines.length === 0 ? <p className="fine">No offspring racing yet.</p> : lines.slice(0, 12).map((l, i) => (
+        <div key={l.id} className="line-row">
+          <span className="standing-pos">{i + 1}</span>
+          {l.look ? <CoatSwatch look={l.look} size={24} /> : <span />}
+          <div className="standing-who">
+            <b>{l.name}{l.proven && <span className="proven-badge">⭐ PROVEN</span>}</b>
+            <span>{l.stud ? 'Stud book' : l.mine ? 'Your kennel' : 'Registry'} · {l.offspring} pup{l.offspring === 1 ? '' : 's'} · {l.winners} winner{l.winners === 1 ? '' : 's'}{l.best ? ` · best: ${l.best}` : ''}</span>
+          </div>
+          <span className="standing-stat">{l.wins} W{l.titles ? ` · 🏆${l.titles}` : ''}{l.hall ? ` · ⭐${l.hall}` : ''}</span>
+          <em>{l.score}</em>
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      <div className="panel record-totals">
+        <div><b>{depth}</b><span>Generations bred</span></div>
+        <div><b>{sires.filter((l) => l.proven).length + dams.filter((l) => l.proven).length}</b><span>Proven parents</span></div>
+        <div><b>+{Math.round(BL.provenBonus * 100)}%</b><span>Form per proven parent</span></div>
+      </div>
+      <p className="fine">Line score: {BL.score.win} a win, {BL.score.title} a title, {BL.score.hall} a Hall of Famer, and grandchildren count too. A parent is Proven once its pups have won a title, or {BL.provenWinners} of them have won races; proven parents give their litters better breeding form (better pups, and better odds of a rare coat).</p>
+      {table('TOP SIRES', sires)}
+      {table('TOP DAMS', dams)}
+    </>
+  );
+}
+

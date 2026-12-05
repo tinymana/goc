@@ -1,0 +1,8 @@
+{
+  "_doc": "Bloodline rankings (game/bloodlines.ts, docs/BLOODLINES.md). A parent's line score = offspring wins x win + titles x title + Hall of Famers x hall, plus grandchildren at grandShare. A parent is Proven once its offspring have won provenTitles titles or it has provenWinners different winners; a proven parent adds provenBonus to a litter's breeding form (capped at 1), so building a winning line pays off in better pups and rare coats.",
+  "score": { "win": 1, "title": 10, "hall": 25 },
+  "grandShare": 0.35,
+  "provenTitles": 1,
+  "provenWinners": 3,
+  "provenBonus": 0.06
+}
