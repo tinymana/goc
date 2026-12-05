@@ -77,6 +77,17 @@ export class Announcer {
     return this.recorded.has(id) ? id : null;
   }
 
+  /** The raceway's own version of a category (intro_neonSands…), if it has one Barry can say. */
+  private local(base: 'intro' | 'lull'): Category | null {
+    const id = this.setup?.trackId;
+    if (!id || id === 'palmValley') return null;
+    const cat = `${base}_${id}` as Category;
+    const lines = A.lines[cat] as string[] | undefined;
+    if (!lines?.length) return null;
+    if (this.recorded && !lines.some((_, i) => this.clipFor(cat, i, null))) return null;
+    return cat;
+  }
+
   private pick(cat: Category, trap: number | null): number {
     const lines = A.lines[cat] as string[];
     const recent = this.used.get(cat) ?? [];
@@ -223,7 +234,7 @@ export class Announcer {
     if (phase === 'countdown') {
       if (!this.introDone) {
         this.introDone = true;
-        this.push(this.make('intro', 0, t));
+        this.push(this.make(this.local('intro') ?? 'intro', 0, t));
         this.queue[this.queue.length - 1].priority = 2; // let him finish his hello
         // A rare coat in the field gets a mention (text and device voice; not in the recorded set).
         const rare = this.setup?.entries.find((e) => e.dog.look?.rare);
@@ -257,7 +268,8 @@ export class Announcer {
       this.lastOrder = t;
       if (this.lulls < 1 && quiet > 3.5 && Math.random() < 0.3) {
         this.lulls++;
-        this.push(Math.random() < 0.4 ? this.story(t) : this.make('lull', 0, t));
+        const local = this.local('lull');
+        this.push(Math.random() < 0.4 ? this.story(t) : this.make(local && Math.random() < 0.4 ? local : 'lull', 0, t));
       } else {
         this.push(this.make('order', 0, t, { 1: order[0].trap, 2: order[1].trap, 3: order[2].trap, last: order[order.length - 1].trap }));
       }

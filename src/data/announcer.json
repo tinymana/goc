@@ -105,7 +105,13 @@
       "champFinal": 3,
       "champThrough": 2,
       "titleWon": 3,
-      "promoted": 2
+      "promoted": 2,
+      "intro_emeraldPark": 2,
+      "intro_neonSands": 2,
+      "intro_crownPark": 2,
+      "lull_emeraldPark": 1,
+      "lull_neonSands": 1,
+      "lull_crownPark": 1
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -172,7 +178,13 @@
       "champFinal": "[shouting, thrilled]",
       "champThrough": "[cheerful]",
       "titleWon": "[roaring, emotional]",
-      "promoted": "[delighted]"
+      "promoted": "[delighted]",
+      "intro_emeraldPark": "[warm, booming]",
+      "intro_neonSands": "[warm, booming]",
+      "intro_crownPark": "[warm, booming]",
+      "lull_emeraldPark": "[conversational]",
+      "lull_neonSands": "[conversational]",
+      "lull_crownPark": "[conversational]"
     },
     "order": {
       "lead": "{a} leads,",
@@ -667,6 +679,27 @@
     "promoted": [
       "Up a grade! Your dog's moving up in the world, owner. Tougher rivals, bigger nights!",
       "Promotion! Onwards and upwards. Mind your head on the way."
+    ],
+    "intro_emeraldPark": [
+      "Good evening from Emerald Park! Green hills, long straights, and a crowd that knows its dogs. Barry Barker with you!",
+      "Welcome to Emerald Park, folks! It's lovely out here. Somebody's brought a picnic. I can smell the sandwiches."
+    ],
+    "intro_neonSands": [
+      "Welcome to Neon Sands! The lights are on, the bends come fast, and I've got my sunglasses on. At night. Barry Barker here!",
+      "Neon Sands, are you ready? It's a tight little track, so hang on to your hot dogs!"
+    ],
+    "intro_crownPark": [
+      "Good evening from grand old Crown Park! Big sweeping bends and a long run home. Barry Barker with you!",
+      "Welcome to Crown Park, the oldest track on the circuit. Mind the clock towers, they're older than me."
+    ],
+    "lull_emeraldPark": [
+      "Lovely and green here at Emerald Park. Mum says it's like a postcard. She's never been."
+    ],
+    "lull_neonSands": [
+      "All these neon lights at Neon Sands. Harold the hare thinks it's a disco."
+    ],
+    "lull_crownPark": [
+      "They say Crown Park's clock has never once been right. Like my predictions."
     ]
   },
   "rareCoatOrder": [
