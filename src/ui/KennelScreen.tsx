@@ -6,6 +6,8 @@ import {
   type ExoticId, type FoodId, type KennelDog, type KennelState,
 } from '../game/kennel';
 import { Cutscene } from './Cutscene';
+import { BarryBubble, barry } from './BarryBubble';
+import type { Call, Moment } from '../game/announcer';
 import type { Flavor } from '../sim/genetics';
 import { CoatSwatch, DogViewer, RareBadge } from './DogViewer';
 
@@ -76,6 +78,8 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
   const [renaming, setRenaming] = useState(false);
   const [intro, setIntro] = useState(() => !seenIntro());
   const [farewell, setFarewell] = useState<KennelDog | null>(null);
+  const [barryCall, setBarryCall] = useState<Call | null>(null);
+  const barrySays = (m: Moment) => setBarryCall(barry().line(m, performance.now() / 1000));
   const dog = findDog(k, sel) ?? k.dogs[0];
 
   useEffect(() => {
@@ -200,13 +204,13 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               {dog.ageMonths < K.aging.raceMinMonths && (
                 <button className="btn-ghost" onClick={() => kennel.update((s) => raiseToRacingAge(s, dog.id))} title="Prototype shortcut until the career calendar arrives">RAISE TO RACING AGE ⏩</button>
               )}
-              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) { kennel.update((s) => retire(s, dog.id, 'retired')); setFarewell(dog); } }}>RETIRE</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) { kennel.update((s) => retire(s, dog.id, 'retired')); setFarewell(dog); barrySays('retired'); } }}>RETIRE</button>
             </div>
           )}
           {dog.status === 'retired' && (
             <div className="detail-actions">
               <button className="btn-start alt" onClick={() => onBreed(dog.id)}>BREED</button>
-              <button className="btn-ghost" onClick={() => { if (confirm(`Rehome ${dog.name} with a loving family?`)) kennel.update((s) => retire(s, dog.id, 'rehomed')); }}>REHOME 🏡</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Rehome ${dog.name} with a loving family?`)) { kennel.update((s) => retire(s, dog.id, 'rehomed')); barrySays('rehomed'); } }}>REHOME 🏡</button>
             </div>
           )}
           {blockRace && dog.status === 'active' && <p className="fine warn">{blockRace}</p>}
@@ -250,7 +254,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                     <span className={`taste t${kt ?? 'x'}`}>{kt !== undefined ? TASTE_WORD[String(kt)] : '?'}</span>
                     <span className="exotic-btns">
                       <button className="btn-ghost small" disabled={k.credits < f.price} onClick={() => act((s) => buyExotic(s, f.id as ExoticId))}>BUY {f.price}</button>
-                      <button className="btn-ghost small" disabled={!have || fedToday} onClick={() => { setFeeding(false); act((s) => feedExotic(s, dog.id, f.id as ExoticId)); }}>FEED</button>
+                      <button className="btn-ghost small" disabled={!have || fedToday} onClick={() => { setFeeding(false); const r = kennel.update((s) => feedExotic(s, dog.id, f.id as ExoticId)); setToast(r.message); if (r.ok && r.taste !== undefined && r.taste !== 0) barrySays(r.taste > 0 ? 'exoticLoved' : 'exoticMeh'); }}>FEED</button>
                     </span>
                   </div>
                 );
@@ -260,6 +264,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
         </div>
       )}
       {toast && <div className="toast">{toast}</div>}
+      <BarryBubble call={barryCall} className="floating" hideAfter={9000} />
       {intro && (
         <Cutscene
           id="trainer"

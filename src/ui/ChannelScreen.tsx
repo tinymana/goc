@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
 import { COUNTDOWN_SECONDS, RaceSession } from '../game/RaceSession';
 import type { RaceSetup } from '../sim/types';
@@ -60,9 +60,15 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
   }, [setup]);
   const phase = now < times.closes ? 'betting' : now < times.raceStart ? 'closing' : 'live';
 
-  // Settle anything that's finished (including races run while you were away).
+  // Settle anything that's finished (including races run while you were away). Barry reacts to your
+  // tickets first, and saves his story for a few seconds later.
+  const betSpoke = useRef(0);
   useEffect(() => {
     const r = kennel.update((s) => settleBets(s, Date.now(), finished ?? undefined));
+    if (r.won + r.lost > 0) {
+      betSpoke.current = Date.now();
+      setTimeout(() => setBarryCall(barry().line(r.longshot ? 'pickOutsider' : r.won ? 'pickWon' : 'pickLost', Date.now() / 1000)), 400);
+    }
     if (r.won + r.lost > 0) setMsg(r.payout ? `Collected ${r.payout} credits from ${r.won} winning bet${r.won === 1 ? '' : 's'}!` : `${r.lost} bet${r.lost === 1 ? '' : 's'} lost. There's always the next race.`);
   }, [slot, finished]);
 
@@ -101,7 +107,9 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
     if (script.step < 100) setScript({ slot, step: script.step + 1, next: now + wait });
   }, [now, slot, watching]);
   useEffect(() => {
-    if (finished === slot) setTimeout(() => setBarryCall(barry().story(Date.now() / 1000)), 1500);
+    if (finished !== slot) return;
+    const t = setTimeout(() => setBarryCall(barry().story(Date.now() / 1000)), Date.now() - betSpoke.current < 2000 ? 6500 : 1500);
+    return () => clearTimeout(t);
   }, [finished, slot]);
 
   useEffect(() => {

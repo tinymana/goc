@@ -41,46 +41,46 @@
       "the {colour}"
     ],
     "voiced": {
-      "intro": 7,
-      "traps": 4,
-      "trapsOpen": 5,
-      "fastBreak": 5,
-      "slowBreak": 5,
-      "firstBend": 4,
-      "leaderChange": 6,
-      "bump": 2,
-      "checked": 3,
+      "intro": 10,
+      "traps": 6,
+      "trapsOpen": 8,
+      "fastBreak": 7,
+      "slowBreak": 6,
+      "firstBend": 6,
+      "leaderChange": 9,
+      "bump": 5,
+      "checked": 4,
       "wide": 3,
-      "overtake": 4,
-      "clear": 2,
-      "backStraight": 3,
-      "homeStraight": 4,
-      "lateCharge": 5,
-      "playerBurst": 3,
+      "overtake": 6,
+      "clear": 4,
+      "backStraight": 6,
+      "homeStraight": 6,
+      "lateCharge": 7,
+      "playerBurst": 4,
       "ignored": 3,
-      "photoFinish": 4,
-      "winner": 5,
-      "winnerPhoto": 3,
-      "winnerEasy": 3,
-      "record": 2,
-      "upset": 2,
-      "playerWin": 3,
-      "playerPlace": 2,
-      "lull": 6,
-      "after": 4,
-      "paradeOpen": 3,
+      "photoFinish": 6,
+      "winner": 8,
+      "winnerPhoto": 4,
+      "winnerEasy": 4,
+      "record": 3,
+      "upset": 4,
+      "playerWin": 6,
+      "playerPlace": 5,
+      "lull": 12,
+      "after": 8,
+      "paradeOpen": 4,
       "paradeTrap": 8,
-      "greyhoundLore": 19,
-      "palmLore": 14,
-      "barryLife": 13,
+      "greyhoundLore": 35,
+      "palmLore": 21,
+      "barryLife": 21,
       "rareCoats": 14,
-      "firstRace": 2,
-      "streak": 2,
-      "comeback": 2,
-      "veteran": 2,
-      "channelOpen": 3,
+      "firstRace": 3,
+      "streak": 3,
+      "comeback": 3,
+      "veteran": 3,
+      "channelOpen": 5,
       "channelFav": 1,
-      "channelClosing": 2,
+      "channelClosing": 4,
       "style_explosiveStarter": 2,
       "style_frontRunner": 2,
       "style_earlyPace": 2,
@@ -88,7 +88,18 @@
       "style_railSpecialist": 2,
       "style_wideRunner": 2,
       "style_lateCloser": 2,
-      "style_enduranceSpecialist": 2
+      "style_enduranceSpecialist": 2,
+      "litterBorn": 4,
+      "rarePup": 3,
+      "auctionOpen": 2,
+      "auctionDone": 3,
+      "exoticLoved": 3,
+      "exoticMeh": 2,
+      "retired": 3,
+      "rehomed": 2,
+      "pickWon": 3,
+      "pickLost": 3,
+      "pickOutsider": 2
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -138,7 +149,18 @@
       "style_railSpecialist": "[amused]",
       "style_wideRunner": "[amused]",
       "style_lateCloser": "[amused]",
-      "style_enduranceSpecialist": "[amused]"
+      "style_enduranceSpecialist": "[amused]",
+      "litterBorn": "[delighted, warm]",
+      "rarePup": "[amazed]",
+      "auctionOpen": "[brisk, cheerful]",
+      "auctionDone": "[cheerful]",
+      "exoticLoved": "[delighted]",
+      "exoticMeh": "[amused]",
+      "retired": "[warm, emotional]",
+      "rehomed": "[warm]",
+      "pickWon": "[cheerful]",
+      "pickLost": "[sympathetic, chuckling]",
+      "pickOutsider": "[shouting, delighted]"
     },
     "order": {
       "lead": "{a} leads,",
@@ -154,40 +176,53 @@
       "Palm Valley, are you ready? The dogs are ready. Harold the hare is ready. I've lost my hot dog, but I'm ready!",
       "Welcome along! Eight dogs, one hare, and one announcer who has absolutely no inside voice.",
       "Good evening! Perfect conditions, the lights are on, and somebody's left a pie in the booth. Not mine. Probably mine.",
-      "Evening, everybody! My mum Maureen is listening at home. Hi Mum! Please don't phone in this time."
+      "Evening, everybody! My mum Maureen is listening at home. Hi Mum! Please don't phone in this time.",
+      "Good evening and welcome to Palm Valley! Barry Barker in the box, Harold on the rail, and a pie in the oven. Probably burning.",
+      "Hello, hello, Palm Valley! It's Barry Barker, and tonight I've got new glasses. I can see everything. It's terrifying.",
+      "Welcome to the dogs! Barry Barker here. Mum says hello. Biscuit says nothing. She's asleep."
     ],
     "traps": [
       "They're in the traps. Harold the hare is warming up. Look at him, smug as anything.",
       "All eight loaded. Here comes Harold!",
       "The hare is running. Here it comes, here it comes...",
-      "Traps loaded, tails wagging. Harold's on his way round!"
+      "Traps loaded, tails wagging. Harold's on his way round!",
+      "They're going in. Every dog loaded, every tail up. Here comes Harold!",
+      "In the traps they go. Nice and calm. I am not calm. Here's the hare!"
     ],
     "trapsOpen": [
       "And they're away!",
       "Up go the traps, and they're off!",
       "They're off and running at Palm Valley!",
       "Away they go!",
-      "And they're off! Hold onto your hot dogs!"
+      "And they're off! Hold onto your hot dogs!",
+      "Traps up, and they're racing!",
+      "And away they go at Palm Valley!",
+      "They're off! Here we go, here we go!"
     ],
     "fastBreak": [
       "Lovely break from {a}!",
       "{a} came out of there like it heard the treat bag!",
       "Rocket start from {a}!",
       "{a} is out like a shot!",
-      "Look at {a} go! Breakfast of champions, that."
+      "Look at {a} go! Breakfast of champions, that.",
+      "{a} has flown out of the traps!",
+      "What a jump from {a}! Has it got springs on?"
     ],
     "slowBreak": [
       "Oh dear, {a} has missed the start.",
       "{a} was a bit slow away. Still finishing its sandwich, I think.",
       "{a} waved to its mum and missed the break!",
       "Slow away there for {a}. Somebody tell it we've started!",
-      "{a} has decided to let the others have a head start. Very generous."
+      "{a} has decided to let the others have a head start. Very generous.",
+      "{a} has stopped to admire the lights. Lovely, aren't they? Now run!"
     ],
     "firstBend": [
       "{a} leads them into the first bend!",
       "Into the first turn, and it's {a} in front!",
       "{a} takes them round the bend!",
-      "First bend, {a} on top!"
+      "First bend, {a} on top!",
+      "{a} gets to the bend first and slams the door!",
+      "Round the first turn, {a} has the rail!"
     ],
     "leaderChange": [
       "{a} hits the front!",
@@ -195,11 +230,17 @@
       "{a} takes it up!",
       "Hello, hello! {a} has taken over!",
       "Change at the top, {a} leads!",
-      "{a} goes past! What a move!"
+      "{a} goes past! What a move!",
+      "{a} grabs the lead! Cheeky!",
+      "Here's a twist! {a} goes to the front!",
+      "And {a} has nicked it!"
     ],
     "bump": [
       "Bit of bumping out there! Steady on!",
       "Ooh, a little argy-bargy on the bend!",
+      "Handbags on the bend! Nothing serious!",
+      "A bit of pushing and shoving in there! Manners, please!",
+      "Ooh, they've all tried to fit through the same gap!",
       "Bumping between {a} and {b}! Steady on!",
       "{a} and {b} get together. No harm done. Probably.",
       "{a} and {b} having a disagreement out there!"
@@ -207,7 +248,8 @@
     "checked": [
       "{a} has been checked in the traffic!",
       "{a} is boxed in! Nowhere to go!",
-      "{a} needs a gap, and there isn't one!"
+      "{a} needs a gap, and there isn't one!",
+      "Nowhere to go for {a}! Traffic jam on the bend!"
     ],
     "wide": [
       "{a} has gone wide. Taking the scenic route!",
@@ -218,7 +260,9 @@
       "{a} is making ground!",
       "Here's {a}, picking them off!",
       "{a} moves into the places!",
-      "{a} is on the move!"
+      "{a} is on the move!",
+      "{a} slips through on the inside!",
+      "Watch {a}! Going through the gears!"
     ],
     "order": [
       "{1} leads from {2}, with {3} third.",
@@ -230,31 +274,41 @@
     "clear": [
       "{a} has gone clear!",
       "Somebody stop {a}! It's gone clear!",
+      "{a} is clear! See you later!",
+      "{a} has opened up a gap! Bye bye!",
       "{a} is running away with it, {gap} lengths up!",
       "{a} has left them for dead. Well, for dust. {gap} lengths!"
     ],
     "backStraight": [
       "Down the back straight they go!",
       "Along the back, and the pace is hot!",
-      "Back straight, and nobody's giving an inch!"
+      "Back straight, and nobody's giving an inch!",
+      "Down the back they come, past the palm trees!",
+      "Back straight! The crowd's on its feet!",
+      "Along the far side, and it's quick, very quick!"
     ],
     "homeStraight": [
       "Into the home straight, and it's {a}!",
       "They turn for home, {a} in front!",
       "Home straight! {a}! Can it hold on?",
-      "Here's the home straight! {a} leads!"
+      "Here's the home straight! {a} leads!",
+      "They straighten up, and {a} is in charge!",
+      "Home straight, and it's {a}'s race to lose!"
     ],
     "lateCharge": [
       "Here comes {a}! Look at those legs go!",
       "{a} is flying home!",
       "{a} is finishing like a freight train!",
       "Watch out for {a}! Here it comes!",
-      "And {a} is coming late! Very late! Fashionably late!"
+      "And {a} is coming late! Very late! Fashionably late!",
+      "{a} has been saving something! Here it comes!",
+      "Don't look now, but {a} is absolutely motoring!"
     ],
     "playerBurst": [
       "{a} kicks for home!",
       "And {a} finds another gear!",
-      "There's the burst from {a}!"
+      "There's the burst from {a}!",
+      "Go on, {a}! That's the turbo!"
     ],
     "ignored": [
       "{a} isn't listening. Thinking about dinner, I reckon.",
@@ -265,41 +319,57 @@
       "Photo! Photo! I can't call it! Somebody get my glasses!",
       "It's a photo finish! Too close to call!",
       "Oh my word, they hit the line together! Photo!",
-      "Photo finish! I need a lie down. And a pie."
+      "Photo finish! I need a lie down. And a pie.",
+      "Too close! Way too close! Photo!",
+      "Noses on the line! I'm going to need that camera!"
     ],
     "winner": [
       "{a} wins it!",
       "And it's {a}! {a} wins!",
       "It's {a} at the line!",
       "{a} takes the race! What a dog!",
-      "{a} gets there!"
+      "{a} gets there!",
+      "{a} has done it!",
+      "Yes! {a}! First past the post!",
+      "{a} wins at Palm Valley! Get the kettle on!"
     ],
     "winnerPhoto": [
       "The camera says... {a}! By a whisker!",
       "And the photo gives it to {a}! By a nose. And what a nose it is!",
-      "It's {a}! I knew it all along. I did not know it all along."
+      "It's {a}! I knew it all along. I did not know it all along.",
+      "The verdict is in! {a}, by a whisker!"
     ],
     "winnerEasy": [
       "{a} wins by a street! I could park a bus in that gap!",
       "{a} cruises home! Never in doubt!",
-      "{a} wins, and it's barely broken a sweat. Do dogs sweat? Look it up, folks."
+      "{a} wins, and it's barely broken a sweat. Do dogs sweat? Look it up, folks.",
+      "{a} strolls home! Could've stopped for a sandwich on the way!"
     ],
     "record": [
       "And that's a new track record! Somebody write that down! Not on my pie!",
-      "Track record! Palm Valley has never seen anything like it!"
+      "Track record! Palm Valley has never seen anything like it!",
+      "That's a track record! Ring the bell! Somebody find the bell!"
     ],
     "upset": [
       "An upset! Nobody saw that coming! I certainly didn't!",
-      "What a shock! The form book's gone out the window!"
+      "What a shock! The form book's gone out the window!",
+      "Well, I never! That one wasn't in anybody's notebook!",
+      "An upset at Palm Valley! Somebody's form book has just burst into tears!"
     ],
     "playerWin": [
       "Owner, that's your dog! Get down to the winner's circle!",
       "Congratulations, owner! Somebody get that dog a biscuit!",
-      "That's a winner in your kennel, owner! I'd hug you, but I'm stuck in this booth."
+      "That's a winner in your kennel, owner! I'd hug you, but I'm stuck in this booth.",
+      "Owner, your dog's done it! I'm doing a little dance in the booth. You can't see it. Be grateful.",
+      "A winner for you, owner! That's one for the scrapbook.",
+      "Get in! Your dog wins, owner! Mum will be thrilled. She's basically adopted you."
     ],
     "playerPlace": [
       "A good run from your dog there, owner. Chin up, tail up!",
-      "Close, owner! Next time, next time."
+      "Close, owner! Next time, next time.",
+      "In the frame, owner! A placing's nothing to sniff at. Well. Dogs sniff at everything.",
+      "So close, owner! Give that dog a cuddle from me.",
+      "Not today, but not far off, owner. That dog's got a win in it."
     ],
     "lull": [
       "Harold the hare has never been caught, you know. Never. He's very smug about it.",
@@ -307,18 +377,29 @@
       "If anybody finds a hot dog in the commentary box, it's mine.",
       "Greyhounds sleep up to eighteen hours a day. These eight are not doing that right now.",
       "Lovely evening for it. I'm wearing my lucky socks. Both of them!",
-      "That's a fast pace. Faster than me getting to the snack bar, and that's saying something."
+      "That's a fast pace. Faster than me getting to the snack bar, and that's saying something.",
+      "Fun fact. I've never been to the beach. I'd only commentate on the seagulls.",
+      "Harold the hare is fifty yards ahead and humming. He knows. He always knows.",
+      "Somebody's waving at the box. Hello! No, I can't come down. I'm working. I've got pies up here.",
+      "My lucky socks are holding up well tonight. One's got a hole in it. That's the luck getting out.",
+      "Lovely smooth running so far. Like a good gravy.",
+      "Mum's texted again. Just a thumbs up. I'll take it."
     ],
     "after": [
       "That's the race! I'm going for a pie.",
       "What a race! My voice has gone. Mostly.",
       "Brilliant stuff at Palm Valley. Same time next race!",
-      "Right, I need a sit down. I am sitting down. I need a lie down."
+      "Right, I need a sit down. I am sitting down. I need a lie down.",
+      "And that's that! Lovely racing. I'm off to find my hot dog.",
+      "What a race. Somebody give me a minute. And a biscuit. Not Biscuit. A biscuit.",
+      "That's the end of that one. Same again soon, folks!",
+      "Phew! Brilliant stuff. My heart's still going round the first bend."
     ],
     "paradeOpen": [
       "Let's meet the runners!",
       "Here's tonight's field. Have a good look, folks.",
-      "Into the parade they come. Aren't they gorgeous?"
+      "Into the parade they come. Aren't they gorgeous?",
+      "Here they come, folks! Eight fine athletes with very serious faces."
     ],
     "paradeTrap": [
       "In trap one, in the red,",
@@ -381,7 +462,23 @@
       "Mick the Miller even starred in a film, Wild Boy, in 1934. And you can still go and see him, at the Natural History Museum at Tring.",
       "Ballyregan Bob won thirty-two races in a row, in 1985 and '86. Still the world record. I can't do thirty-two of anything in a row.",
       "When Ballyregan Bob went for win number thirty-two at Hove, they interrupted the BBC Nine O'Clock News to show the race live. Imagine that!",
-      "In Britain, most greyhound races have six runners. Here at Palm Valley we run eight, because we like a crowd."
+      "In Britain, most greyhound races have six runners. Here at Palm Valley we run eight, because we like a crowd.",
+      "Coursing's biggest event was the Waterloo Cup, first run in 1836 and named after the Waterloo Hotel in Liverpool. The first winner, a dog called Milanie, won a silver snuffbox. I'd have preferred a pie.",
+      "The man behind the Waterloo Cup, William Lynn, ran that Liverpool hotel. A few years later he started another little race you might have heard of. The Grand National.",
+      "Master McGrath started out as a small, weak Irish pup. He grew into a legend, winning the Waterloo Cup in 1868, 1869 and 1871. First dog ever to win it three times.",
+      "Master McGrath got so famous that Queen Victoria asked to meet him, at Windsor Castle. I once met the mayor. He asked me to keep it down.",
+      "In 1870, Master McGrath went through the ice into a frozen river and had to be pulled out. He lost that year. The next year he came back and won the Cup again. What a dog.",
+      "Then along came Fullerton, who went one better than Master McGrath. Four Waterloo Cups in a row, from 1889 to 1892.",
+      "The very first English Greyhound Derby was run at White City in 1927, in a stadium built for the 1908 Olympics. A brindle called Entry Badge won it, and the first thousand-pound prize in greyhound racing.",
+      "Only four greyhounds have ever won the English Derby twice. Mick the Miller, Patricias Hope, Rapid Ranger and Westmead Hawk. Very exclusive club. No dachshunds.",
+      "Westmead Hawk won the Derby in 2005 and 2006, then fathered two more Derby winners, Taylors Sky and Sidaz Jack. Now that's breeding, owners. Take notes.",
+      "Scurlogue Champ was a black dog who loved coming from miles behind. Crowds used to chant his name. And early on, believe it or not, he was swapped for a cow.",
+      "Scurlogue Champ won fifty-one of his sixty-three races and set twenty track records. Fifty-one! I've won one raffle.",
+      "Henry the Seventh, the first Tudor king, put a white greyhound on his royal coat of arms, right next to a red dragon. Greyhounds: officially posh.",
+      "Greyhounds make brilliant blood donors. Most of them have a blood type nearly any dog can take. Heroes on and off the track.",
+      "The Greyhound bus company got its name when a driver caught his bus's reflection in a shop window and thought it looked like a greyhound. Long, sleek, and occasionally late.",
+      "In Shakespeare's Henry the Fifth, the king tells his men: I see you stand like greyhounds in the slips, straining upon the start. Slips were the old coursing leads. Shakespeare knew his dogs.",
+      "The King James Bible has a greyhound among the things that are, quote, comely in going. Proverbs thirty, verse thirty-one. Comely in going. I'm having that on a T-shirt."
     ],
     "palmLore": [
       "Palm Valley Raceway's opening night, the floodlights fused, so the first race was run by car headlights. It's true. It's in the brochure.",
@@ -397,7 +494,14 @@
       "If you listen closely on the back straight, you can hear Harold humming. It's the motor. But I like to think it's Harold.",
       "First rule of Palm Valley: nobody touches Barry's lucky microphone. Second rule: see rule one.",
       "Comet Annie's great-great-granddaughter raced here last season. Same white socks. Gave me goosebumps.",
-      "Big Dot always said the track knows a champion before the owner does. I've never once seen her wrong."
+      "Big Dot always said the track knows a champion before the owner does. I've never once seen her wrong.",
+      "Harold the hare has a stunt double. His name is Gerald. We don't talk about Gerald.",
+      "Big Dot kept a notebook of every champion's favourite snack. Comet Annie's was a boiled egg, every race night. Peeled.",
+      "The old Palm Valley bell rings for every track record. Last time it rang, three pigeons moved house.",
+      "We had a streaker once. A greyhound slipped its lead in the car park and did a lap of honour. Fastest lap of the night. Didn't count.",
+      "Palm Valley's first ever winner was a dog called Lucky Sixpence. The owner spent the winnings on a new hat. We've still got the hat. It's in the trophy cabinet.",
+      "On foggy nights you can't see the back straight from the box. I call those races from the noise. Mostly right. Mostly.",
+      "Every opening night, we give Harold a fresh coat of paint and a little speech. He never says thank you."
     ],
     "barryLife": [
       "When I was a lad, I wanted to be a racing driver. Turns out I just liked shouting about fast things.",
@@ -412,7 +516,15 @@
       "Update from Mum: the dachshund came second. Out of two. Very proud family.",
       "People ask what I do on my nights off. I watch replays of these races. Don't tell anyone.",
       "Biscuit's pinched my seat on the sofa again. She says it's hers. She's probably right.",
-      "One day I'll retire somewhere quiet, with a sofa and a greyhound. Oh, hang on. I've already got both."
+      "One day I'll retire somewhere quiet, with a sofa and a greyhound. Oh, hang on. I've already got both.",
+      "Mum's knitted Biscuit a coat. It's got my face on it. Biscuit won't wear it. Can't think why.",
+      "Uncle Clive is convinced his dachshund could win here if we ran the race downhill. We are not doing that, Clive.",
+      "My first ever date was in this booth. She left at the first bend. Couldn't hear herself think.",
+      "Biscuit has a toy hare she calls Harold Two. She's caught it four hundred times. Don't tell the real Harold.",
+      "My doctor says I should shout less. I said, have you ever seen eight greyhounds come off the last bend? He's coming on Saturday.",
+      "Mum came to the track once. Front row, flask of tea, cheered for every single dog. Even the ones at the back. Especially those.",
+      "I practise my race calls in the shower. The neighbours think I own eight dogs. I don't correct them.",
+      "Biscuit raced here, years ago. Won twice. She still stops and stares at the hare rail when we walk past. Old habits."
     ],
     "rareCoats": [
       "A Blue Merle in the field tonight! Like a stormy sky with legs.",
@@ -432,31 +544,91 @@
     ],
     "firstRace": [
       "A first race tonight for one of our owners' dogs. Big moment! Deep breaths, everyone.",
-      "Somebody's dog is making its debut tonight. First race nerves! Good luck, youngster."
+      "Somebody's dog is making its debut tonight. First race nerves! Good luck, youngster.",
+      "A debutant tonight! Everybody remembers their first race. Mine had a goat in it."
     ],
     "streak": [
       "One of tonight's runners is on a winning streak. Can it keep it going?",
-      "We've got a dog on a hot streak tonight. Everyone's watching that one."
+      "We've got a dog on a hot streak tonight. Everyone's watching that one.",
+      "There's a dog in here that's forgotten how to lose. Shall we see if it remembers?"
     ],
     "comeback": [
       "And that's a comeback! Lost last time out, won tonight. That's the spirit!",
-      "Back to winning ways! Lovely stuff, owner."
+      "Back to winning ways! Lovely stuff, owner.",
+      "Bounced right back! Last time's forgotten already. Dogs are good at that."
     ],
     "veteran": [
       "A veteran in the field tonight. Wise old legs. Never count them out.",
-      "There's an old pro in this race. Seen it all, done it all. Still loves it."
+      "There's an old pro in this race. Seen it all, done it all. Still loves it.",
+      "We've a seasoned campaigner in the field tonight. More miles on those legs than my old car."
     ],
     "channelOpen": [
       "Welcome to the Race Channel! Barry Barker here, and there's a race every ninety seconds.",
       "Another race coming up on the Race Channel. Have a look at the card!",
-      "Race Channel, live from Palm Valley. Let's see who's running."
+      "Race Channel, live from Palm Valley. Let's see who's running.",
+      "Barry Barker on the Race Channel! Grab a cuppa, pick a dog, and enjoy the racing.",
+      "Race Channel time! Eight runners, ninety seconds, and one very excited announcer."
     ],
     "channelFav": [
       "{a} is the favourite for this one."
     ],
     "channelClosing": [
       "The card's closing in a moment! Last chance to make your picks.",
-      "Nearly time! The dogs are heading to the traps."
+      "Nearly time! The dogs are heading to the traps.",
+      "Picks are about to close! Last call, last call!",
+      "Final seconds to pick your dog! Harold's warming up!"
+    ],
+    "litterBorn": [
+      "Pups! Congratulations, owner! A new litter at your kennel. I've gone all soft.",
+      "Hello, little ones! A brand new litter. Somebody tell them about Harold. Gently.",
+      "New pups at the kennel! Pick wisely, owner. One of those could be a champion.",
+      "A litter's arrived! Tiny paws, big futures. Mum's already asking for photos."
+    ],
+    "rarePup": [
+      "Hang on. Is that a rare coat in the litter? Owner, you've struck gold!",
+      "A rare pup! In all my years! Keep that one safe, owner.",
+      "Would you look at that coat! That's a once-in-a-blue-moon pup, that is."
+    ],
+    "auctionOpen": [
+      "To the auction! Barry Barker on the gavel tonight. Well, a spoon. Same thing.",
+      "Right, auction time! Bids in, hands up, and no scratching your nose unless you mean it."
+    ],
+    "auctionDone": [
+      "Sold! Every pup off to a good home and a lovely new kennel.",
+      "That's the auction done! Every pup snapped up. Proper business.",
+      "Gone, gone, gone! What a sale. Somebody's going to be very happy with those pups."
+    ],
+    "exoticLoved": [
+      "Ooh, that dog loved its supper! A happy dog's a blooming dog, owner.",
+      "Clean bowl! That's a dog in fine bloom, owner. Good time to think about pups.",
+      "That's gone down a treat! Look at that coat shine."
+    ],
+    "exoticMeh": [
+      "Not a fan, is it? Fair enough. I don't eat Mum's fish pie either.",
+      "That supper got the paw of disapproval. Try something else next time, owner."
+    ],
+    "retired": [
+      "A fond farewell to one of our runners. Thank you for every race. The sofa's all yours now.",
+      "And that's a retirement. Hang up the racing jacket, put the feet up. You've earned it.",
+      "They're retiring a good one. Palm Valley will miss those legs. Biscuit says welcome to the club."
+    ],
+    "rehomed": [
+      "Off to a loving new home! Plenty of sofas, plenty of cuddles. Best ending there is.",
+      "Rehomed! Somebody's getting a forty-five mile an hour couch potato. Lucky them."
+    ],
+    "pickWon": [
+      "Your pick came in! Nicely chosen. Have you been reading my notes?",
+      "Winner! You called it! I'd have called it too. I didn't, but I would have.",
+      "Well picked, owner! You know your dogs."
+    ],
+    "pickLost": [
+      "Not this time. Even I get them wrong. Mostly I get them wrong.",
+      "That one got away. There's another race in ninety seconds!",
+      "Unlucky! Chin up, and pick again next race."
+    ],
+    "pickOutsider": [
+      "An outsider comes good! Owner, you're a genius! Or very lucky! Either way, well done!",
+      "Nobody fancied that one but you, and you were right! I need to sit down."
     ]
   },
   "rareCoatOrder": [

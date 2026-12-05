@@ -5,7 +5,8 @@ import A from '../data/announcer.json';
 import { TrapChip } from './format';
 
 // Barry Barker away from the race itself: a speech bubble that also speaks the line
-// (recorded clip or device voice). Used on the race card, results and the Race Channel.
+// (recorded clip or device voice). Used on the race card, results, the Race Channel, the kennel,
+// the litter and the pup auction.
 
 let shared: Announcer | null = null;
 /** One announcer for the screens around the races (keeps his story order and his recordings). */
@@ -14,7 +15,8 @@ export function barry(): Announcer {
   return shared;
 }
 
-export function BarryBubble({ call, className = '' }: { call: Call | null; className?: string }) {
+/** `hideAfter`: tuck the bubble away after this many ms (for screens where it floats over the page). */
+export function BarryBubble({ call, className = '', hideAfter }: { call: Call | null; className?: string; hideAfter?: number }) {
   const [shown, setShown] = useState<Call | null>(null);
   const last = useRef<number | null>(null);
   useEffect(() => {
@@ -22,6 +24,9 @@ export function BarryBubble({ call, className = '' }: { call: Call | null; class
     last.current = call.id;
     setShown(call);
     void say(call.say, call.excite, call.clips);
+    if (!hideAfter) return;
+    const t = setTimeout(() => setShown((s) => (s?.id === call.id ? null : s)), hideAfter);
+    return () => clearTimeout(t);
   }, [call]);
   useEffect(() => () => hush(), []);
   if (!shown) return null;

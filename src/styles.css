@@ -692,3 +692,5 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .barry-line .trap-chip { display: inline-flex; vertical-align: -0.2em; margin-right: 0.15rem; }
 .barry-bubble.in-results { max-width: 640px; margin: 0.6rem auto 0; }
 .barry-bubble.in-card { margin-bottom: 0.3rem; }
+.barry-bubble.in-modal { margin: 0.5rem 0; text-align: left; }
+.barry-bubble.floating { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(5.2rem + env(safe-area-inset-bottom)); width: min(520px, calc(100vw - 1.5rem)); z-index: 60; }

@@ -21,6 +21,11 @@ export interface Call {
   clips?: string[];
 }
 type Category = keyof typeof A.lines;
+/** One-off moments away from the race call itself (no dog named, one recording each). */
+export type Moment =
+  | 'paradeOpen' | 'channelOpen' | 'channelClosing'
+  | 'litterBorn' | 'rarePup' | 'auctionOpen' | 'auctionDone' | 'exoticLoved' | 'exoticMeh' | 'retired' | 'rehomed'
+  | 'pickWon' | 'pickLost' | 'pickOutsider';
 
 const STALE: Record<number, number> = { 0: 1.6, 1: 2.2, 2: 3.2, 3: 99 };
 let nextId = 1;
@@ -285,9 +290,11 @@ export class Announcer {
       segments: [{ trap }, ` ${trapLine.replace(/^In trap \w+, /, '')} ${styleLines[si]}`], say: `${trapLine} ${styleLines[si]}` };
   }
 
-  /** Single lines for the screens around the races (parade opener, the Race Channel). */
-  line(cat: 'paradeOpen' | 'channelOpen' | 'channelClosing', t: number): Call {
-    return this.make(cat, 1, t);
+  /** Single lines for the screens around the races: the parade, the Race Channel, the kennel and the auction. */
+  line(cat: Moment, t: number): Call {
+    const c = this.make(cat, 1, t);
+    if (cat === 'retired' || cat === 'rehomed') c.excite = 0.25;
+    return c;
   }
   favourite(trap: number, t: number): Call {
     return this.make('channelFav', 1, t, { a: trap });

@@ -10,6 +10,8 @@
   - *Greyhound lore*, real and checked: 45 mph in six strides, the double-suspension gallop, "45-mph couch potatoes", roaching, O.P. Smith's mechanical hare (Emeryville, 1919), Belle Vue 1926, Swaffham 1776, the Duke of Norfolk's coursing rules, Mick the Miller (back-to-back Derbies 1929–30, the film *Wild Boy*, Tring), Ballyregan Bob's 32 in a row (the BBC Nine O'Clock News interrupted for the 32nd).
   - *Palm Valley lore* (ours): opening night by car headlights, Harold the hare, Big Dot's palm trees, Comet Annie, the wobbly finish line.
   - *Barry's life*: the village-fete goat, Mum Maureen's ratings, Uncle Clive's dachshund saga, his retired greyhound Biscuit.
+  - Third batch (Dec 5, CD's remaining 24k credits): sixteen more checked history stories (the Waterloo Cup, 1836 to 2005, and William Lynn who also started the Grand National; Master McGrath's three Cups, the frozen river and Queen Victoria; Fullerton's four in a row; Entry Badge and the first Derby at White City in 1927; the four double Derby winners; Westmead Hawk siring two Derby winners; Scurlogue Champ, swapped for a cow; Henry VII's white greyhound; greyhounds as blood donors; how the Greyhound bus got its name; Shakespeare's "greyhounds in the slips"; Proverbs 30:31 in the King James Bible), seven more from Palm Valley (Gerald the stunt hare, Lucky Sixpence's hat) and eight more of Barry's life.
+- **Off the track:** a new litter (louder for a rare coat), the pup auction opening and closing, a dog that loves (or snubs) its exotic supper, a retirement or a rehoming, and your Race Channel picks coming in, missing, or an outsider landing. He talks about "your pick", never bets, odds or money (the family-friendly rule; a test checks the whole script).
 - **Situational calls:** each of the 15 rare coats by name, your dog's first race, a winning streak, a veteran, and a comeback win.
 
 ## How he calls a race
@@ -37,5 +39,7 @@ npx tsx scripts/announcerRecorder.ts --only winner-0-3,winner-1-5 > retake.comma
 ```
 
 **Recorded (Dec 5, 2026):** two sessions on the CD's Mac, 640 clips (38,623 characters), all imported: every race call ×8 numbers, the parade, the stories, the situational calls and the Race Channel. 19 MB of 64 kbps mono. The CD had 24,000 credits left afterwards. A test checks every recorded clip belongs to the plan and that whatever is still unrecorded fits the remaining credits (under 23,000, room for retakes).
+
+**Third batch (Dec 5, 2026):** 289 more clips, about 21,100 credits of the CD's remaining 24,000 (leaving ~2,900 for retakes): 23 new race calls ×8 numbers, about 40 one-off lines (intros, lulls, wins, places, the Race Channel), 31 stories and the off-track moments. Until they're recorded, Barry stays quiet on those lines (the bubble still shows the text). Record with `npx tsx scripts/announcerRecorder.ts --skip-recorded`, then import the folder.
 
 To add a line: add it to the category in `announcer.json` (a voiced line must not use `{b}`, `{gap}` or places), raise that category's `voiced` count if it should be recorded, and record just the new clips with `--only`.
