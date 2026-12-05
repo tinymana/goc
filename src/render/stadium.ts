@@ -333,7 +333,8 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
   group.add(finish);
   const postMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   const fpost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.5, 8), postMat);
-  toWorld(g, g.finishS, W + 1.2, p);
+  // The winning post stands on the inside, so the finish camera (outside the fence) sees it across the track.
+  toWorld(g, g.finishS, -1.2, p);
   fpost.position.set(p.x, 2.25, p.z);
   group.add(fpost);
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 20), new THREE.MeshBasicMaterial({ color: '#e5262b' }));

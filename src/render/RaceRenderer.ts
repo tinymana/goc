@@ -8,6 +8,12 @@ import { wrap } from '../sim/track';
 import type { GameData, RaceSetup } from '../sim/types';
 import { createGreyhound, loadGreyhoundTemplate, poseGallop, type GreyhoundRig } from './greyhoundModel';
 import { buildStadium, type Stadium } from './stadium';
+
+// The finish-line camera stands between the outer fence (W + 0.75) and the grandstand (its first
+// row of crowd starts at W + 6), high enough to see over the fence. At W + 7 it sat inside the
+// front row and a spectator could fill the whole shot (CD report, Dec 5 2026).
+const FINISH_CAM_OUT = 3.2;
+const FINISH_CAM_Y = 3;
 import { headingYaw, toWorld, type WorldPoint } from './trackPath';
 
 export const SNAP_STRIDE = 5; // floats per runner in a snapshot: s, d, v, stride, finished
@@ -225,8 +231,8 @@ export class RaceRenderer {
       damp = 6;
       this.setShot('TITLE', time);
     } else if (frame.forceShot === 'photo' || frame.forceShot === 'finish') {
-      toWorld(g, g.finishS, g.width + 7, p);
-      want.set(p.x + 0.2, 1.4, p.z);
+      toWorld(g, g.finishS, g.width + FINISH_CAM_OUT, p);
+      want.set(p.x + 0.2, FINISH_CAM_Y, p.z);
       toWorld(g, g.finishS, 2.5, p);
       look.set(p.x, 0.55, p.z);
       snapCut = true;
@@ -251,8 +257,8 @@ export class RaceRenderer {
         if (this.shot === 'TRAPS') snapCut = true;
         this.setShot('BREAK', time);
       } else if (remaining < 4 && remaining > -3) {
-        toWorld(g, g.finishS, g.width + 7, p);
-        want.set(p.x + 0.2, 1.4, p.z);
+        toWorld(g, g.finishS, g.width + FINISH_CAM_OUT, p);
+        want.set(p.x + 0.2, FINISH_CAM_Y, p.z);
         toWorld(g, g.finishS, 2.5, p);
         look.set(p.x, 0.55, p.z);
         snapCut = this.shot !== 'FINISH';
