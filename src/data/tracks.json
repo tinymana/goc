@@ -25,7 +25,7 @@
       "short": "Giza Royal",
       "blurb": "Home of the Palm Valley Racing Club: Egyptian-owned, British-rooted, the pyramids over the back straight. Home of the Derby.",
       "theme": "desert",
-      "art": 0
+      "art": 1
     },
     "neonSands": {
       "name": "Cairo Metropolitan",
@@ -51,7 +51,7 @@
         "785": 48.7
       },
       "blurb": "A tight modern bullring in the heart of the city. Bends come fast under the lights.",
-      "art": 1
+      "art": 2
     },
     "emeraldPark": {
       "name": "Luxor Heritage Park",
@@ -129,7 +129,7 @@
         "1020": 62.0
       },
       "blurb": "A remote desert circuit by the Nile: deep sand, long straights and races built for stayers.",
-      "art": 1
+      "art": 2
     },
     "suez": {
       "name": "Suez International",
@@ -155,7 +155,7 @@
         "865": 52.55
       },
       "blurb": "An industrial waterfront track where the container ships glide past the back straight.",
-      "art": 1
+      "art": 2
     },
     "sharm": {
       "name": "Sharm El Sheikh Diamond Club",
@@ -181,7 +181,7 @@
         "895": 53.7
       },
       "blurb": "Luxury resort racing on a fast track by the turquoise Red Sea. Bring your sunglasses.",
-      "art": 0
+      "art": 1
     },
     "pharaohsOval": {
       "name": "Pharaoh's Crown Stadium",

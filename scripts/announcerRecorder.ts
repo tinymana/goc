@@ -6,7 +6,7 @@
  *
  *   npx tsx scripts/announcerRecorder.ts --dry                      # count clips and credits
  *   npx tsx scripts/announcerRecorder.ts > record-announcer.command # then double-click it on the Mac
- *   --only <id,id> records just those clips (retakes); --skip-recorded skips clips already in public/voice/announcer
+ *   --only <id,id> records just those clips over any old take (retakes); --skip-recorded skips clips already in public/voice/announcer
  */
 import { existsSync, readdirSync } from 'node:fs';
 import A from '../src/data/announcer.json';
@@ -26,7 +26,8 @@ if (argv.includes('--dry')) {
 
 const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 const folder = 'goc-announcer-voices';
-const lines = clips.map((c) => `rec ${q(c.id)} ${q(JSON.stringify(recordingText(c)))}`);
+// --only means retakes: record over the clip even if the folder already has an old take of it.
+const lines = clips.map((c) => `rec ${q(c.id)} ${q(JSON.stringify(recordingText(c)))}${only ? ' force' : ''}`);
 process.stdout.write(`#!/bin/zsh
 # GREYHOUND OWNERS CLUB: records the Palm Valley announcer (a British voice) with ElevenLabs.
 # ${clips.length} clips, about ${chars} characters (credits). Safe to stop and run again: it skips clips it already has.
@@ -50,7 +51,7 @@ fi
 DONE=0; FAIL=0; STREAK=0; TOTAL=${clips.length}
 rec() {
   local id=$1 text=$2 f="$OUT/$1.mp3"
-  [[ -s "$f" ]] && { DONE=$((DONE+1)); return; }
+  [[ -s "$f" && "$3" != force ]] && { DONE=$((DONE+1)); return; }
   local code body
   for attempt in 1 2 3 4; do
     body="{\\"text\\":$text,\\"model_id\\":\\"$MODEL\\"}"
