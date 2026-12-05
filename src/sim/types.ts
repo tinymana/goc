@@ -63,6 +63,8 @@ export interface RaceSetup {
   distance: number;
   surface: SurfaceId;
   entries: RaceEntry[];
+  /** The track record to beat in this race (a career's current record); missing = the track's own. */
+  record?: number;
 }
 
 export type RaceAction = 'encourage' | 'settle' | 'burst';

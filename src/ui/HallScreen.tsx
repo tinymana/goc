@@ -5,6 +5,8 @@ import BL from '../data/bloodlines.json';
 import { fame, inductees, kennelRecords, legendsInWaiting, trophyCabinet } from '../game/hall';
 import { gradeOf, gradeInfo, titleName } from '../game/racing';
 import H from '../data/hall.json';
+import gameData from '../data';
+import { currentRecord } from '../game/records';
 import { CoatSwatch, RareBadge } from './DogViewer';
 import { BarryBubble, barry } from './BarryBubble';
 import type { Call } from '../game/announcer';
@@ -95,6 +97,7 @@ export function HallScreen({ onBack }: { onBack: () => void }) {
             <div className="panel record-totals">
               {totals.map((t) => <div key={t.label}><b>{t.value}</b><span>{t.label}</span></div>)}
             </div>
+            <TrackRecords />
             <div className="panel record-book">
               {records.length === 0 ? <p className="fine">No races yet. The record book starts with your first run.</p> : records.map((r) => (
                 <div key={r.label} className="record-row"><span>{r.label}</span><b>{r.dog}</b><em>{r.value}</em></div>
@@ -167,6 +170,31 @@ function Bloodlines() {
       {table('TOP SIRES', sires)}
       {table('TOP DAMS', dams)}
     </>
+  );
+}
+
+function TrackRecords() {
+  const k = useKennel();
+  return (
+    <div className="panel record-book">
+      <h3 className="hall-sub">TRACK RECORDS</h3>
+      <p className="fine">Every raceway's record at every distance. Beat one and it's yours, with your dog's name on the board.</p>
+      {Object.entries(gameData.tracks).map(([id, t]) => (
+        <div key={id} className="track-record-block">
+          <b className="track-record-name">{t.name}</b>
+          {t.distances.map((m) => {
+            const r = currentRecord(k, id, m);
+            return r && (
+              <div key={m} className={`record-row ${r.mine ? 'mine' : ''}`}>
+                <span>{m}m</span>
+                <b>{r.dog}</b>
+                <em>{r.time.toFixed(2)}s · {r.mine ? 'YOURS' : r.when}</em>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -971,3 +971,7 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .encounter-card.kind-prince { border-color: #ffd34a; box-shadow: 0 0 30px rgba(255,200,60,0.35); }
 .encounter-card.kind-thief, .encounter-card.kind-scammer { border-color: #ff7a6a; }
 @media (max-width: 420px) { .encounter-top { flex-direction: column; align-items: center; text-align: center; } }
+.venue-record { font-size: 0.68rem !important; color: #ffe08a; opacity: 1 !important; }
+.venue-record.mine { color: #7fe08a; }
+.track-record-block { padding: 0.35rem 0 0.2rem; }
+.track-record-name { font-family: var(--display); font-style: italic; color: #ffe08a; font-size: 0.85rem; }

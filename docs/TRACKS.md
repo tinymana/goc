@@ -46,3 +46,13 @@ So choosing the right race for your dog is part of the game: the race card marks
 ## Barry
 
 Palm Valley is now the name of the home club, which races at Giza Royal Raceway, so his Palm Valley stories and race calls stay. Away from Giza Royal he skips race calls that name Palm Valley. Every raceway has its own welcome (two lines) and a local remark for quiet moments (`intro_<id>`, `lull_<id>`, rewritten for the Egyptian names on Dec 5; the old Emerald, Neon and Crown clips were removed). All recorded Dec 5 (the Luxor, Cairo and Alexandria lines as retakes: `--only` records over old takes). 992 clips in all. Recorder: `npx tsx scripts/announcerRecorder.ts --skip-recorded`.
+
+## Track records (Dec 5 2026, CD: "each race track should have a record")
+
+Every raceway has a record at each of its 4 distances, so 32 records in all. Code: `src/game/records.ts`.
+
+- **Where they start:** each record begins with a fictional legend from the club's history, for example "Polka Dash, Saqqara Lodge, 1997". The time is the record in tracks.json, and the legend is the same in every career.
+- **How a record changes:** if any dog wins one of your races faster than the record, the record is theirs in this career. That includes your dog, a rival's and a CPU runner. Barry calls it, and the results show TRACK RECORD.
+- **Where they show:** the race card's raceway banner shows the record you're racing against, and the Hall of Fame's Records tab lists all 32. Records your dogs hold are marked YOURS.
+- **Online races** still use the tracks' own records, since the server replay doesn't know any career's records.
+

@@ -9,7 +9,7 @@ import { SetupScreen } from './ui/SetupScreen';
 import { CalendarScreen } from './ui/CalendarScreen';
 import { MarketScreen } from './ui/MarketScreen';
 import { CareersScreen } from './ui/CareersScreen';
-import { kennelField as gradedField, settleKennelRace, trackDistances, type RaceOutcome } from './game/racing';
+import { calendarOf, kennelField as gradedField, settleKennelRace, trackDistances, type RaceOutcome } from './game/racing';
 import { runRace } from './sim/race';
 import { TitleScreen } from './ui/TitleScreen';
 import { MainMenu, type MenuTarget } from './ui/MainMenu';
@@ -26,6 +26,7 @@ import { Cutscene, raceCutscene } from './ui/Cutscene';
 import { HallScreen } from './ui/HallScreen';
 import { settleRivals, type RivalOutcome } from './game/rivals';
 import { settleWager } from './game/encounters';
+import { currentRecord, updateRecord } from './game/records';
 import { FacilitiesScreen } from './ui/FacilitiesScreen';
 import { RivalsScreen } from './ui/RivalsScreen';
 import { playMusic, type MusicContext } from './audio/music';
@@ -129,7 +130,9 @@ export default function App() {
     } else {
       s = generateRaceSetup(fieldSeed, gameData, { playerTrap, simulationOnly: simOnly, ...quickOpts });
     }
-    setSetup({ ...s, seed: raceSeed ?? randomSeed() });
+    // The record to beat is this career's (records broken in earlier races count).
+    const rec = currentRecord(kennel.getState(), s.trackId, s.distance);
+    setSetup({ ...s, seed: raceSeed ?? randomSeed(), record: rec?.time });
     setResult(null);
     setRaceKey((k) => k + 1);
     setScreen('race');
@@ -147,6 +150,7 @@ export default function App() {
     }
     let o: RaceOutcome | null = null;
     setRivalOut(null);
+    if (setup) kennel.update((s) => { updateRecord(s, setup, r, playerTrap, !!kennelDogId, calendarOf(s.day).season); });
     if (kennelDogId) {
       const mine = r.order.find((x) => x.trap === playerTrap);
       if (mine) o = kennel.update((s) => {

@@ -4,6 +4,7 @@ import type { Call } from '../game/announcer';
 import { BarryBubble, barry } from './BarryBubble';
 import { kennel } from '../game/kennel';
 import { rivalFace, rivalOfEntry } from '../game/rivals';
+import { currentRecord } from '../game/records';
 import { Face } from './Face';
 import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
@@ -177,6 +178,7 @@ function personalityTip(p: string): string {
 function VenueBanner({ trackId, seed, distance }: { trackId?: string; seed: number; distance?: number }) {
   const t = gameData.tracks[trackId ?? 'palmValley'] as { name: string; location?: string; blurb?: string } | undefined;
   const art = racewayArt(trackId, seed);
+  const rec = distance ? currentRecord(kennel.getState(), trackId ?? 'palmValley', distance) : null;
   if (!t) return null;
   return (
     <div className={`venue-banner ${art ? '' : 'no-art'}`}>
@@ -184,6 +186,7 @@ function VenueBanner({ trackId, seed, distance }: { trackId?: string; seed: numb
       <div className="venue-banner-text">
         <b>{t.name.toUpperCase()}{distance ? ` · ${distance}M` : ''}</b>
         <span>{t.location}</span>
+        {rec && <span className={`venue-record ${rec.mine ? 'mine' : ''}`}>⏱ Track record {rec.time.toFixed(2)}s · {rec.dog} ({rec.mine ? 'yours' : rec.when})</span>}
       </div>
     </div>
   );
