@@ -114,3 +114,7 @@ Each running style has a rhythm window (runningStyles.json `rhythm`): explosive 
 - Favourite strength (42%): consider form range 0.04 or slightly narrower attribute spread for graded fields.
 - Mashing is very punishing (0.3%). Fine for skill, but watch new players in play-tests.
 - Trap 7 is lowest at 8.1%; check over more races before acting.
+
+## Raceways (Dec 5 2026, Egypt)
+
+New tracks Aswan, Suez and Sharm: 300 races at each of their 12 distances (quality 55), every trap 6–18%; records set just under the fastest time seen. Existing tracks only changed name and look (geometry, surfaces and the online replay fingerprint 5d93393e are unchanged). Details in docs/TRACKS.md.

@@ -6,6 +6,7 @@ import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
 import { TrapChip } from './format';
 import { CoatSwatch } from './DogViewer';
+import { racewayArt } from './Cutscene';
 import { DISTANCE_NAMES, bestTrip, distanceLabel, trackDistances, type NextRace } from '../game/racing';
 
 interface Props {
@@ -59,6 +60,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
           : <button className="btn-ghost" onClick={onNewField}>{lockedTrap ? 'NEW RIVALS ⟳' : 'NEW FIELD ⟳'}</button>}
       </header>
 
+      <VenueBanner trackId={setup.trackId} seed={setup.seed} distance={setup.distance} />
       {venue && onVenue && event?.kind !== 'champ' && (
         <div className="venue-bar" role="group" aria-label="Raceway and distance">
           <div className="venue-row">
@@ -157,4 +159,20 @@ function personalityTip(p: string): string {
     gentle: 'Calm and easy to settle, dislikes bumping.',
   };
   return tips[p] ?? '';
+}
+
+/** The CD's painting of the raceway with its name, along the top of the race card. */
+function VenueBanner({ trackId, seed, distance }: { trackId?: string; seed: number; distance?: number }) {
+  const t = gameData.tracks[trackId ?? 'palmValley'] as { name: string; location?: string; blurb?: string } | undefined;
+  const art = racewayArt(trackId, seed);
+  if (!t) return null;
+  return (
+    <div className={`venue-banner ${art ? '' : 'no-art'}`}>
+      {art && <img src={`${art}-sm.webp`} srcSet={`${art}-sm.webp 800w, ${art}.webp 1600w`} sizes="100vw" alt="" draggable={false} />}
+      <div className="venue-banner-text">
+        <b>{t.name.toUpperCase()}{distance ? ` · ${distance}M` : ''}</b>
+        <span>{t.location}</span>
+      </div>
+    </div>
+  );
 }

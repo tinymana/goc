@@ -156,7 +156,7 @@ describe('the announcer', () => {
     const setup = { ...generateRaceSetup(3, gameData, {}), trackId: 'neonSands' };
     const a = new Announcer(setup, null, null);
     a.update(0, 'countdown', 3.6, [], { backStraight: false, homeStraight: false }, 0);
-    expect(a.next(0)!.say).toMatch(/Neon Sands/);
+    expect(a.next(0)!.say).toMatch(/Cairo Metropolitan|big city/);
     const rec = new Set(allClips().filter((c) => !c.id.startsWith('intro_')).map((c) => c.id));
     const b = new Announcer(setup, null, rec);
     b.update(0, 'countdown', 3.6, [], { backStraight: false, homeStraight: false }, 0);

@@ -34,7 +34,7 @@
   ],
   "own": {
     "goc:palm": [
-      "PALM VALLEY",
+      "GIZA ROYAL",
       "RACEWAY",
       "#1b2a6b",
       "#ffcc22",
@@ -54,40 +54,64 @@
       "#ffb21f",
       "#ffffff"
     ],
-    "goc:emerald": [
-      "EMERALD PARK",
-      "GREYHOUND STADIUM",
-      "#1f7a3d",
-      "#ffffff",
-      "#ffe066"
-    ],
-    "goc:neon": [
-      "NEON SANDS",
-      "OPEN ALL NIGHT",
-      "#0b0b1e",
-      "#ff4fbf",
-      "#20f0ff"
-    ],
-    "goc:crown": [
-      "CROWN PARK",
-      "EST. 1928",
-      "#5a1020",
-      "#ffd56a",
-      "#e8e2d0"
-    ],
     "goc:giza": [
       "THE PHARAOH'S CUP",
-      "GIZA",
+      "PHARAOH'S CROWN STADIUM",
       "#0e1e48",
       "#ffd56a",
       "#e8c06a"
+    ],
+    "goc:luxor": [
+      "LUXOR",
+      "HERITAGE PARK",
+      "#5a2a6b",
+      "#ffd56a",
+      "#ffe9b0"
+    ],
+    "goc:cairo": [
+      "CAIRO",
+      "METROPOLITAN",
+      "#0b0b1e",
+      "#ffcf4a",
+      "#20f0ff"
+    ],
+    "goc:alex": [
+      "ALEXANDRIA",
+      "GRAND",
+      "#0e3a6b",
+      "#ffffff",
+      "#7fd4ff"
+    ],
+    "goc:aswan": [
+      "ASWAN",
+      "DESERT CIRCUIT",
+      "#8a4a1a",
+      "#ffe0a0",
+      "#ffffff"
+    ],
+    "goc:suez": [
+      "SUEZ",
+      "INTERNATIONAL",
+      "#1a2a3a",
+      "#ff8a3a",
+      "#ffffff"
+    ],
+    "goc:sharm": [
+      "SHARM EL SHEIKH",
+      "DIAMOND CLUB",
+      "#0a5a6a",
+      "#ffffff",
+      "#7ff0e8"
     ]
   },
   "trackStrips": {
     "_doc": "Other raceways reuse strip A with their own name board in place of Palm Valley's: public/ads/strip-a-<key>.webp",
-    "emerald": "goc:emerald",
-    "neon": "goc:neon",
-    "crown": "goc:crown",
+    "luxor": "goc:luxor",
+    "cairo": "goc:cairo",
+    "alex": "goc:alex",
+    "aswan": "goc:aswan",
+    "suez": "goc:suez",
+    "sharm": "goc:sharm",
     "giza": "goc:giza"
   }
 }

@@ -1,4 +1,4 @@
-// The raceways (Palm Valley, Emerald Park, Neon Sands, Crown Park): procedural low-poly stadium with original placeholder
+// The raceways (Giza Royal, Cairo, Luxor, Alexandria, Aswan, Suez, Sharm, the Pharaoh's Crown): procedural low-poly stadium with original placeholder
 // art. Everything here is replaceable by authored assets later (see
 // docs/ASSET_MANIFEST.md); positions come from the same track geometry the sim uses.
 
@@ -8,6 +8,7 @@ import type { TrackGeometry } from '../sim/track';
 import type { JacketData } from '../sim/types';
 import { toWorld, headingYaw, type WorldPoint } from './trackPath';
 import { THEMES, type StadiumTheme } from './themes';
+import { egyptBackdrop } from './scenery';
 
 export interface Stadium {
   group: THREE.Group;
@@ -142,7 +143,7 @@ function palmGeometry(): THREE.BufferGeometry {
   return mergeGeometries(parts)!;
 }
 
-/** A broadleaf tree for Emerald Park. */
+/** A broadleaf tree (no raceway uses it since the move to Egypt; kept for later). */
 function oakGeometry(): THREE.BufferGeometry {
   const trunk = new THREE.CylinderGeometry(0.35, 0.5, 4, 6);
   trunk.translate(0, 2, 0);
@@ -154,7 +155,7 @@ function oakGeometry(): THREE.BufferGeometry {
   });
   return mergeGeometries(parts)!;
 }
-/** A tall neon pylon for Neon Sands (drawn unlit, so it glows). */
+/** A tall neon pylon for Cairo Metropolitan (drawn unlit, so it glows). */
 function neonGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const pole = new THREE.BoxGeometry(0.5, 12, 0.5);
@@ -171,7 +172,7 @@ function neonGeometry(): THREE.BufferGeometry {
   parts.push(colored(cap, '#ff4fbf'));
   return mergeGeometries(parts)!;
 }
-/** A clock-tower spire for Crown Park. */
+/** A clock-tower spire (unused since the move to Egypt; kept for later). */
 function spireGeometry(): THREE.BufferGeometry {
   const base = new THREE.BoxGeometry(3, 9, 3);
   base.translate(0, 4.5, 0);
@@ -489,7 +490,7 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
       backParts.push(colored(cone, i % 2 ? bc1 : bc2));
     }
   } else if (T.backdrop === 'pyramids') {
-    // The pyramids of Giza behind the back straight, lit gold for the Pharaoh's Cup (drawn unlit so they glow).
+    // The pyramids of Giza behind the back straight: sunlit sandstone at Giza Royal, lit gold at night for the Pharaoh's Cup (drawn unlit so they glow).
     const pyr: THREE.BufferGeometry[] = [];
     [[-160, -380, 150], [40, -430, 175], [210, -400, 120], [330, -470, 70], [-330, -450, 60]].forEach(([x, z, h], i) => {
       const p4 = new THREE.ConeGeometry(h * 0.95, h, 4);
@@ -497,14 +498,14 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
       p4.translate(x, h / 2 - 2, z);
       pyr.push(colored(p4, i % 2 ? bc1 : bc2));
     });
-    group.add(new THREE.Mesh(mergeGeometries(pyr)!, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+    group.add(new THREE.Mesh(mergeGeometries(pyr)!, T.backdropLit ? new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2;
       const r = 520 + (i % 3) * 60;
       const dune = new THREE.SphereGeometry(90 + ((i * 29) % 50), 8, 5, 0, Math.PI * 2, 0, Math.PI / 2);
       dune.scale(1.8, 0.18, 1);
       dune.translate(Math.cos(a) * r, -3, Math.sin(a) * r);
-      backParts.push(colored(dune, i % 2 ? '#3a2c26' : '#46342a'));
+      backParts.push(colored(dune, T.backdropLit ? (i % 2 ? '#3a2c26' : '#46342a') : (i % 2 ? '#b98a5a' : '#a77a4c')));
     }
   } else if (T.backdrop === 'hills') {
     for (let i = 0; i < 18; i++) {
@@ -525,7 +526,7 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
       tower.translate(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
       backParts.push(colored(tower, i % 2 ? bc1 : bc2));
     }
-  } else {
+  } else if (T.backdrop === 'woods') {
     for (let i = 0; i < 90; i++) {
       const a = (i / 90) * Math.PI * 2 + (i % 3) * 0.02;
       const r = 300 + ((i * 37) % 120);
@@ -535,8 +536,10 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
       backParts.push(colored(tree, i % 2 ? bc1 : bc2));
     }
   }
-  group.add(new THREE.Mesh(mergeGeometries(backParts)!, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
-  // City lights on the Neon Sands skyline: lit window bands.
+  if (backParts.length) group.add(new THREE.Mesh(mergeGeometries(backParts)!, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
+  const egypt = egyptBackdrop(T, g.radius);
+  if (egypt) group.add(egypt);
+  // City lights on the Cairo skyline: lit window bands.
   if (T.backdrop === 'skyline') {
     const winParts: THREE.BufferGeometry[] = [];
     for (let i = 0; i < 70; i += 2) {

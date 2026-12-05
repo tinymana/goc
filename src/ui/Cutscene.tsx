@@ -20,8 +20,15 @@ export function loadingArt(seed: number, online: boolean): CutsceneId {
 
 export const cutsceneSrc = (id: CutsceneId) => `${import.meta.env.BASE_URL}cutscenes/${id}`;
 
-export function CutsceneArt({ id, drift = 'in' }: { id: CutsceneId; drift?: 'in' | 'left' | 'right' | 'none' }) {
-  const base = cutsceneSrc(id);
+/** One of the CD's paintings of a raceway (public/raceways/<id>-<n>.webp), picked by seed; null if it has none yet. */
+export function racewayArt(trackId: string | undefined, seed = 0): string | null {
+  const t = gameData.tracks[trackId ?? 'palmValley'] as { art?: number } | undefined;
+  const n = t?.art ?? 0;
+  return n ? `${import.meta.env.BASE_URL}raceways/${trackId}-${((seed >>> 0) % n) + 1}` : null;
+}
+
+export function CutsceneArt({ id, src, drift = 'in' }: { id?: CutsceneId; src?: string | null; drift?: 'in' | 'left' | 'right' | 'none' }) {
+  const base = src ?? cutsceneSrc(id ?? 'traps');
   return (
     <img
       className={`cutscene-art drift-${drift}`}
@@ -100,8 +107,8 @@ export function raceCutscene(result: RaceResult, trap: number | null, opts: { pu
   const second = result.order[1];
   const purse = opts.purse ? `+${opts.purse} credits` : null;
   const t = gameData.tracks[opts.trackId ?? 'palmValley'] as { name: string; short?: string } | undefined;
-  const track = t?.name ?? 'Palm Valley Raceway';
-  const short = t?.short ?? 'Palm Valley';
+  const track = t?.name ?? 'Giza Royal Raceway';
+  const short = t?.short ?? 'Giza Royal';
   if (opts.title && me.position === 1) {
     return { id: /Pharaoh/.test(opts.title) ? (result.seed % 2 ? 'pharaoh2' : 'pharaoh') : 'winner', kicker: /Pharaoh/.test(opts.title) ? 'CHAMPION OF CHAMPIONS' : 'CHAMPION', title: `${me.name.toUpperCase()} WINS ${opts.title.replace(/^(?!The )/, 'THE ').toUpperCase()}!`, duration: 5600,
       lines: [`${winner.time.toFixed(2)}s in the final. A title for the record books.`, ...(purse ? [purse] : [])] };

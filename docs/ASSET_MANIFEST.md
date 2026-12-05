@@ -68,3 +68,14 @@ Each supplied mesh gets a fit table in `src/data/greyhoundModels.json` (joint po
 | `sfx/lure_motor_loop.ogg` | Electric whine, pitchable | 6 |
 | `sfx/countdown_beep.ogg`, `go.ogg`, `photo_shutter.ogg`, `ui_move.ogg`, `ui_select.ogg`, `train_s.ogg`..`train_d.ogg` | Short UI cues | 6 |
 | `vo/manifest.json` + clips | Commentary lines keyed by event (`race_intro`, `dog_intro_{n}`, `traps_open`, `explosive_start`, `unexpected_leader`, `overtake`, `strong_corner`, `late_charge`, `final_stretch`, `photo_finish`, `upset_victory`, `track_record`, `championship_victory`), ElevenLabs-ready | 4 |
+
+## Raceways (Dec 5 2026)
+
+| Asset | Status |
+|---|---|
+| `public/raceways/*.webp`: the CD's raceway paintings (Aswan 1, Cairo 1, Alexandria 3, Luxor 3, Suez 1, Pharaoh's Crown 1; logo corner cropped from three) | CD art, final |
+| Giza Royal Raceway and Sharm El Sheikh paintings | **Wanted** (the race card shows a plain banner until then) |
+| `src/render/scenery.ts` 3D backdrops (temples, citadel, Nile, port, resort) and sunlit pyramids | Placeholder (procedural low-poly) |
+| `public/ads/strip-a-{luxor,cairo,alex,aswan,suez,sharm,giza}.webp` raceway name boards | Placeholder (drawn by scripts/adStrips.py) |
+| `assets/characters/barry/barry-reference.png` | CD art: Barry's locked reference look (docs/BARRY_LOOK.md) |
+

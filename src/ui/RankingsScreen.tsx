@@ -90,7 +90,7 @@ export function RankingsScreen({ onBack }: { onBack: () => void }) {
         )}
         {data && tab === 'fastest' && (
           <>
-            <p className="fine">Fastest times at Palm Valley Raceway, 480m.</p>
+            <p className="fine">Fastest times at Giza Royal Raceway, 480m.</p>
             <table className="rank-table">
               <thead><tr><th>#</th><th>GREYHOUND</th><th>TIME</th></tr></thead>
               <tbody>

@@ -115,7 +115,15 @@
       "intro_pharaohsOval": 2,
       "lull_pharaohsOval": 2,
       "slowBreak_pharaohsOval": 2,
-      "lateCharge_pharaohsOval": 1
+      "lateCharge_pharaohsOval": 1,
+      "intro_palmValley": 2,
+      "lull_palmValley": 1,
+      "intro_aswan": 2,
+      "lull_aswan": 1,
+      "intro_suez": 2,
+      "lull_suez": 1,
+      "intro_sharm": 2,
+      "lull_sharm": 1
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -689,29 +697,29 @@
       "Promotion! Onwards and upwards. Mind your head on the way."
     ],
     "intro_emeraldPark": [
-      "Good evening from Emerald Park! Green hills, long straights, and a crowd that knows its dogs. Barry Barker with you!",
-      "Welcome to Emerald Park, folks! It's lovely out here. Somebody's brought a picnic. I can smell the sandwiches."
+      "Good evening from Luxor Heritage Park! Golden sunset, ancient temples, and eight dogs with no respect for history. Barry Barker with you!",
+      "Welcome to Luxor, folks! Those statues have been sitting there for three thousand years. Still the best seats in the house."
     ],
     "intro_neonSands": [
-      "Welcome to Neon Sands! The lights are on, the bends come fast, and I've got my sunglasses on. At night. Barry Barker here!",
-      "Neon Sands, are you ready? It's a tight little track, so hang on to your hot dogs!"
+      "Good evening from Cairo Metropolitan! Skyscrapers all round, lights blazing, and a tight little track where the bends come fast. Barry Barker with you!",
+      "Welcome to the big city, ladies and gentlemen! Over twenty million people in Cairo, and every one of them is honking at my taxi."
     ],
     "intro_crownPark": [
-      "Good evening from grand old Crown Park! Big sweeping bends and a long run home. Barry Barker with you!",
-      "Welcome to Crown Park, the oldest track on the circuit. Mind the clock towers, they're older than me."
+      "Good evening from Alexandria Grand! Sea breeze, sailing boats, and the citadel watching over the bay. Barry Barker with you!",
+      "Welcome to Alexandria, folks! The Mediterranean is sparkling, the flags are flying, and someone's ice cream has just blown onto the track."
     ],
     "lull_emeraldPark": [
-      "Lovely and green here at Emerald Park. Mum says it's like a postcard. She's never been."
+      "Luxor used to be called Thebes, you know. Capital of ancient Egypt. Mum says it's the oldest place she's ever had a cup of tea."
     ],
     "lull_neonSands": [
-      "All these neon lights at Neon Sands. Harold the hare thinks it's a disco."
+      "Cairo's skyline is glittering tonight. Somewhere up there is a man who can see my bald patch."
     ],
     "lull_crownPark": [
-      "They say Crown Park's clock has never once been right. Like my predictions."
+      "The famous lighthouse of Alexandria stood right over there. One of the Seven Wonders of the World! These days we make do with the floodlights."
     ],
     "intro_pharaohsOval": [
       "Welcome to Giza, ladies and gentlemen! Four thousand years of civilisation, and tonight it all comes down to eight dogs and a hare.",
-      "Good evening from the Pharaoh's Oval! The pyramids are lit up, the crowd is roaring, and I have already sweated through my shirt."
+      "Good evening from the Pharaoh's Crown Stadium! The pyramids are lit up, the crowd is roaring, and I have already sweated through my shirt."
     ],
     "lull_pharaohsOval": [
       "It's thirty-eight degrees in Cairo tonight. I'm sweating in places I didn't know existed.",
@@ -723,6 +731,34 @@
     ],
     "lateCharge_pharaohsOval": [
       "{a} is moving faster than my taxi driver on the way to Alexandria!"
+    ],
+    "intro_palmValley": [
+      "Good evening from Giza Royal Raceway, home of the Palm Valley club! The pyramids are watching, so no pressure, dogs. Barry Barker with you!",
+      "Welcome to Giza Royal Raceway, ladies and gentlemen! The sun is setting behind the pyramids and the tea urn is on. Perfect."
+    ],
+    "lull_palmValley": [
+      "Lovely view of the pyramids from up here. Harold says the Great Pyramid was the tallest building in the world for nearly four thousand years. He's been reading the leaflet again."
+    ],
+    "intro_aswan": [
+      "Good afternoon from the Aswan Desert Circuit! Miles of sand, the Nile rolling by, and races long enough to need a packed lunch. Barry Barker with you!",
+      "Welcome to Aswan, ladies and gentlemen! It's hot, it's dry, and those sailing boats on the river are faster than half the field."
+    ],
+    "lull_aswan": [
+      "Those little sailing boats on the Nile are called feluccas. Harold wants to hire one. Harold gets seasick in the bath."
+    ],
+    "intro_suez": [
+      "Good evening from Suez International! Big ships on the canal, cranes on the skyline, and eight dogs who've never paid a toll in their lives. Barry Barker with you!",
+      "Welcome to Suez, folks! A container ship just went past the back straight. I think it's leading the race."
+    ],
+    "lull_suez": [
+      "The Suez Canal joins the Mediterranean to the Red Sea. Opened in eighteen sixty-nine. Mum says she remembers it. She doesn't."
+    ],
+    "intro_sharm": [
+      "Good evening from the Sharm El Sheikh Diamond Club! Turquoise sea, white hotels, mountains behind. I've never felt so underdressed. Barry Barker with you!",
+      "Welcome to Sharm, ladies and gentlemen! Half this crowd came straight from the beach. There's a man in the stand wearing flippers."
+    ],
+    "lull_sharm": [
+      "The Red Sea has some of the finest coral reefs in the world. Harold went snorkelling this morning. A fish laughed at him."
     ]
   },
   "rareCoatOrder": [
