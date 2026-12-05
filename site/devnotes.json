@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.7.3",
+      "date": "2026-12-05",
+      "title": "More Barry",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Barry follows you off the track: he cheers a new litter (and loses his mind over a rare pup), runs the pup auction, notices when your dog loves its fancy supper, and says goodbye when a dog retires."
+        },
+        {
+          "tag": "new",
+          "text": "On the Race Channel he reacts to your pick, and makes a big fuss when an outsider comes in."
+        },
+        {
+          "tag": "new",
+          "text": "Thirty-one new stories: Master McGrath and the Waterloo Cup, the first Derby at White City, Scurlogue Champ (once swapped for a cow), Gerald the stunt hare, and plenty more about Mum, Biscuit and Uncle Clive. Plus new race calls, so you'll hear something fresh every night. His new lines will gain his voice soon."
+        }
+      ]
+    },
+    {
       "version": "0.7.2",
       "date": "2026-12-05",
       "title": "Barry's real voice",

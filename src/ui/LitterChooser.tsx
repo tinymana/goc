@@ -5,6 +5,8 @@ import { overallPotential } from '../sim/genetics';
 import { flag } from '../net/account';
 import { CoatSwatch, DogViewer, RareBadge } from './DogViewer';
 import { RARE_TIERS } from '../sim/genetics';
+import { BarryBubble, barry } from './BarryBubble';
+import type { Call } from '../game/announcer';
 
 // Pick of the litter: keep up to keepMax pups, the rest go to auction (CPU kennels bid).
 
@@ -26,6 +28,8 @@ export function LitterChooser({ litter, onDone }: { litter: PendingLitter; onDon
   const toAuction = pups.length - keep.length;
   const rarePups = pups.filter((p) => p.look.rare);
   const [fanfare, setFanfare] = useState(rarePups.length > 0);
+  // Barry congratulates the kennel (louder for a rare coat).
+  const [call] = useState<Call>(() => barry().line(rarePups.length ? 'rarePup' : 'litterBorn', performance.now() / 1000));
 
   if (sales) return <Auction sales={sales} kept={kept} onDone={() => onDone(kept[0]?.id)} />;
 
@@ -39,6 +43,7 @@ export function LitterChooser({ litter, onDone }: { litter: PendingLitter; onDon
           <h2>{best.look.name.toUpperCase()}</h2>
           <DogViewer looks={[best.look]} height={240} />
           <p className="fine">{best.sex === 'dog' ? '♂' : '♀'} {best.name}{rarePups.length > 1 ? ` and ${rarePups.length - 1} more rare pup${rarePups.length > 2 ? 's' : ''}` : ''}. {best.look.rare!.id === 'miniHorse' ? 'Is that... a horse? It\'s a greyhound in a racehorse coat. Derby Owners Club would be proud.' : 'Rare coats run in families: this pup carries the gene.'}</p>
+          <BarryBubble call={call} className="in-modal" />
           <div className="row-actions"><button className="btn-start">SEE THE LITTER ▶</button></div>
         </div>
       </div>
@@ -50,6 +55,7 @@ export function LitterChooser({ litter, onDone }: { litter: PendingLitter; onDon
       <div className="modal-card litter-card">
         <div className="kicker">A LITTER OF {pups.length}{litter.boost >= 0.5 ? ' · BRED IN FINE FORM' : ''}</div>
         <h2>PICK OF THE LITTER</h2>
+        {!rarePups.length && <BarryBubble call={call} className="in-modal" />}
         <DogViewer looks={pups.map((p) => p.look)} focus={focus} height={200} />
         <div className="pups">
           {pups.map((p, i) => {
@@ -95,6 +101,12 @@ function Auction({ sales, kept, onDone }: { sales: SaleRecord[]; kept: KennelDog
     return () => clearTimeout(t);
   }, [sale, shown, sold]);
   const total = sales.reduce((t, s) => t + s.price, 0);
+  // Barry takes the gavel, and wraps up when the last lot goes.
+  const [call, setCall] = useState<Call | null>(() => (sales.length ? barry().line('auctionOpen', performance.now() / 1000) : null));
+  const allSold = sold && lot === sales.length - 1;
+  useEffect(() => {
+    if (allSold) setCall(barry().line('auctionDone', performance.now() / 1000));
+  }, [allSold]);
 
   if (!sales.length) {
     return (
@@ -129,6 +141,7 @@ function Auction({ sales, kept, onDone }: { sales: SaleRecord[]; kept: KennelDog
             {sold && <div className="sold-stamp">SOLD!</div>}
           </>
         )}
+        <BarryBubble call={call} className="in-modal" />
         <div className="row-actions">
           {sold && lot < sales.length - 1 && <button className="btn-start" onClick={() => { setLot(lot + 1); setShown(0); }}>NEXT LOT ▶</button>}
           {sold && lot === sales.length - 1 && (

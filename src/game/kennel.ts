@@ -296,7 +296,7 @@ export function rating(d: KennelDog): number {
 
 // ------------------------------------------------------------------ care
 
-export interface CareResult { ok: boolean; message: string; tasteLabel?: string }
+export interface CareResult { ok: boolean; message: string; tasteLabel?: string; /** exotic food: how much the dog liked it (-1..1) */ taste?: number }
 
 export function feed(s: KennelState, id: string, foodId: FoodId): CareResult {
   const d = findDog(s, id)!;
@@ -345,7 +345,7 @@ export function feedExotic(s: KennelState, id: string, foodId: ExoticId): CareRe
   const level = (K.bloom.byTaste as Record<string, number>)[String(pref)] ?? 0;
   if (level > 0 && level >= bloomLevel(s, d)) d.bloom = { day: s.day, level, food: food.name };
   const glow = level >= 1 ? ' and is positively glowing' : level >= 0.7 ? ' and is in fine bloom' : level > 0 ? ' and looks a little brighter' : ', but it did nothing for its bloom';
-  return { ok: true, message: `${eff.label}! ${d.name} ${pref >= 1 ? 'devours' : pref <= -1 ? 'barely touches' : 'eats'} the ${food.name}${glow}.`, tasteLabel: eff.label };
+  return { ok: true, message: `${eff.label}! ${d.name} ${pref >= 1 ? 'devours' : pref <= -1 ? 'barely touches' : 'eats'} the ${food.name}${glow}.`, tasteLabel: eff.label, taste: pref };
 }
 
 /** Current bloom, 0..1, fading to nothing over K.bloom.days. */
@@ -369,8 +369,9 @@ export function placeBet(s: KennelState, bet: Omit<Bet, 'id' | 'placedAt'>, now:
 }
 
 /** Settles every bet whose race has finished (works for races run while you were away). */
-export function settleBets(s: KennelState, now: number, finishedSlot?: number): { won: number; lost: number; payout: number } {
-  const out = { won: 0, lost: 0, payout: 0 };
+/** `longshot`: a winning bet at 10.0 or longer. */
+export function settleBets(s: KennelState, now: number, finishedSlot?: number): { won: number; lost: number; payout: number; longshot: boolean } {
+  const out = { won: 0, lost: 0, payout: 0, longshot: false };
   for (const b of s.bets ?? []) {
     if (b.settled) continue;
     // Settled once its slot is over, or as soon as you've watched it finish.
@@ -381,6 +382,7 @@ export function settleBets(s: KennelState, now: number, finishedSlot?: number): 
     s.credits += payout;
     if (won) out.won++;
     else out.lost++;
+    if (won && b.odds >= 10) out.longshot = true;
     out.payout += payout;
   }
   const pending = (s.bets ?? []).filter((b) => !b.settled);

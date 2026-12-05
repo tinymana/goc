@@ -10,7 +10,7 @@ import { RaceSim } from '../src/sim/race';
 describe('the announcer', () => {
   it('never talks about betting, and every line is family-friendly', () => {
     const all = Object.values(A.lines).flat().join(' ').toLowerCase();
-    for (const w of ['bet', 'bets', 'betting', 'odds', 'punters?', 'bookies?', 'wagers?', 'gambl\\w*', 'beer', 'pints?', 'damn', 'hell']) expect(all).not.toMatch(new RegExp(`\\b${w}\\b`));
+    for (const w of ['bet', 'bets', 'betting', 'odds', 'punters?', 'bookies?', 'wagers?', 'gambl\\w*', 'flutter', 'bookmakers?', 'beer', 'pints?', 'damn', 'hell']) expect(all).not.toMatch(new RegExp(`\\b${w}\\b`));
   });
 
   it('calls a whole race by trap number and colour, never by dog name', () => {
@@ -135,5 +135,20 @@ describe('the announcer', () => {
     const done = new Set(m.clips);
     const toRecord = plan.filter((c) => !done.has(c.id)).reduce((t, c) => t + recordingText(c).length, 0);
     expect(toRecord).toBeLessThan(23000); // 24k left after the first two sessions: keep room for retakes
+  });
+
+  it('Barry has a recorded line for every moment away from the track', () => {
+    const moments = ['litterBorn', 'rarePup', 'auctionOpen', 'auctionDone', 'exoticLoved', 'exoticMeh', 'retired', 'rehomed', 'pickWon', 'pickLost', 'pickOutsider'] as const;
+    const plan = new Set(allClips().map((c) => c.id));
+    const rec = new Set(plan);
+    const ann = new Announcer(null, null, rec);
+    for (const m of moments) {
+      const lines = A.lines[m] as string[];
+      expect(lines.length).toBeGreaterThan(1);
+      for (let i = 0; i < lines.length; i++) expect(plan.has(`${m}-${i}`), `${m}-${i}`).toBe(true);
+      const c = ann.line(m, 0);
+      expect(lines).toContain(c.say);
+      expect(c.clips?.[0]).toMatch(new RegExp(`^${m}-\\d+$`));
+    }
   });
 });
