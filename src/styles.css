@@ -950,3 +950,13 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 /* Barry's face on his speech bubble, and his sasquatch "evidence" */
 .barry-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,200,60,0.7); flex: none; margin-top: -2px; }
 .barry-polaroid { flex-basis: 100%; width: 100%; max-width: 320px; margin: 0.35rem auto 0; padding: 5px 5px 14px; background: #f4efe2; border-radius: 3px; transform: rotate(-1.5deg); box-shadow: 0 6px 14px rgba(0,0,0,0.45); }
+
+/* Character portraits (Face) */
+.face { display: inline-block; flex: none; border-radius: 10px; background-repeat: no-repeat; border: 2px solid rgba(255,200,60,0.55); box-shadow: 0 3px 8px rgba(0,0,0,0.35); }
+.face.round { border-radius: 50%; }
+.face-picks { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 0.35rem; overflow-x: auto; padding: 0.2rem 0 0.4rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.face-pick { padding: 2px; border-radius: 12px; border: 2px solid transparent; background: none; min-height: 44px; }
+.face-pick .face { border-width: 1px; }
+.face-pick.on { border-color: var(--gold); box-shadow: 0 0 10px rgba(255,200,60,0.6); }
+.bids li { justify-content: flex-start; align-items: center; gap: 0.45rem; }
+.bids li b { margin-left: auto; }

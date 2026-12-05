@@ -11,7 +11,7 @@ One oval track · eight animated greyhounds · starting traps · deterministic s
 Breeding and coat genetics (Phase 3), feeding with genetic tastes, six training mini-games and aging (Phase 2/3), a local kennel save. See BREEDING.md.
 
 ## Phase 2 — Ownership RPG *(core pulled forward, 5 Dec 2026, CD request)*
-~~Owner creation~~ ✅ (name, kennel name, country, colours, crest; portrait still to do) · ~~three starter dogs to choose from~~ ✅ · ~~Sales Ring~~ ✅ · ~~local save~~ ✅ · ~~training mini-games~~ ✅ · ~~feeding, water and bonding~~ ✅ (bedding/accessories still to do) · ~~fatigue and recovery~~ ✅ · ~~career calendar~~ ✅ (seasons, championship weeks, season review) · ~~fictional economy (entry fees, purses)~~ ✅ (currency name still a placeholder).
+~~Owner creation~~ ✅ (name, kennel name, country, colours, crest, portrait) · ~~three starter dogs to choose from~~ ✅ · ~~Sales Ring~~ ✅ · ~~local save~~ ✅ · ~~training mini-games~~ ✅ · ~~feeding, water and bonding~~ ✅ (bedding/accessories still to do) · ~~fatigue and recovery~~ ✅ · ~~career calendar~~ ✅ (seasons, championship weeks, season review) · ~~fictional economy (entry fees, purses)~~ ✅ (currency name still a placeholder).
 Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 
 ## Phase 3 — Kennel and Genetics

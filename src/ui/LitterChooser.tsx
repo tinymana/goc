@@ -5,6 +5,7 @@ import { overallPotential } from '../sim/genetics';
 import { flag } from '../net/account';
 import { CoatSwatch, DogViewer, RareBadge } from './DogViewer';
 import { RARE_TIERS } from '../sim/genetics';
+import { Face, faceFor } from './Face';
 import { BarryBubble, barry } from './BarryBubble';
 import type { Call } from '../game/announcer';
 
@@ -136,7 +137,7 @@ function Auction({ sales, kept, onDone }: { sales: SaleRecord[]; kept: KennelDog
             </div>
             <ul className="bids">
               {sale.bids.slice(0, shown).reverse().slice(0, 5).map((b, i) => (
-                <li key={`${b.house}-${b.amount}`} className={i === 0 ? 'top' : ''}>{flag(b.nation)} {b.house} <b>{b.amount}</b></li>
+                <li key={`${b.house}-${b.amount}`} className={i === 0 ? 'top' : ''}><Face id={faceFor(b.house)} size={22} round /> {flag(b.nation)} {b.house} <b>{b.amount}</b></li>
               ))}
             </ul>
             {sold && <div className="sold-stamp">SOLD!</div>}

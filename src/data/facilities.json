@@ -38,8 +38,8 @@
     }
   },
   "staff": {
-    "trainer": { "name": "Head Trainer", "icon": "🧢", "wage": 60, "blurb": "Sharper sessions: +10% training gains.", "training": 1.1 },
-    "vet": { "name": "Track Vet", "icon": "🩺", "wage": 50, "blurb": "+15% overnight recovery and +2 condition a day.", "recovery": 1.15, "condition": 2 },
-    "hand": { "name": "Kennel Hand", "icon": "🧹", "wage": 35, "blurb": "Feeds and waters any dog you forget (Kennel Mix), every day." }
+    "trainer": { "name": "Head Trainer", "icon": "🧢", "face": 10, "wage": 60, "blurb": "Sharper sessions: +10% training gains.", "training": 1.1 },
+    "vet": { "name": "Track Vet", "icon": "🩺", "face": 115, "wage": 50, "blurb": "+15% overnight recovery and +2 condition a day.", "recovery": 1.15, "condition": 2 },
+    "hand": { "name": "Kennel Hand", "icon": "🧹", "face": 106, "wage": 35, "blurb": "Feeds and waters any dog you forget (Kennel Mix), every day." }
   }
 }

@@ -8,7 +8,7 @@ import type { KennelState } from './kennel';
 export type FacilityId = keyof typeof F.facilities;
 export type StaffId = keyof typeof F.staff;
 export const FACILITIES = F.facilities as Record<FacilityId, { name: string; icon: string; blurb: string; levels: { cost?: number; value: number; label: string }[] }>;
-export const STAFF = F.staff as Record<StaffId, { name: string; icon: string; wage: number; blurb: string; training?: number; recovery?: number; condition?: number }>;
+export const STAFF = F.staff as Record<StaffId, { name: string; icon: string; face: number; wage: number; blurb: string; training?: number; recovery?: number; condition?: number }>;
 export const FACILITY_IDS = Object.keys(FACILITIES) as FacilityId[];
 export const STAFF_IDS = Object.keys(STAFF) as StaffId[];
 

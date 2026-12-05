@@ -6,6 +6,8 @@ import { CHAMPIONSHIPS, kennelField } from '../src/game/racing';
 import { rivalOfEntry, rivalsOf, settleRivals, standings } from '../src/game/rivals';
 import { runRace } from '../src/sim/race';
 import gameData from '../src/data';
+import FACES from '../src/data/faces.json';
+import FAC from '../src/data/facilities.json';
 
 describe('rival owners', () => {
   it('each career gets its own rivals, each with a dog in every grade', () => {
@@ -50,5 +52,11 @@ describe('rival owners', () => {
     expect(r0.retired[0].name).toBe(star);
     expect(r0.dogs.filter((d) => d.grade === 'maiden')).toHaveLength(1);
     expect(standings(s).some((x) => x.mine)).toBe(true);
+  });
+
+  it('every rival owner and member of staff has a portrait from the atlas', () => {
+    for (const p of RV.pool) expect(p.face).toBeGreaterThanOrEqual(0), expect(p.face).toBeLessThan(FACES.count);
+    for (const st of Object.values(FAC.staff)) expect(st.face).toBeLessThan(FACES.count);
+    expect(new Set(RV.pool.map((p) => p.face)).size).toBe(RV.pool.length);
   });
 });

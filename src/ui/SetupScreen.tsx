@@ -4,6 +4,7 @@ import { KENNEL_RULES as K, chooseStarter, kennel, rating, useKennel, type Kenne
 import { DISTANCE_NAMES, bestTrip } from '../game/racing';
 import { NATIONS, currentOwner, flag } from '../net/account';
 import { Crest } from './Crest';
+import { FACE_COUNT, Face } from './Face';
 import { DogViewer, CoatSwatch } from './DogViewer';
 import { StatBars, ageLabel } from './KennelScreen';
 import { scoutStars } from './LitterChooser';
@@ -18,7 +19,8 @@ export function OwnerForm({ draft, onChange }: { draft: OwnerDraft; onChange: (d
   return (
     <div className="owner-form">
       <div className="owner-preview">
-        <Crest owner={o} size={84} />
+        {o.face !== undefined && <Face id={o.face} size={72} title="Your portrait" />}
+        <Crest owner={o} size={o.face !== undefined ? 60 : 84} />
         <div>
           <b>{draft.kennelName || 'Your kennel'}</b>
           <span>{flag(o.nation)} {o.name || 'Owner'}</span>
@@ -28,6 +30,16 @@ export function OwnerForm({ draft, onChange }: { draft: OwnerDraft; onChange: (d
         <span>YOUR NAME</span>
         <input value={o.name} maxLength={20} placeholder="e.g. Sam" onChange={(e) => set({ name: e.target.value })} />
       </label>
+      <div className="field">
+        <span>YOUR PORTRAIT</span>
+        <div className="face-picks" role="radiogroup" aria-label="Portrait">
+          {Array.from({ length: FACE_COUNT }, (_, i) => (
+            <button key={i} role="radio" aria-checked={o.face === i} aria-label={`Portrait ${i + 1}`} className={`face-pick ${o.face === i ? 'on' : ''}`} onClick={() => set({ face: i })}>
+              <Face id={i} size={52} />
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="field">
         <span>KENNEL NAME</span>
         <input value={draft.kennelName} maxLength={24} placeholder="e.g. Moonrise Kennels" onChange={(e) => onChange({ ...draft, kennelName: e.target.value })} />

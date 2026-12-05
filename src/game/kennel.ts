@@ -126,7 +126,7 @@ export interface KennelState {
   honours?: Honour[];
 }
 
-export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string }
+export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string; /** Portrait from the CD's atlas (ui/Face.tsx). */ face?: number }
 export interface MarketLot { id: string; kind: 'pup' | 'racer' | 'brood'; label: string; price: number; dog: KennelDog; sold?: boolean }
 export interface SeasonStats { season: number; starts: number; wins: number; places: number; earned: number; titles: string[]; promotions: number }
 
