@@ -7,6 +7,10 @@
       "title": "Balance pass",
       "items": [
         {
+          "tag": "new",
+          "text": "The Royal Naming Scroll: name your dogs from a scroll brought by the Pharaoh's scribe, and choose a kennel prefix for your homebred pups, so Barry can shout every name from the commentary box."
+        },
+        {
           "tag": "improved",
           "text": "Championships are more winnable: the top four now go through from each heat and semi-final, and the fields are a touch kinder."
         },
