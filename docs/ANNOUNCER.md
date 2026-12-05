@@ -40,6 +40,6 @@ npx tsx scripts/announcerRecorder.ts --only winner-0-3,winner-1-5 > retake.comma
 
 **Recorded (Dec 5, 2026):** two sessions on the CD's Mac, 640 clips (38,623 characters), all imported: every race call ×8 numbers, the parade, the stories, the situational calls and the Race Channel. 19 MB of 64 kbps mono. The CD had 24,000 credits left afterwards. A test checks every recorded clip belongs to the plan and that whatever is still unrecorded fits the remaining credits (under 23,000, room for retakes).
 
-**Third batch (Dec 5, 2026):** 289 more clips, about 21,100 credits of the CD's remaining 24,000 (leaving ~2,900 for retakes): 23 new race calls ×8 numbers, about 40 one-off lines (intros, lulls, wins, places, the Race Channel), 31 stories and the off-track moments. Until they're recorded, Barry stays quiet on those lines (the bubble still shows the text). Record with `npx tsx scripts/announcerRecorder.ts --skip-recorded`, then import the folder.
+**Third batch (Dec 5, 2026):** 289 more clips, about 21,100 credits of the CD's remaining 24,000 (leaving ~2,900 for retakes): 23 new race calls ×8 numbers, about 40 one-off lines (intros, lulls, wins, places, the Race Channel), 31 stories and the off-track moments. Recorded and imported the same morning: **929 clips in the game** (29 MB, about 20 more minutes of Barry).
 
 To add a line: add it to the category in `announcer.json` (a voiced line must not use `{b}`, `{gap}` or places), raise that category's `voiced` count if it should be recorded, and record just the new clips with `--only`.
