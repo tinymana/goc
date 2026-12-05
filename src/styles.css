@@ -910,3 +910,11 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .facility-now { font-size: 0.78rem; }
 .facility-now b { color: #ffe08a; }
 .facility-done { font-family: var(--display); font-style: italic; color: #7fe08a; font-size: 0.85rem; }
+
+/* Mythic coats (Nubis, Sphinx, Ra): gold-and-black Egyptian rarity, a slow pulse */
+.coat-swatch.rare.tier-mythic { box-shadow: 0 0 0 2px #ffd34a, 0 0 0 4px #111, 0 0 22px rgba(255,210,80,0.95), 0 0 40px rgba(255,180,40,0.6); animation: mythic-pulse 2.2s ease-in-out infinite; }
+@keyframes mythic-pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+.rare-badge.tier-mythic { background: linear-gradient(90deg, #111 0 15%, #ffd34a 35%, #fff4c0 50%, #ffd34a 65%, #111 85%); background-size: 200% 100%; color: #111; text-shadow: 0 0 4px #fff; animation: mythic-shine 2.6s linear infinite; }
+@keyframes mythic-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.rare-card.tier-mythic h2 { background: linear-gradient(180deg, #fffbe0, #ffd34a 55%, #b8800c); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 12px rgba(255,200,60,0.8)); }
+.rare-card.tier-mythic .rare-burst { background: repeating-conic-gradient(rgba(255,210,80,0.3) 0 6deg, rgba(0,0,0,0.25) 6deg 12deg, transparent 12deg 18deg); }

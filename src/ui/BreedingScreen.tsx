@@ -182,7 +182,7 @@ export function BreedingScreen({ onBack, onKennel, preselect }: { onBack: () => 
                 const per = r.chance;
                 return (
                   <p className="fine rare-odds">✦ Rare coat: about <b className="gold">1 in {Math.max(2, Math.round(1 / per))}</b> pups · possible: {r.tiers.map((t) => RARE_TIERS[t].label).join(', ')}
-                    {!r.tiers.includes('legendary') ? '. Two champions open Legendary coats.' : !r.tiers.includes('ultra') ? '. Champions in peak form open Ultra rare.' : '. Ultra rare is possible!'}</p>
+                    {!r.tiers.includes('legendary') ? '. Two champions open Legendary coats.' : !r.tiers.includes('ultra') ? '. Champions in peak form open Ultra rare.' : '. Ultra rare is possible… and once in a lifetime, a Mythic.'}</p>
                 );
               })()}
               <p className="fine">Breeding form: <b className={boost >= 0.5 ? 'gold' : ''}>{boost >= 0.85 ? 'Peak' : boost >= 0.5 ? 'Strong' : boost >= 0.2 ? 'Some' : 'None'} ({Math.round(boost * 100)}%)</b>. Race wins and an exotic meal the dog loves give the pups a better draw of their parents' best genes.</p>

@@ -41,7 +41,7 @@ export interface Genome {
   rare?: [number, number];
 }
 
-export type RareTier = 'rare' | 'veryRare' | 'legendary' | 'ultra';
+export type RareTier = 'rare' | 'veryRare' | 'legendary' | 'ultra' | 'mythic';
 export interface RareCoatDef { id: string; name: string; tier: RareTier; shader: number; base: string; stripe: string | null; pigment: string; swatch: string }
 export const RARE_COATS = gen.rare.coats as RareCoatDef[];
 export const RARE_TIERS = gen.rare.tiers as Record<RareTier, { label: string; weight: number; auctionMult: number }>;
@@ -201,7 +201,7 @@ export function rareTiersOpen(sire: ParentInfo, dam: ParentInfo, boost: number):
   const minP = Math.min(sire.prestige ?? 0, dam.prestige ?? 0);
   const tiers: RareTier[] = ['rare', 'veryRare'];
   if (minP >= R.legendaryPrestige) tiers.push('legendary');
-  if (boost >= R.ultraBoost && minP >= R.ultraPrestige) tiers.push('ultra');
+  if (boost >= R.ultraBoost && minP >= R.ultraPrestige) tiers.push('ultra', 'mythic');
   return tiers;
 }
 
@@ -209,7 +209,8 @@ function rollRare(sire: ParentInfo, dam: ParentInfo, boost: number, rng: Rng): R
   if (!rng.chance(rareChance(sire, dam, boost))) return null;
   const R = gen.rare;
   // A rare parent's own coat can come back down the line.
-  const parentCoats = [sire.rareCoat, dam.rareCoat].filter(Boolean) as string[];
+  // (Mythic coats never come back that way: each is a one-off.)
+  const parentCoats = [sire.rareCoat, dam.rareCoat].filter((c) => c && rareCoat(c)?.tier !== 'mythic') as string[];
   if (parentCoats.length && rng.chance(R.sameCoatChance)) return rareCoat(rng.pick(parentCoats));
   const open = rareTiersOpen(sire, dam, boost);
   const total = open.reduce((t, k) => t + RARE_TIERS[k].weight, 0);
