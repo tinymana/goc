@@ -105,7 +105,7 @@ describe('championships', () => {
     expect(champDays('aswanMarathon', 1)).toEqual([15, 17, 19]);
   });
 
-  it('heat and semi top three go through; winning the final earns a title and breeding prestige', () => {
+  it('heat and semi top places go through; winning the final earns a title and breeding prestige', () => {
     const { s, d } = fresh();
     d.raceGrade = 'g3';
     const credits = s.credits;
@@ -142,12 +142,12 @@ describe('championships', () => {
     expect(st.season).toBe(2);
   });
 
-  it('a fourth place in the heat goes out; a missed round is scratched at the end of its day', () => {
+  it('outside the top four in the heat goes out; a missed round is scratched at the end of its day', () => {
     const { s, d } = fresh();
     d.raceGrade = 'g4';
     enterChampionship(s, d.id, 'silverCollar');
     s.day = champDays('silverCollar', 1)[0];
-    const o = settleKennelRace(s, d.id, 4, 28.5)!;
+    const o = settleKennelRace(s, d.id, R.championships.advance + 1, 28.5)!;
     expect(o.out).toBe(true);
     expect(d.champ).toBeNull();
     const e = fresh(12);

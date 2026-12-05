@@ -45,6 +45,7 @@ export function maybeEncounter(s: KennelState): string | null {
   const rng = new Rng(hashSeed(s.seed, `encounter-${s.day}`));
   if (!rng.chance(E.dailyChance)) return null;
   const best = star(s);
+  if (!best) return null; // every dog is away: nobody to visit about
   const kinds = (Object.keys(X) as EncounterKind[]).filter((k) => {
     if (k === 'prince') return !!best && best.record.wins >= X.prince.starWins;
     if (k === 'wager') return !st.wager && !!best && s.credits >= X.wager.stakes[0];

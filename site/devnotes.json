@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.12",
+      "date": "2026-12-05",
+      "title": "Balance pass",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "Championships are more winnable: the top four now go through from each heat and semi-final, and the fields are a touch kinder."
+        },
+        {
+          "tag": "improved",
+          "text": "Lower entry fees for graded races, so more of your prize money stays in your pocket."
+        },
+        {
+          "tag": "improved",
+          "text": "The Owners' Table is a fairer fight: your rivals win fewer races away from yours, and other kennels claim some of the titles."
+        },
+        {
+          "tag": "fixed",
+          "text": "Fixed a crash when a visitor turned up while all your dogs were away."
+        }
+      ]
+    },
+    {
       "version": "0.11",
       "date": "2026-12-05",
       "title": "New championships, the Hall of Fame and kennel upgrades",
