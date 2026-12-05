@@ -27,7 +27,7 @@ export type Moment =
   | 'litterBorn' | 'rarePup' | 'auctionOpen' | 'auctionDone' | 'exoticLoved' | 'exoticMeh' | 'retired' | 'rehomed'
   | 'pickWon' | 'pickLost' | 'pickOutsider'
   | 'champThrough' | 'titleWon' | 'promoted'
-  | 'hallInduct' | 'hallOpen';
+  | 'hallInduct' | 'hallOpen' | 'upgradeBuilt' | 'staffHired';
 
 const STALE: Record<number, number> = { 0: 1.6, 1: 2.2, 2: 3.2, 3: 99 };
 let nextId = 1;

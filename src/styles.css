@@ -889,3 +889,24 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .record-row span { opacity: 0.8; }
 .record-row b { font-family: var(--display); font-style: italic; }
 .record-row em { font-style: normal; color: #ffe08a; font-weight: 700; }
+
+/* Kennel upgrades and staff (FacilitiesScreen) */
+.facilities-screen { overflow-y: auto; }
+.credits-pill { justify-self: end; padding: 0.35rem 0.7rem; border-radius: 999px; background: rgba(255,200,60,0.15); border: 1px solid rgba(255,200,60,0.4); font-family: var(--display); font-style: italic; font-size: 0.8rem; white-space: nowrap; }
+.toast-line { margin: 0.6rem 1rem 0; padding: 0.5rem 0.8rem; border-radius: 10px; background: rgba(43,178,76,0.18); border: 1px solid rgba(43,178,76,0.45); font-size: 0.8rem; }
+.btn-start.small { font-size: 0.8rem; padding: 0.55rem 0.9rem; min-height: 44px; }
+.btn-start.small:disabled { opacity: 0.45; filter: grayscale(0.6); }
+.facility-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem; }
+.facility { display: flex; flex-direction: column; gap: 0.45rem; }
+.facility.hired { border-color: rgba(43,178,76,0.55); box-shadow: 0 0 0 1px rgba(43,178,76,0.25); }
+.facility-top { display: flex; align-items: center; gap: 0.6rem; }
+.facility-top > div { display: flex; flex-direction: column; gap: 0.2rem; }
+.facility-top b { font-family: var(--display); font-style: italic; font-size: 0.95rem; }
+.facility-icon { font-size: 1.8rem; }
+.pips { display: flex; gap: 4px; }
+.pips i { width: 18px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.15); }
+.pips i.on { background: var(--gold); box-shadow: 0 0 6px rgba(255,200,60,0.6); }
+.facility .fine { margin: 0; }
+.facility-now { font-size: 0.78rem; }
+.facility-now b { color: #ffe08a; }
+.facility-done { font-family: var(--display); font-style: italic; color: #7fe08a; font-size: 0.85rem; }

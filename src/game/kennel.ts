@@ -17,6 +17,7 @@ import {
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
 import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
 import { induct } from './hall';
+import { capacityOf, conditionBonusOf, hasStaff, keepMaxOf, recoveryMultOf, trainingMultOf, type FacilityId, type StaffId } from './facilities';
 import type { Attributes, Greyhound, PersonalityId, RunningStyleId, SurfaceId } from '../sim/types';
 
 export const TRAINABLE = ['topSpeed', 'acceleration', 'trapReaction', 'stamina', 'cornering', 'agility', 'raceIntelligence', 'consistency', 'confidence', 'focus', 'recovery'] as const;
@@ -114,6 +115,10 @@ export interface KennelState {
   /** This season's kennel record, and last season's for the end-of-season review. */
   seasonStats?: SeasonStats;
   lastSeason?: SeasonStats & { seen?: boolean };
+  /** Facility levels (game/facilities.ts); missing = level 0. */
+  facilities?: Partial<Record<FacilityId, number>>;
+  /** Staff on the payroll. */
+  staff?: StaffId[];
 }
 
 export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string }
@@ -540,14 +545,27 @@ export interface DaySummary { day: number; notes: string[] }
 /** Rest everyone overnight: fatigue recovers, condition follows care, dogs age. */
 export function endDay(s: KennelState): DaySummary {
   const notes: string[] = [];
+  // The kennel hand feeds and waters anyone you forgot (Kennel Mix).
+  if (hasStaff(s, 'hand')) {
+    let n = 0;
+    for (const d of s.dogs) {
+      if (d.status === 'rehomed') continue;
+      if (d.fedDay !== s.day) { feed(s, d.id, 'kennelMix'); n++; }
+      if (d.waterDay !== s.day) giveWater(s, d.id);
+    }
+    if (n) notes.push(`Your kennel hand fed ${n} dog${n === 1 ? '' : 's'}.`);
+  }
+  const recMult = recoveryMultOf(s);
+  const condBonus = conditionBonusOf(s);
   for (const d of [...s.dogs, ...s.studs]) {
     if (d.status === 'rehomed') continue;
     const fed = d.fedDay === s.day || d.origin === 'stud';
     const watered = d.waterDay === s.day || d.origin === 'stud';
-    const rec = K.welfare.restFatigueRecover * (0.7 + d.stats.recovery / 170);
+    const rec = K.welfare.restFatigueRecover * (0.7 + d.stats.recovery / 170) * (d.origin === 'stud' ? 1 : recMult);
     d.fatigue = clamp(d.fatigue - rec, 0, 100);
     d.condition = clamp(d.condition + (fed ? K.welfare.fedConditionGain * 0.5 : -K.welfare.unfedConditionLoss) + (watered ? 0 : -K.welfare.noWaterConditionLoss), 0, 100);
     if (fed && d.condition < 95) d.condition = clamp(d.condition + 3, 0, 100);
+    if (condBonus && d.origin !== 'stud') d.condition = clamp(d.condition + condBonus, 0, 100);
     d.nutrition = clamp(d.nutrition * (fed ? 1 : 0.85), 0, 1);
     d.mood += (K.mood.base - d.mood) * K.mood.dailyDrift;
     const before = stageName(effAge(d));
@@ -607,13 +625,14 @@ export function applyTraining(s: KennelState, id: string, ex: ExerciseId, score:
   const mood = K.mood.trainingFactor[0] + (K.mood.trainingFactor[1] - K.mood.trainingFactor[0]) * (d.mood / 100);
   const tired = 1 - Math.max(0, d.fatigue - 30) / 150;
   const cond = 0.75 + 0.25 * (d.condition / 100);
+  const facility = trainingMultOf(s);
   const diet = d.diet.sessionsLeft > 0 && d.diet.focus && (e.focus as string[]).includes(d.diet.focus) ? d.diet.mult : 1;
   const gains: Partial<Record<Trainable, number>> = {};
   const capped: Trainable[] = [];
   for (const [attr, base] of Object.entries(e.gains) as [Trainable, number][]) {
     const ceiling = d.potentials[attr] * ceilingFactor(effAge(d));
     const headroom = clamp((ceiling - d.stats[attr]) / Math.max(8, ceiling * 0.3), 0, 1);
-    const g = base * gradeMult * pers.trainingMult * age * mood * tired * cond * diet * headroom;
+    const g = base * gradeMult * pers.trainingMult * age * mood * tired * cond * diet * headroom * facility;
     if (headroom <= 0.02) capped.push(attr);
     if (g > 0) {
       d.stats[attr] = Math.min(ceiling, d.stats[attr] + g);
@@ -678,8 +697,8 @@ export function breedingCheck(s: KennelState, sireId: string, damId: string): El
   });
   const e = checkEligibility(cand(sire), cand(dam), s.registry, s.day);
   if (dam.status === 'rehomed' || sire.status === 'rehomed') e.reasons.push('Rehomed dogs are enjoying retirement.');
-  const room = K.capacity - activeDogs(s).length;
-  if (room <= 0) e.reasons.push(`The kennel is full (${K.capacity}). Retire or rehome a dog first.`);
+  const room = capacityOf(s) - activeDogs(s).length;
+  if (room <= 0) e.reasons.push(`The kennel is full (${capacityOf(s)}). Retire or rehome a dog first, or build more runs.`);
   if (s.litter) e.reasons.push('Choose from your last litter first.');
   const fee = studFee(sire);
   if (fee > (s.credits ?? 0)) e.reasons.push(`${sire.name}'s stud fee is ${fee} credits; you have ${s.credits ?? 0}.`);
@@ -717,8 +736,8 @@ export function breed(s: KennelState, sireId: string, damId: string): PendingLit
   if (sire.origin !== 'stud') sire.bloom = null;
   if (sire.covers.day !== s.day) sire.covers = { day: s.day, n: 0 };
   sire.covers.n++;
-  const room = K.capacity - activeDogs(s).length;
-  s.litter = { day: s.day, sireId, damId, boost, keepMax: Math.max(0, Math.min(K.litter.keepMax, room)), pups };
+  const room = capacityOf(s) - activeDogs(s).length;
+  s.litter = { day: s.day, sireId, damId, boost, keepMax: Math.max(0, Math.min(keepMaxOf(s), room)), pups };
   return s.litter;
 }
 

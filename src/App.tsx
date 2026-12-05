@@ -24,9 +24,10 @@ import { RankingsScreen } from './ui/RankingsScreen';
 import { ChannelScreen } from './ui/ChannelScreen';
 import { Cutscene, raceCutscene } from './ui/Cutscene';
 import { HallScreen } from './ui/HallScreen';
+import { FacilitiesScreen } from './ui/FacilitiesScreen';
 import { playMusic, type MusicContext } from './audio/music';
 
-type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'setup' | 'calendar' | 'market' | 'careers' | 'hall';
+type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'setup' | 'calendar' | 'market' | 'careers' | 'hall' | 'facilities';
 
 // Dev/test hooks: ?screen=race&trap=3&seed=123&raceSeed=9&ff=12&hold=1&track=neonSands&dist=420, ?screen=card|menu|kennel|training|breeding|online (online: add &net=mock to test without a server)
 const params = new URLSearchParams(location.search);
@@ -84,7 +85,7 @@ export default function App() {
   // Music by screen (the online screen picks its own: lobby, race, results).
   useEffect(() => {
     const ctx: Partial<Record<Screen, MusicContext>> = {
-      title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results', setup: 'kennel', calendar: 'kennel', market: 'kennel', careers: 'menu', hall: 'title',
+      title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results', setup: 'kennel', calendar: 'kennel', market: 'kennel', careers: 'menu', hall: 'title', facilities: 'kennel',
     };
     let m = ctx[screen];
     // The Pharaoh's Cup gets its own music on its race card and under its races.
@@ -178,6 +179,7 @@ export default function App() {
       {screen === 'online' && <OnlineScreen onBack={() => setScreen('menu')} onRankings={() => setScreen('rankings')} />}
       {screen === 'rankings' && <RankingsScreen onBack={() => setScreen('menu')} />}
       {screen === 'channel' && <ChannelScreen onBack={() => setScreen('menu')} />}
+      {screen === 'facilities' && <FacilitiesScreen onBack={() => setScreen('menu')} />}
       {screen === 'hall' && <HallScreen onBack={() => setScreen('menu')} />}
       {screen === 'careers' && <CareersScreen onBack={() => setScreen('menu')} onPlay={() => { setFocusDog(null); setKennelDogId(null); setScreen('kennel'); }} />}
       {screen === 'setup' && <SetupScreen onBack={() => setScreenRaw('menu')} onDone={() => setScreenRaw('kennel')} />}
