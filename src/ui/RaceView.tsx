@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gameData from '../data';
 import { RaceRenderer, type CameraMode } from '../render/RaceRenderer';
+import { DEFAULT_MODEL } from '../render/greyhoundModel';
 import type { RaceSession } from '../game/RaceSession';
 
 export interface RaceViewHandle {
@@ -45,7 +46,7 @@ export function RaceView({ session, fieldKey, attract, camera, forceShot, paused
     const ro = new ResizeObserver(resize);
     ro.observe(canvas.parentElement!);
     resize();
-    r.load(session.setup, gameData, `${import.meta.env.BASE_URL}models/greyhound.glb`).then(() => {
+    r.load(session.setup, gameData, import.meta.env.BASE_URL, new URLSearchParams(location.search).get('model') ?? DEFAULT_MODEL).then(() => {
       if (!alive) return;
       onReady?.();
       const loop = (now: number) => {

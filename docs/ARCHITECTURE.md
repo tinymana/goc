@@ -42,7 +42,7 @@ docs/           Design docs (this folder)
 
 ## Rendering
 - One `WebGLRenderer`, ACES tone mapping, hemisphere + two directional lights, no shadow maps (blob shadows instead) for mobile.
-- **Greyhound:** the Meshy GLB (static mesh) is decimated offline to ~11k triangles with 1024px WebP textures (30MB → 571KB). At load, an 18-bone skeleton is fitted using joint positions measured from the mesh. Skin weights are computed per vertex by body region (legs, tail, head and neck, spine blend), and eight clones share geometry via `SkeletonUtils.clone`. The jacket is generated from the dog's own torso triangles, offset along normals and skinned with the same weights, so it bends with the spine. Coat colour is a material tint.
+- **Greyhound:** the Meshy GLB (static mesh) is decimated offline to ~11k triangles with 1024px WebP textures (36MB → 543KB). At load, an 18-bone skeleton is fitted using the model's entry in `src/data/greyhoundModels.json` (joints, weight regions, jacket bounds, pose corrections such as straightening the sculpted head turn). Skin weights are computed per vertex by body region (legs, tail, head and neck, spine blend), and eight clones share geometry via `SkeletonUtils.clone`. The jacket is generated from the dog's own torso triangles, offset along normals and skinned with the same weights, so it bends with the spine. Coat colour is a material tint over a texture normalised to grey at load.
 - **Gallop:** procedural double-suspension rotary gallop driven by distance travelled (`stride / 4.4m`), so legs never skate. Spine flexion, a bobbing body and a head locked on the lure.
 - **Budget (measured, 1280×720):** ~45 draw calls and ~145k triangles per frame. Pixel ratio is capped at 1.5 on touch devices and antialiasing is off on mobile.
 

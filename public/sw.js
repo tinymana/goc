@@ -1,8 +1,8 @@
 // Minimal offline support: network-first for the page, cache-first for hashed
 // assets, models and images. Bump CACHE to invalidate.
-const CACHE = 'goc-v1';
+const CACHE = 'goc-v2';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './models/greyhound.glb', './brand/logo.webp'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './models/greyhound-realistic.glb', './brand/logo.webp'])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) => {

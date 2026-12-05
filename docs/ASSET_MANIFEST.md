@@ -6,7 +6,8 @@ Everything the game needs as an authored asset, with what is shipping now. "Plac
 
 | Asset | Current | File | Notes |
 |---|---|---|---|
-| Greyhound model | **Supplied by CD (Meshy AI "Ornate Greyhound")**, decimated | `public/models/greyhound.glb` | Source: 30.1MB, 252k tris, 4K textures, static (no rig). Shipped: 11.4k tris, 1024px WebP (base, normal, metal-rough, emissive), 571KB. Rigged at runtime (see below). Facing +Z, Y up, bbox ≈ 0.33 × 1.49 × 1.90 units, rendered at 0.62 scale. |
+| Greyhound model (default) | **Supplied by CD (Meshy AI "Realistic Greyhound")**, decimated | `public/models/greyhound-realistic.glb` | Source: 36MB, 196k tris, 4K textures, static. Shipped: 11.4k tris, 1024px WebP, 543KB. Sculpted pose has a ~35° head turn and offset legs; the rig straightens the head (`restRotation`) and the fawn texture is desaturated at load so any coat colour can be tinted. Has a collar. |
+| Greyhound model (alt, `?model=ornate`) | **Supplied by CD (Meshy AI "Ornate Greyhound")**, decimated | `public/models/greyhound.glb` | Source: 30.1MB, 252k tris, 4K textures, static (no rig). Shipped: 11.4k tris, 1024px WebP (base, normal, metal-rough, emissive), 571KB. Rigged at runtime (see below). Facing +Z, Y up, bbox ≈ 0.33 × 1.49 × 1.90 units, rendered at 0.62 scale. |
 | Title logo | **Cut from CD concept art** | `public/brand/logo.webp` | 980×285 raster with transparency, sky removed by flood fill. Replace with vector. |
 | Concept art | CD-supplied reference | `docs/concept/title-concept.png` | Reference only; not shipped. |
 | App icons | Placeholder from logo emblem | `public/icon-192.png`, `icon-512.png` | Replace with an authored icon. |
@@ -16,7 +17,7 @@ Everything the game needs as an authored asset, with what is shipping now. "Plac
 | Sound effects, ambience | Placeholder WebAudio synthesis | `audio/sfx.ts` | |
 
 ## Greyhound rig (runtime) — what an authored replacement must provide
-The runtime rig fits 18 bones: `root, pelvis, chest, neck, head, tail, shoulderL/R, elbowL/R, wristL/R, hipL/R, stifleL/R, hockL/R` (L = dog's left = +X). Joint positions in model units are in `JOINTS` in `src/render/greyhoundModel.ts`.
+Each supplied mesh gets a fit table in `src/data/greyhoundModels.json` (joint positions, skin-weight regions, jacket bounds, pose corrections). Adding a new Meshy export means measuring it and adding an entry, with no code changes. The runtime rig fits 18 bones: `root, pelvis, chest, neck, head, tail, shoulderL/R, elbowL/R, wristL/R, hipL/R, stifleL/R, hockL/R` (L = dog's left = +X). 
 
 **Requested replacement (Phase 6):** `greyhound_rigged.glb`
 - glTF 2.0 binary, Y-up, facing +Z, metres, origin at ground between the feet

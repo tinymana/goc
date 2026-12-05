@@ -4,35 +4,40 @@
 // the dog's own torso triangles so it hugs the body and bends with the spine.
 //
 // Model space: +z forward (nose), +y up, +x = dog's left. Units are model
-// units; MODEL_SCALE converts to metres.
+// units; each model's `scale` (src/data/greyhoundModels.json) converts to metres.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { CoatColor, CoatPattern, JacketData } from '../sim/types';
 
-export const MODEL_SCALE = 0.62;
-const FEET_Y = -0.745;
-const NOSE_Z = 0.95;
-/** Metres from the model origin down to the ground. */
-export const GROUND_OFFSET = -FEET_Y * MODEL_SCALE;
-/** Metres from the model origin forward to the nose (sim positions are nose positions). */
-export const NOSE_OFFSET = NOSE_Z * MODEL_SCALE;
+import modelData from '../data/greyhoundModels.json';
 
 type V3 = [number, number, number];
-// Joint positions measured from the mesh (see docs/ASSET_MANIFEST.md).
-const JOINTS: Record<string, V3> = {
-  root: [0, 0.12, -0.2],
-  pelvis: [0, 0.15, -0.6],
-  chest: [0, 0.15, 0.18],
-  neck: [0, 0.3, 0.4],
-  head: [0, 0.52, 0.56],
-  tail: [0, 0.26, -0.8],
-  shoulderL: [0.095, 0.1, 0.24], elbowL: [0.095, -0.12, 0.25], wristL: [0.095, -0.56, 0.27],
-  shoulderR: [-0.095, 0.1, 0.24], elbowR: [-0.095, -0.12, 0.25], wristR: [-0.095, -0.56, 0.27],
-  hipL: [0.095, 0.12, -0.62], stifleL: [0.095, -0.12, -0.67], hockL: [0.095, -0.45, -0.86],
-  hipR: [-0.095, 0.12, -0.62], stifleR: [-0.095, -0.12, -0.67], hockR: [-0.095, -0.45, -0.86],
-};
+
+export interface ModelSpec {
+  name: string;
+  url: string;
+  scale: number;
+  feetY: number;
+  noseZ: number;
+  tint: 'multiply' | 'desaturate';
+  tailRun: number;
+  joints: Record<string, V3>;
+  restRotation: Partial<Record<string, V3>>;
+  regions: {
+    tail: { centerX: number; halfWidth: number; boxes: { zMax: number; yMin: number; yMax: number }[]; blend: [number, number] };
+    head: { minZ: number; minY: number; headY: [number, number]; headZ: [number, number]; neckY: [number, number] };
+    front: { zMin: number; zMax: number; yTop: number; yLeg: number; splitX: number; midHalf: [number, number] };
+    hind: { zMax: number; yTop: number; yLeg: number; zBlend: [number, number]; splitX: number; midHalf: [number, number] };
+    body: [number, number];
+  };
+  jacket: { z: [number, number]; y: [number, number] };
+}
+
+export const MODELS = modelData.models as unknown as Record<string, ModelSpec>;
+export const DEFAULT_MODEL = modelData.default;
+
 const PARENT: Record<string, string | null> = {
   root: null, pelvis: 'root', chest: 'root', neck: 'chest', head: 'neck', tail: 'pelvis',
   shoulderL: 'chest', elbowL: 'shoulderL', wristL: 'elbowL',
@@ -40,47 +45,50 @@ const PARENT: Record<string, string | null> = {
   hipL: 'pelvis', stifleL: 'hipL', hockL: 'stifleL',
   hipR: 'pelvis', stifleR: 'hipR', hockR: 'stifleR',
 };
-const BONE_NAMES = Object.keys(JOINTS);
+const BONE_NAMES = Object.keys(PARENT);
 const B = Object.fromEntries(BONE_NAMES.map((n, i) => [n, i])) as Record<string, number>;
+const LEG_BONES = new Set(['shoulderL', 'elbowL', 'wristL', 'shoulderR', 'elbowR', 'wristR', 'hipL', 'stifleL', 'hockL', 'hipR', 'stifleR', 'hockR']);
 
 const ss = (e0: number, e1: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 };
 
-/** Skin weights for one vertex, as a bone-index -> weight map. */
-function weightsFor(x: number, y: number, z: number): Map<number, number> {
-  const w = new Map<number, number>();
+/** Skin weights for one vertex, as a bone-name -> weight map, from the model's region table. */
+function weightsFor(spec: ModelSpec, x: number, y: number, z: number): Map<string, number> {
+  const w = new Map<string, number>();
   const add = (bone: string, v: number) => {
-    if (v > 1e-4) w.set(B[bone], (w.get(B[bone]) ?? 0) + v);
+    if (v > 1e-4) w.set(bone, (w.get(bone) ?? 0) + v);
   };
-  const ax = Math.abs(x);
-  const side = x >= 0 ? 'L' : 'R';
+  const R = spec.regions;
+  const J = spec.joints;
 
-  // Tail: a thin column behind the rump.
-  const isTail = ax < 0.045 && ((y > 0.18 && z < -0.74) || (z < -0.865 && y > -0.5));
-  if (isTail) {
-    const t = y > 0.18 && z > -0.82 ? ss(-0.74, -0.8, z) : 1;
+  // Tail.
+  const tr = R.tail;
+  if (Math.abs(x - tr.centerX) < tr.halfWidth && tr.boxes.some((b) => z < b.zMax && y > b.yMin && y < b.yMax)) {
+    const t = ss(tr.blend[0], tr.blend[1], z);
     add('tail', t);
     add('pelvis', 1 - t);
     return w;
   }
   // Head and neck.
-  if (z > 0.26 && y > 0.16) {
-    const head = ss(0.4, 0.54, y) * ss(0.3, 0.44, z);
-    const neck = (1 - head) * ss(0.18, 0.32, y);
+  const hr = R.head;
+  if (z > hr.minZ && y > hr.minY) {
+    const head = ss(hr.headY[0], hr.headY[1], y) * ss(hr.headZ[0], hr.headZ[1], z);
+    const neck = (1 - head) * ss(hr.neckY[0], hr.neckY[1], y);
     add('head', head);
     add('neck', neck);
     add('chest', 1 - head - neck);
     return w;
   }
-  // Body: blend pelvis -> chest along the spine.
-  const front = ss(-0.55, 0.12, z);
   // Front legs.
-  if (z > 0.04 && z < 0.5 && y < 0.06) {
-    const legT = ss(0.02, -0.14, y) * ss(0.035, 0.065, ax);
-    const e = ss(-0.07, -0.17, y);
-    const wr = ss(-0.5, -0.6, y);
+  const fr = R.front;
+  if (z > fr.zMin && z < fr.zMax && y < fr.yTop + 0.04) {
+    const side = x >= fr.splitX ? 'L' : 'R';
+    const legT = ss(fr.yTop, fr.yLeg, y) * ss(fr.midHalf[0], fr.midHalf[1], Math.abs(x - fr.splitX));
+    const elbowY = J[`elbow${side}`][1], wristY = J[`wrist${side}`][1];
+    const e = ss(elbowY + 0.05, elbowY - 0.05, y);
+    const wr = ss(wristY + 0.05, wristY - 0.05, y);
     add('chest', 1 - legT);
     add(`shoulder${side}`, legT * (1 - e));
     add(`elbow${side}`, legT * e * (1 - wr));
@@ -88,34 +96,38 @@ function weightsFor(x: number, y: number, z: number): Map<number, number> {
     return w;
   }
   // Hind legs (thigh muscle moves with the hip).
-  if (z < -0.4 && y < 0.16) {
-    const legT = ss(0.13, -0.03, y) * ss(0.02, 0.05, ax) * ss(-0.4, -0.5, z);
-    const k = ss(-0.07, -0.17, y);
-    const h = ss(-0.4, -0.5, y);
+  const hd = R.hind;
+  if (z < hd.zMax && y < hd.yTop + 0.03) {
+    const side = x >= hd.splitX ? 'L' : 'R';
+    const legT = ss(hd.yTop, hd.yLeg, y) * ss(hd.midHalf[0], hd.midHalf[1], Math.abs(x - hd.splitX)) * ss(hd.zBlend[0], hd.zBlend[1], z);
+    const stifleY = J[`stifle${side}`][1], hockY = J[`hock${side}`][1];
+    const k = ss(stifleY + 0.05, stifleY - 0.05, y);
+    const h = ss(hockY + 0.05, hockY - 0.05, y);
     add('pelvis', 1 - legT);
     add(`hip${side}`, legT * (1 - k));
     add(`stifle${side}`, legT * k * (1 - h));
     add(`hock${side}`, legT * k * h);
     return w;
   }
+  const front = ss(R.body[0], R.body[1], z);
   add('pelvis', 1 - front);
   add('chest', front);
   return w;
 }
 
-function top4(w: Map<number, number>): [number[], number[]] {
+function top4(w: Map<string, number>): [number[], number[]] {
   const entries = [...w.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
   const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
   const idx = [0, 0, 0, 0], wt = [0, 0, 0, 0];
   entries.forEach(([b, v], i) => {
-    idx[i] = b;
+    idx[i] = B[b];
     wt[i] = v / total;
   });
   if (entries.length === 0) wt[0] = 1;
   return [idx, wt];
 }
 
-function buildBones(): THREE.Bone[] {
+function buildBones(spec: ModelSpec): THREE.Bone[] {
   const bones = BONE_NAMES.map((name) => {
     const b = new THREE.Bone();
     b.name = name;
@@ -123,9 +135,9 @@ function buildBones(): THREE.Bone[] {
   });
   BONE_NAMES.forEach((name, i) => {
     const p = PARENT[name];
-    const [x, y, z] = JOINTS[name];
+    const [x, y, z] = spec.joints[name];
     if (p) {
-      const [px, py, pz] = JOINTS[p];
+      const [px, py, pz] = spec.joints[p];
       bones[i].position.set(x - px, y - py, z - pz);
       bones[B[p]].add(bones[i]);
     } else {
@@ -135,55 +147,60 @@ function buildBones(): THREE.Bone[] {
   return bones;
 }
 
-function skinGeometry(geom: THREE.BufferGeometry): void {
+/** Writes skin attributes; returns per-vertex "is torso" flags for the jacket cut. */
+function skinGeometry(spec: ModelSpec, geom: THREE.BufferGeometry): Uint8Array {
   const pos = geom.getAttribute('position');
   const n = pos.count;
   const si = new Uint16Array(n * 4);
   const sw = new Float32Array(n * 4);
+  const torso = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    const [idx, wt] = top4(weightsFor(pos.getX(i), pos.getY(i), pos.getZ(i)));
+    const wm = weightsFor(spec, pos.getX(i), pos.getY(i), pos.getZ(i));
+    let other = 0;
+    for (const [bone, v] of wm) if (LEG_BONES.has(bone) || bone === 'head' || bone === 'neck' || bone === 'tail') other += v;
+    torso[i] = other < 0.2 ? 1 : 0;
+    const [idx, wt] = top4(wm);
     si.set(idx, i * 4);
     sw.set(wt, i * 4);
   }
   geom.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
   geom.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  return torso;
 }
 
 /** Torso triangles, pushed out along their normals, with side-projected UVs for the jacket print. */
-function buildJacketGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry {
-  const g = source.index ? source.toNonIndexed() : source.clone();
-  const pos = g.getAttribute('position');
-  const nrm = g.getAttribute('normal');
-  const si = g.getAttribute('skinIndex');
-  const sw = g.getAttribute('skinWeight');
-  const Z0 = -0.5, Z1 = 0.21, Y0 = -0.08, Y1 = 0.38;
-  const inJacket = (x: number, y: number, z: number) => {
-    if (z < Z0 || z > Z1 || y < Y0) return false;
-    if (z > 0.04 && y < 0.06 && Math.abs(x) > 0.035 && y < 0.0) return false; // front legs
-    return true;
+function buildJacketGeometry(spec: ModelSpec, source: THREE.BufferGeometry, torso: Uint8Array): THREE.BufferGeometry {
+  const index = source.index;
+  const pos = source.getAttribute('position');
+  const nrm = source.getAttribute('normal');
+  const si = source.getAttribute('skinIndex');
+  const sw = source.getAttribute('skinWeight');
+  const [Z0, Z1] = spec.jacket.z;
+  const [Y0, Y1] = spec.jacket.y;
+  const inJacket = (i: number) => {
+    const y = pos.getY(i), z = pos.getZ(i);
+    return torso[i] === 1 && z >= Z0 && z <= Z1 && y >= Y0;
   };
   const P: number[] = [], N: number[] = [], UV: number[] = [], SI: number[] = [], SW: number[] = [];
-  for (let t = 0; t < pos.count; t += 3) {
-    let ok = true, cx = 0;
-    for (let k = 0; k < 3; k++) {
-      const i = t + k;
-      if (!inJacket(pos.getX(i), pos.getY(i), pos.getZ(i))) ok = false;
-      cx += pos.getX(i);
-    }
-    if (!ok) continue;
-    const left = cx >= 0;
-    for (let k = 0; k < 3; k++) {
-      const i = t + k;
+  const triCount = index ? index.count / 3 : pos.count / 3;
+  const vi = (t: number, k: number) => (index ? index.getX(t * 3 + k) : t * 3 + k);
+  for (let t = 0; t < triCount; t++) {
+    const a = vi(t, 0), b = vi(t, 1), c = vi(t, 2);
+    if (!inJacket(a) || !inJacket(b) || !inJacket(c)) continue;
+    const cx = pos.getX(a) + pos.getX(b) + pos.getX(c);
+    // Split sides about the spine line rather than x = 0 (sculpts are not always centred).
+    const left = cx / 3 >= (spec.joints.pelvis[0] + spec.joints.chest[0]) / 2;
+    for (const i of [a, b, c]) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
       const off = 0.011;
       P.push(x + nx * off, y + ny * off, z + nz * off);
       N.push(nx, ny, nz);
       const u = left ? (Z1 - z) / (Z1 - Z0) : (z - Z0) / (Z1 - Z0);
-      UV.push(u, (y - Y0) / (Y1 - Y0));
-      for (let c = 0; c < 4; c++) {
-        SI.push(si.getComponent(i, c));
-        SW.push(sw.getComponent(i, c));
+      UV.push(u, Math.min(1, (y - Y0) / (Y1 - Y0)));
+      for (let c2 = 0; c2 < 4; c2++) {
+        SI.push(si.getComponent(i, c2));
+        SW.push(sw.getComponent(i, c2));
       }
     }
   }
@@ -193,6 +210,40 @@ function buildJacketGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry
   out.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
   out.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4));
   out.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
+  return out;
+}
+
+/** Normalise a coloured coat texture to neutral grey (mean coat = white) so any coat tint can be applied. */
+function desaturate(tex: THREE.Texture): THREE.Texture {
+  const img = tex.image as CanvasImageSource & { width: number; height: number };
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0);
+  const data = g.getImageData(0, 0, c.width, c.height);
+  const d = data.data;
+  let sum = 0, cnt = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    if (l > 40) {
+      sum += l;
+      cnt++;
+    }
+  }
+  const ref = cnt ? sum / cnt : 128;
+  const k = 235 / ref;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = Math.min(255, (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) * k);
+    d[i] = d[i + 1] = d[i + 2] = l;
+  }
+  g.putImageData(data, 0, 0);
+  const out = new THREE.CanvasTexture(c);
+  out.flipY = tex.flipY;
+  out.colorSpace = THREE.SRGBColorSpace;
+  out.wrapS = tex.wrapS;
+  out.wrapT = tex.wrapT;
+  out.anisotropy = 4;
   return out;
 }
 
@@ -250,13 +301,26 @@ export interface GreyhoundRig {
   root: THREE.Group;
   bones: Record<string, THREE.Bone>;
   rootRest: THREE.Vector3;
+  restX: Record<string, number>;
+  tailRun: number;
 }
 
-let template: { group: THREE.Group; body: THREE.SkinnedMesh; jacket: THREE.SkinnedMesh } | null = null;
+interface Template {
+  spec: ModelSpec;
+  group: THREE.Group;
+}
+const templates = new Map<string, Template>();
+let active: Template | null = null;
 
-export async function loadGreyhoundTemplate(url: string): Promise<void> {
-  if (template) return;
-  const gltf = await new GLTFLoader().loadAsync(url);
+export async function loadGreyhoundTemplate(modelId: string, baseUrl: string): Promise<void> {
+  const id = MODELS[modelId] ? modelId : DEFAULT_MODEL;
+  const cached = templates.get(id);
+  if (cached) {
+    active = cached;
+    return;
+  }
+  const spec = MODELS[id];
+  const gltf = await new GLTFLoader().loadAsync(baseUrl + spec.url);
   let src: THREE.Mesh | null = null;
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => {
@@ -267,13 +331,14 @@ export async function loadGreyhoundTemplate(url: string): Promise<void> {
   const geom = mesh.geometry.clone();
   geom.applyMatrix4(mesh.matrixWorld);
   geom.deleteAttribute('tangent');
-  skinGeometry(geom);
-  const jacketGeom = buildJacketGeometry(geom);
+  const torso = skinGeometry(spec, geom);
+  const jacketGeom = buildJacketGeometry(spec, geom, torso);
 
-  const bones = buildBones();
+  const bones = buildBones(spec);
   const skeleton = new THREE.Skeleton(bones);
   const material = (mesh.material as THREE.MeshStandardMaterial).clone();
   material.side = THREE.FrontSide;
+  if (spec.tint === 'desaturate' && material.map) material.map = desaturate(material.map);
   const body = new THREE.SkinnedMesh(geom, material);
   body.add(bones[0]);
   body.bind(skeleton);
@@ -284,12 +349,14 @@ export async function loadGreyhoundTemplate(url: string): Promise<void> {
   jacket.frustumCulled = false;
   const group = new THREE.Group();
   group.add(body, jacket);
-  template = { group, body, jacket };
+  active = { spec, group };
+  templates.set(id, active);
 }
 
 export function createGreyhound(jacket: JacketData, coat: { color: CoatColor; pattern: CoatPattern }): GreyhoundRig {
-  if (!template) throw new Error('Greyhound template not loaded');
-  const group = SkeletonUtils.clone(template.group) as THREE.Group;
+  if (!active) throw new Error('Greyhound template not loaded');
+  const { spec } = active;
+  const group = SkeletonUtils.clone(active.group) as THREE.Group;
   const meshes: THREE.SkinnedMesh[] = [];
   group.traverse((o) => {
     if ((o as THREE.SkinnedMesh).isSkinnedMesh) meshes.push(o as THREE.SkinnedMesh);
@@ -301,16 +368,22 @@ export function createGreyhound(jacket: JacketData, coat: { color: CoatColor; pa
   const jm = (jacketMesh.material as THREE.MeshStandardMaterial).clone();
   jm.map = jacketTexture(jacket);
   jacketMesh.material = jm;
-  body.castShadow = false;
   const bones: Record<string, THREE.Bone> = {};
   group.traverse((o) => {
     if ((o as THREE.Bone).isBone) bones[o.name] = o as THREE.Bone;
   });
+  // Pose corrections applied after binding (e.g. straighten a sculpted head turn).
+  const restX: Record<string, number> = {};
+  for (const [name, r] of Object.entries(spec.restRotation)) {
+    if (!r || !bones[name]) continue;
+    bones[name].rotation.set(r[0], r[1], r[2]);
+    restX[name] = r[0];
+  }
   const root = new THREE.Group();
-  group.scale.setScalar(MODEL_SCALE);
-  group.position.set(0, GROUND_OFFSET, -NOSE_OFFSET);
+  group.scale.setScalar(spec.scale);
+  group.position.set(0, -spec.feetY * spec.scale, -spec.noseZ * spec.scale);
   root.add(group);
-  return { root, bones, rootRest: bones.root.position.clone() };
+  return { root, bones, rootRest: bones.root.position.clone(), restX, tailRun: spec.tailRun };
 }
 
 const TAU = Math.PI * 2;
@@ -330,9 +403,10 @@ export function poseGallop(rig: GreyhoundRig, phase: number, amp: number, idleTi
   b.root.position.z += 0.02 * gather;
   b.root.rotation.x = 0.04 * amp * Math.cos(TAU * p);
   // Neck counters the spine so the head stays steady and locked on the lure.
-  b.neck.rotation.x = -0.12 * gather + 0.18 * amp - 0.02 * Math.sin(idleTime * 1.3) * (1 - amp);
-  b.head.rotation.x = 0.06 * gather - 0.08 * amp;
-  b.tail.rotation.x = 0.35 + 0.75 * amp + 0.12 * Math.sin(TAU * p * 2) * amp + 0.05 * Math.sin(idleTime * 2.1) * (1 - amp);
+  const rx = (n: string) => rig.restX[n] ?? 0;
+  b.neck.rotation.x = rx('neck') - 0.12 * gather + 0.18 * amp - 0.02 * Math.sin(idleTime * 1.3) * (1 - amp);
+  b.head.rotation.x = rx('head') + 0.06 * gather - 0.08 * amp;
+  b.tail.rotation.x = rx('tail') + rig.tailRun * amp + 0.12 * Math.sin(TAU * p * 2) * amp + 0.05 * Math.sin(idleTime * 2.1) * (1 - amp);
 
   const leg = (prefix: 'L' | 'R', front: boolean, off: number) => {
     const u = TAU * (p + off);

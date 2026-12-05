@@ -74,8 +74,8 @@ export class RaceRenderer {
     this.scene.add(flood);
   }
 
-  async load(setup: RaceSetup, data: GameData, modelUrl: string): Promise<void> {
-    await loadGreyhoundTemplate(modelUrl);
+  async load(setup: RaceSetup, data: GameData, baseUrl: string, modelId: string): Promise<void> {
+    await loadGreyhoundTemplate(modelId, baseUrl);
     this.stadium = buildStadium(this.track, this.startS, data.jackets);
     this.scene.add(this.stadium.group);
     const shadowTex = makeShadowTexture();

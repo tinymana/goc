@@ -18,3 +18,4 @@ Format: date · decision · why · status. "Proposed" items need creative-direct
 | 12 | 2026-12-04 | Photo finish declared at < 0.025s; photo replay shown at < 0.05s | 0.04s made photos 15% of races, too common to feel special | Done |
 | 13 | 2026-12-04 | GitHub Pages deploy workflow from `main` | Static hosting as the brief requires; matches the studio's other projects | Done (Pages needs enabling in repo settings) |
 | 14 | 2026-12-04 | Blob shadows instead of shadow maps | Mobile frame budget | Done |
+| 15 | 2026-12-04 | Default greyhound is the CD-supplied **Realistic** Meshy model; Ornate kept as `?model=ornate`; rig fits moved to `greyhoundModels.json` | Better anatomy for "anatomically believable greyhounds"; data-driven fits make future models a data change | Done |

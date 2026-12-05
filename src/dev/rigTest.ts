@@ -1,7 +1,7 @@
 // Dev-only pose sheet for the greyhound rig (open /rig.html under `npm run dev`).
 import * as THREE from 'three';
 import gameData from '../data';
-import { createGreyhound, loadGreyhoundTemplate, poseGallop } from '../render/greyhoundModel';
+import { createGreyhound, DEFAULT_MODEL, loadGreyhoundTemplate, poseGallop } from '../render/greyhoundModel';
 const q = new URLSearchParams(location.search);
 const r = new THREE.WebGLRenderer({ antialias: true });
 r.setSize(innerWidth, innerHeight);
@@ -14,7 +14,7 @@ const dl = new THREE.DirectionalLight('#fff', 2.5); dl.position.set(3, 5, 4); sc
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: '#b08050' }));
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 100);
-await loadGreyhoundTemplate('./models/greyhound.glb');
+await loadGreyhoundTemplate(q.get('model') ?? DEFAULT_MODEL, './');
 const phases = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
 const coats = ['brindle', 'black', 'fawn', 'blue', 'white', 'red', 'black', 'brindle'] as const;
 const rigs = phases.map((ph, i) => {
