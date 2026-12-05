@@ -226,3 +226,6 @@ kbd { font-family: var(--display); font-size: 0.7em; padding: 0.1em 0.45em; bord
   .leaderboard li { padding-top: 0; padding-bottom: 0; }
   .hud-corner { bottom: calc(6.6rem + var(--safe-b)); }
 }
+
+/* press screenshots (?clean=1) */
+.race-screen.clean .hud-top, .race-screen.clean .leaderboard, .race-screen.clean .hud-bottom, .race-screen.clean .hud-corner, .race-screen.clean .captions, .race-screen.clean .countdown { display: none; }

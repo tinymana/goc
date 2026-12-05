@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
+  // The game builds into dist/play/; scripts/assembleSite.mjs puts the website at dist/.
+  build: { target: 'es2022', chunkSizeWarningLimit: 1200, outDir: 'dist/play', emptyOutDir: true },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 });

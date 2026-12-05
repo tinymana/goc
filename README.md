@@ -32,5 +32,19 @@ Dev hooks: `/?screen=race&trap=3&seed=777&raceSeed=5&ff=12&hold=1` (jump into a 
 ## Docs
 [Game design](docs/GAME_DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Data schema](docs/DATA_SCHEMA.md) · [Assets](docs/ASSET_MANIFEST.md) · [Balance](docs/BALANCE.md) · [Decisions](docs/DECISIONS.md)
 
+## Website and dev notes
+`npm run build` produces the whole site in `dist/`:
+
+| URL | What |
+|---|---|
+| `/` | Landing page: hero, Play now / Play here (game in the page, with full screen), features, running styles, roadmap, dev notes |
+| `/play/` | The game on its own |
+| `/devnotes.json` | The dev notes feed |
+
+Preview locally with `npm run build && npm run site:serve` (http://localhost:4180).
+
+### Posting a dev note
+Add an entry at the **top** of `site/devnotes.json` (`version`, `date`, `title`, `items` tagged `new`, `improved` or `fixed`) and push. The page reads the file on load; nothing else needs editing. The build fails if the file isn't valid JSON.
+
 ## Deploy
-Pushing to `main` runs tests, builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`. One-time setup: **Settings → Pages → Source: GitHub Actions**.
+Pushing to `main` runs tests, builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`. One-time setup: **Settings → Pages → Source: GitHub Actions**. The site is then at `https://tinymana.github.io/goc/`, with the game at `/goc/play/`.

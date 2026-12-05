@@ -50,6 +50,8 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
   const [paused, setPaused] = useState(() => new URLSearchParams(location.search).get('hold') === '1');
   const freezeOnly = useMemo(() => new URLSearchParams(location.search).get('hold') === '1', []);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Dev hook: ?clean=1 hides the HUD for press screenshots.
+  const cleanShot = useMemo(() => new URLSearchParams(location.search).get('clean') === '1', []);
   const [photo, setPhoto] = useState<'none' | 'rolling' | 'frozen'>('none');
   const [flash, setFlash] = useState<RaceAction | null>(null);
   const [loading, setLoading] = useState(true);
@@ -177,7 +179,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
   const g = session.sim.track;
 
   return (
-    <div className={`screen race-screen ${photo === 'frozen' ? 'photo-frozen' : ''} ${session.slowMo ? 'slowmo' : ''}`}>
+    <div className={`screen race-screen ${photo === 'frozen' ? 'photo-frozen' : ''} ${session.slowMo ? 'slowmo' : ''} ${cleanShot ? 'clean' : ''}`}>
       <div className="stage">
         <RaceView
           session={session}

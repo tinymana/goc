@@ -7,3 +7,4 @@
 - Keep `npm test` and `npm run build` green. Add tests for new sim behaviour.
 - Every placeholder asset must be listed in `docs/ASSET_MANIFEST.md`.
 - Finished work is merged to `main` (Pages deploys from it).
+- Every user-facing update gets a player-facing entry at the top of `site/devnotes.json`.

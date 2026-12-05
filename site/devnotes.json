@@ -1,0 +1,30 @@
+{
+  "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
+  "notes": [
+    {
+      "version": "0.2",
+      "date": "2026-12-04",
+      "title": "A realistic greyhound and a home on the web",
+      "items": [
+        { "tag": "new", "text": "This website: play in the page or full screen, see what's coming, and read these notes." },
+        { "tag": "improved", "text": "New greyhound model with more realistic anatomy. Every coat colour now tints properly, from white to black." },
+        { "tag": "improved", "text": "The dogs keep their heads locked on the lure instead of glancing to the side." },
+        { "tag": "new", "text": "The game now publishes itself here every time the code is updated." }
+      ]
+    },
+    {
+      "version": "0.1",
+      "date": "2026-12-04",
+      "title": "First race at Palm Valley",
+      "items": [
+        { "tag": "new", "text": "Palm Valley Raceway: a floodlit desert oval with traps, lure, grandstand and big screen." },
+        { "tag": "new", "text": "Eight greyhounds that gallop for real, each in a numbered racing jacket." },
+        { "tag": "new", "text": "A race engine where dogs bump at the first bend, get boxed in, run wide and find gaps. No two races are the same." },
+        { "tag": "new", "text": "Encourage, Settle and Final Burst: help your dog without steering it. Mashing doesn't work." },
+        { "tag": "new", "text": "Eight running styles and twelve personalities, so every dog races differently." },
+        { "tag": "new", "text": "Broadcast cameras, slow motion when it's tight at the line, and photo finishes." },
+        { "tag": "new", "text": "Plays on desktop, tablet and phone." }
+      ]
+    }
+  ]
+}

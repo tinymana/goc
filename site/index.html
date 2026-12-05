@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Greyhound Owners Club — Tiny Mana Studios</title>
+  <meta name="description" content="An arcade greyhound racing RPG. Raise them, race them, retire them, and build a dynasty. Free in your browser. Not a gambling game." />
+  <meta name="theme-color" content="#0b1440" />
+  <meta property="og:title" content="Greyhound Owners Club" />
+  <meta property="og:description" content="Raise them. Race them. Build a dynasty. An arcade greyhound racing RPG from Tiny Mana Studios." />
+  <meta property="og:image" content="assets/hero.webp" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="preload" href="assets/fonts/exo-2-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a class="nav-brand" href="#top" aria-label="Greyhound Owners Club home"><img src="assets/logo.webp" alt="" width="140" height="41" /></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#styles">Runners</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#devnotes">Dev notes</a>
+    </nav>
+    <a class="btn btn-gold btn-sm" href="play/">Play now</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"><img src="assets/hero.webp" alt="" /></div>
+    <div class="hero-inner">
+      <img class="hero-logo" src="assets/logo.webp" alt="Greyhound Owners Club" width="980" height="285" />
+      <p class="tagline">Raise them. Race them. <em>Build a dynasty.</em></p>
+      <p class="lede">An arcade greyhound racing RPG in the spirit of the great early-2000s racing cabinets. Pick your dog, drive it out of the traps and time your final burst down the home straight.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="play/">▶ Play now</a>
+        <button class="btn btn-glass" id="play-here" type="button">Play here</button>
+      </div>
+      <p class="hero-meta"><span class="pill">Phase 1 prototype</span><span id="latest-version" class="latest">Free in your browser · desktop, tablet and phone</span></p>
+    </div>
+  </section>
+
+  <section class="play-panel" id="play" hidden>
+    <div class="play-head">
+      <h2>Palm Valley Raceway</h2>
+      <div class="play-actions">
+        <button class="btn btn-glass btn-sm" id="fullscreen" type="button">⛶ Full screen</button>
+        <button class="btn btn-glass btn-sm" id="close-game" type="button">✕ Close</button>
+      </div>
+    </div>
+    <div class="game-frame"></div>
+    <p class="fineprint">Controls: <kbd>Z</kbd> Encourage · <kbd>X</kbd> Settle · <kbd>C</kbd> Final burst · <kbd>V</kbd> camera. On a phone, use the buttons on screen.</p>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-head">
+      <span class="eyebrow">What's in the build</span>
+      <h2>Every race is a broadcast</h2>
+    </div>
+
+    <article class="feature">
+      <div class="feature-media"><img src="assets/bend.webp" alt="Eight greyhounds sweeping through the far bend under floodlights" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Eight dogs. One lure. Every run is different.</h3>
+        <p>Dogs don't run on rails. They funnel for the first bend, bump for position, get boxed in, run wide when they carry too much speed and find gaps on their favourite side. Nothing is scripted: close finishes happen because the race made them.</p>
+        <ul class="stats">
+          <li><b>46%</b><span>of races decided by under 2 lengths</span></li>
+          <li><b>28.6s</b><span>average winning time over 480m</span></li>
+          <li><b>60 Hz</b><span>deterministic simulation</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="feature reverse">
+      <div class="feature-media"><img src="assets/hud.webp" alt="Race HUD with stamina meter and the Encourage, Settle and Final Burst buttons" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>You don't steer. You believe.</h3>
+        <p>Greyhounds have no jockey, so your influence is encouragement, timing and the bond you've built. Three buttons, with cooldowns and diminishing returns, so mashing gets you nowhere.</p>
+        <div class="controls">
+          <div class="ctl red"><b>Encourage</b><span>A burst of effort that costs stamina, and a nudge to find a gap.</span></div>
+          <div class="ctl blue"><b>Settle</b><span>Save energy now for a bigger kick down the home straight.</span></div>
+          <div class="ctl gold"><b>Final Burst</b><span>Once per race, inside the last 140m. Too early and your dog fades.</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="feature-media"><img src="assets/card.webp" alt="The race card, choosing a greyhound by running style and personality" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Every dog is a character</h3>
+        <p>Eight running styles and twelve personalities decide how a dog races and how it responds to you. A nervous dog hates traffic, a stubborn one ignores Settle, a competitive one fights back when a rival comes alongside. With the right race shape, a lower-rated dog can beat the favourite.</p>
+      </div>
+    </article>
+
+    <article class="feature reverse">
+      <div class="feature-media phone-wrap">
+        <img class="phone-shot" src="assets/phone.webp" alt="The race on a phone in portrait, with big touch buttons" loading="lazy" />
+        <img class="wide-shot" src="assets/side.webp" alt="Side-on broadcast camera on the run-in to the first bend" loading="lazy" />
+      </div>
+      <div class="feature-copy">
+        <h3>Arcade cabinet in your pocket</h3>
+        <p>Plays in the browser on desktop, tablet and phone, with touch, keyboard and mouse. The broadcast director cuts from the trap camera to trackside, elevated bends and a low tracking shot for the run home, then slows the clock when the leaders hit the line together.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="styles" id="styles">
+    <div class="section-head">
+      <span class="eyebrow">Running styles</span>
+      <h2>Know your runner</h2>
+    </div>
+    <div class="style-grid">
+      <div class="style-card"><b>Explosive Starter</b><span>Flies out of the traps to win the race to the first bend.</span></div>
+      <div class="style-card"><b>Front Runner</b><span>Wants the lead and dares the others to catch it.</span></div>
+      <div class="style-card"><b>Early Pace</b><span>Quick to a prominent position, then holds it.</span></div>
+      <div class="style-card"><b>Balanced Runner</b><span>Even pace. Adapts to whatever the race throws at it.</span></div>
+      <div class="style-card"><b>Rail Specialist</b><span>Hugs the rail and saves ground on every bend.</span></div>
+      <div class="style-card"><b>Wide Runner</b><span>Races in clear air out wide. Rarely boxed in.</span></div>
+      <div class="style-card"><b>Late Closer</b><span>Sits back, saves energy, unleashes a big run home.</span></div>
+      <div class="style-card"><b>Endurance Specialist</b><span>Never fast early, never stops running.</span></div>
+    </div>
+  </section>
+
+  <section class="roadmap" id="roadmap">
+    <div class="section-head">
+      <span class="eyebrow">Where it's going</span>
+      <h2>Roadmap</h2>
+    </div>
+    <ol class="phases">
+      <li class="phase done"><span class="phase-n">1</span><div><b>Racing prototype</b><span>Track, traps, eight animated dogs, race engine, owner controls, broadcast cameras.</span></div><em>Playable</em></li>
+      <li class="phase active"><span class="phase-n">3</span><div><b>Breeding and bloodlines</b><span>Coat genetics, performance genes, pedigrees, litters. Pulled forward at the creative director's request.</span></div><em>In progress</em></li>
+      <li class="phase"><span class="phase-n">2</span><div><b>Ownership RPG</b><span>Your owner and kennel, training mini-games, feeding and bonding, careers, fictional economy.</span></div><em>Next</em></li>
+      <li class="phase"><span class="phase-n">4</span><div><b>Expanded racing</b><span>New tracks, distances, grades Maiden to Grade 1, championships, voiced commentary.</span></div><em>Planned</em></li>
+      <li class="phase"><span class="phase-n">5</span><div><b>Online multiplayer</b><span>Eight-owner races, private rooms, leaderboards, spectators.</span></div><em>Planned</em></li>
+      <li class="phase"><span class="phase-n">6</span><div><b>Polish</b><span>Final art and audio, accessibility, performance.</span></div><em>Planned</em></li>
+    </ol>
+  </section>
+
+  <section class="devnotes" id="devnotes">
+    <div class="section-head">
+      <span class="eyebrow">Straight from the kennel</span>
+      <h2>Dev notes</h2>
+    </div>
+    <div class="note-filters" role="group" aria-label="Filter dev notes">
+      <button type="button" class="chip on" data-tag="all">All</button>
+      <button type="button" class="chip" data-tag="new">New</button>
+      <button type="button" class="chip" data-tag="improved">Improved</button>
+      <button type="button" class="chip" data-tag="fixed">Fixed</button>
+    </div>
+    <div id="notes" class="notes"><p class="fineprint">Loading dev notes…</p></div>
+  </section>
+
+  <footer class="footer">
+    <img src="assets/logo.webp" alt="" width="160" height="47" />
+    <p>© 2026 Tiny Mana Studios. Greyhound Owners Club is a racing and ownership game, not a gambling game: there's no wagering, and all currency is fictional.</p>
+    <p class="fineprint">Original art and branding. Greyhound models made with Meshy AI.</p>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
