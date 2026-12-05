@@ -1,19 +1,112 @@
 {
-  "_doc": "The CD's themes (public/music/theme-*.mp3, loudness-matched at -16 LUFS). Each screen context plays its playlist in order, moving to the next track when one ends. Swap ids between lists to taste. 'volume' is that context's music level (the race keeps the music under the crowd and the announcer). 'pharaoh' plays on Pharaoh's Cup race cards and 'pharaohRace' under its races (same playlist, race level) until its own score arrives (docs/MUSIC.md).",
+  "_doc": "The CD's themes (public/music/theme-*.mp3; the Giza score theme-giza-2\u20268 comes first in every playlist, the original ten follow as backups, loudness-matched at -16 LUFS). Each screen context plays its playlist in order, moving to the next track when one ends. Swap ids between lists to taste. 'volume' is that context's music level (the race keeps the music under the crowd and the announcer). 'pharaoh' plays on Pharaoh's Cup race cards and 'pharaohRace' under its races (same playlist, race level) until its own score arrives (docs/MUSIC.md).",
   "tracks": {
-    "1": "Intro Menu 1", "1-2": "Intro Menu 1 (II)", "2": "Intro Menu 2", "3": "Intro Menu 3", "4": "Intro Menu 4",
-    "5": "Intro Menu 5", "6": "Intro Menu 6", "7": "Intro Menu 7", "8": "Intro Menu 8", "9": "Intro Menu 9"
+    "1": "Intro Menu 1",
+    "1-2": "Intro Menu 1 (II)",
+    "2": "Intro Menu 2",
+    "3": "Intro Menu 3",
+    "4": "Intro Menu 4",
+    "5": "Intro Menu 5",
+    "6": "Intro Menu 6",
+    "7": "Intro Menu 7",
+    "8": "Intro Menu 8",
+    "9": "Intro Menu 9",
+    "giza-2": "Giza 2",
+    "giza-3": "Giza 3",
+    "giza-4": "Giza 4",
+    "giza-5": "Giza 5",
+    "giza-6": "Giza 6",
+    "giza-7": "Giza 7",
+    "giza-8": "Giza 8"
   },
   "contexts": {
-    "title":   { "playlist": ["1", "1-2"], "volume": 0.9 },
-    "menu":    { "playlist": ["1-2", "4", "6", "1"], "volume": 0.8 },
-    "kennel":  { "playlist": ["2", "3", "7"], "volume": 0.65 },
-    "online":  { "playlist": ["6", "4", "9"], "volume": 0.75 },
-    "card":    { "playlist": ["5", "9", "8"], "volume": 0.8 },
-    "race":    { "playlist": ["8", "5", "9"], "volume": 0.32 },
-    "results": { "playlist": ["4", "1-2", "6"], "volume": 0.75 },
-    "pharaoh": { "playlist": ["1", "9"], "volume": 0.85 },
-    "pharaohRace": { "playlist": ["1", "9"], "volume": 0.32 }
+    "title": {
+      "playlist": [
+        "giza-7",
+        "giza-2",
+        "1",
+        "1-2"
+      ],
+      "volume": 0.9
+    },
+    "menu": {
+      "playlist": [
+        "giza-2",
+        "giza-3",
+        "giza-8",
+        "1-2",
+        "4",
+        "6",
+        "1"
+      ],
+      "volume": 0.8
+    },
+    "kennel": {
+      "playlist": [
+        "giza-5",
+        "giza-8",
+        "2",
+        "3",
+        "7"
+      ],
+      "volume": 0.65
+    },
+    "online": {
+      "playlist": [
+        "giza-8",
+        "giza-5",
+        "6",
+        "4",
+        "9"
+      ],
+      "volume": 0.75
+    },
+    "card": {
+      "playlist": [
+        "giza-3",
+        "giza-4",
+        "5",
+        "9",
+        "8"
+      ],
+      "volume": 0.8
+    },
+    "race": {
+      "playlist": [
+        "giza-6",
+        "8",
+        "5",
+        "9"
+      ],
+      "volume": 0.32
+    },
+    "results": {
+      "playlist": [
+        "giza-7",
+        "giza-4",
+        "4",
+        "1-2",
+        "6"
+      ],
+      "volume": 0.75
+    },
+    "pharaoh": {
+      "playlist": [
+        "giza-4",
+        "1",
+        "9"
+      ],
+      "volume": 0.85
+    },
+    "pharaohRace": {
+      "playlist": [
+        "giza-6",
+        "giza-4",
+        "1",
+        "9"
+      ],
+      "volume": 0.32
+    }
   },
   "crossfadeSeconds": 1.4,
   "duckUnderVoice": 0.45

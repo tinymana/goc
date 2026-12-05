@@ -1,6 +1,20 @@
 # Music
 
-Now: the CD's ten themes (`public/music/theme-*.mp3`), one playlist per screen (`src/data/music.json`), crossfaded, ducked under Barry.
+Now: the CD's **Giza score** (seven Suno tracks, Dec 5 2026, `public/music/theme-giza-2…8.mp3`) leads every playlist, with the original ten themes behind it as backups. One playlist per screen (`src/data/music.json`), crossfaded, ducked under Barry.
+
+First placement (by tempo and energy, before the CD listened in game; swap ids in `music.json` to taste):
+
+| Screen | Tracks | Why |
+|---|---|---|
+| Title | Giza 7, 2 | 7 is the punchiest and brightest |
+| Menu | Giza 2, 3, 8 | |
+| Kennel | Giza 5, 8 | 5 is the warmest, darkest mix |
+| Online / Race Channel | Giza 8, 5 | |
+| Race card | Giza 3, 4 | |
+| Race | Giza 6 | the only fast one (~150 bpm) |
+| Results | Giza 7, 4 | |
+| Pharaoh's Cup card | Giza 4 | 4 ends big |
+| Pharaoh's Cup race | Giza 6, 4 | |
 
 ## A score for the new world (brief, Dec 5 2026)
 
