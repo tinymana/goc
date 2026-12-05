@@ -70,7 +70,32 @@ npm run sim:controls -- 600          # how much owner input matters
 - Margins: win and place 18%, forecast 25%. Backing every dog returns about 85% of stakes over time (tested: between 70% and 98% over 400 races).
 - Stakes 10–250 per bet (max 500), never more than your credits.
 
+## Grades and championships (npm run sim:grades, 120 races a cell, sim-only)
+
+A dog rated at its grade's field quality wins about 12% (its fair share) and places in the top three about 41%: 0.73–0.88 grading points a race, so about 7–8 races to promotion. Every 5 rating points roughly doubles or halves the win rate:
+
+| Rating | Maiden | G4 | G3 | G2 | G1 |
+|---|---|---|---|---|---|
+| 45 | 13% | 4% | 0% | 0% | 0% |
+| 50 | 28% | 22% | 4% | 0% | 0% |
+| 55 | 54% | 37% | 13% | 3% | 1% |
+| 60 | 75% | 58% | 31% | 9% | 3% |
+| 65 | 93% | 80% | 55% | 25% | 13% |
+| 70 | 98% | 93% | 76% | 48% | 29% |
+
+Starters (rated 40–53) mostly win their maiden in about four races; fully trained starters (potential up to ~67) can reach Grade 1. Chance to win a title (through heat and semi, then win the final):
+
+| | r50 | r55 | r60 | r65 | r70 | r75 |
+|---|---|---|---|---|---|---|
+| Puppy Cup | 5% | 20% | 44% | 72% | 91% | 97% |
+| Silver Collar | 2% | 6% | 22% | 43% | 75% | 89% |
+| Veterans' Stakes | 1% | 5% | 25% | 44% | 70% | 89% |
+| Derby | 0% | 0% | 0% | 2% | 8% | 24% |
+
+The first draft (fields 4 points higher) made the Silver Collar 1–8% for its own dogs; eased on 5 Dec. The Derby is meant to need a bred champion. Human control adds a little (see Controls).
+
 ## Watch list
+- Grades: if dogs bounce between grades, raise `promoteAt` or lengthen the relegation run. If the Derby is never won in play-tests, lower its fields by 2.
 - Favourite strength (42%): consider form range 0.04 or slightly narrower attribute spread for graded fields.
 - Mashing is very punishing (0.3%). Fine for skill, but watch new players in play-tests.
 - Trap 7 is lowest at 8.1%; check over more races before acting.

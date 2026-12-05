@@ -25,12 +25,13 @@ type Category = keyof typeof A.lines;
 export type Moment =
   | 'paradeOpen' | 'channelOpen' | 'channelClosing'
   | 'litterBorn' | 'rarePup' | 'auctionOpen' | 'auctionDone' | 'exoticLoved' | 'exoticMeh' | 'retired' | 'rehomed'
-  | 'pickWon' | 'pickLost' | 'pickOutsider';
+  | 'pickWon' | 'pickLost' | 'pickOutsider'
+  | 'champThrough' | 'titleWon' | 'promoted';
 
 const STALE: Record<number, number> = { 0: 1.6, 1: 2.2, 2: 3.2, 3: 99 };
 let nextId = 1;
 
-export interface BarryContext { firstRace?: boolean; streak?: boolean; veteran?: boolean; lostLast?: boolean }
+export interface BarryContext { firstRace?: boolean; streak?: boolean; veteran?: boolean; lostLast?: boolean; /** championship round: 0 heat, 1 semi, 2 final */ champRound?: number }
 
 // Stories carry on from race to race (Palm Valley's history and Barry's life are told in order).
 const STORY_KEY = 'goc.barry.v1';
@@ -227,7 +228,8 @@ export class Announcer {
         }
         // What Barry knows about your dog.
         const c = this.context;
-        const sit: Category | null = c.firstRace ? 'firstRace' : c.streak ? 'streak' : c.veteran ? 'veteran' : null;
+        const champ: Category[] = ['champHeat', 'champSemi', 'champFinal'];
+        const sit: Category | null = c.champRound !== undefined ? champ[c.champRound] : c.firstRace ? 'firstRace' : c.streak ? 'streak' : c.veteran ? 'veteran' : null;
         if (sit) this.push(this.make(sit, 2, t + 0.02, {}, {}, 'player'));
       }
       if (!this.trapsCalled && countdownLeft <= 2.2) {

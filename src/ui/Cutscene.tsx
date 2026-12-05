@@ -91,13 +91,17 @@ export function Cutscene({ id, kicker, title, lines = [], duration = 4500, drift
 
 /** The story beat after a race for this owner's dog, if there is one: a photo finish it was in,
  *  a close win, or a win. */
-export function raceCutscene(result: RaceResult, trap: number | null, opts: { purse?: number; online?: boolean } = {}): Omit<Props, 'onDone'> | null {
+export function raceCutscene(result: RaceResult, trap: number | null, opts: { purse?: number; online?: boolean; title?: string } = {}): Omit<Props, 'onDone'> | null {
   if (!trap) return null;
   const me = result.order.find((o) => o.trap === trap);
   if (!me) return null;
   const winner = result.order[0];
   const second = result.order[1];
   const purse = opts.purse ? `+${opts.purse} credits` : null;
+  if (opts.title && me.position === 1) {
+    return { id: 'winner', kicker: 'CHAMPION', title: `${me.name.toUpperCase()} WINS ${opts.title.replace(/^(?!The )/, 'THE ').toUpperCase()}!`, duration: 5600,
+      lines: [`${winner.time.toFixed(2)}s in the final. A title for the record books.`, ...(purse ? [purse] : [])] };
+  }
   if (result.photoFinish && me.position <= 2) {
     return {
       id: 'photo', kicker: 'PALM VALLEY RACEWAY', title: 'PHOTO FINISH!', drift: 'right', duration: 4200,

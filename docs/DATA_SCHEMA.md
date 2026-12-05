@@ -76,7 +76,11 @@ KennelDog   += longevity (1..100), lifeShift (months), agedRoll?, bloom?: { day,
 Genome      += life?: number[]  (longevity alleles)
 PendingLitter { day, sireId, damId, boost, keepMax, pups: KennelDog[] }
 SaleRecord    { day, pupName, look, sex, price, buyer, nation, bids: { house, nation, amount }[] }
+KennelDog   += raceGrade?: 'maiden'|'g4'|'g3'|'g2'|'g1', gradePoints?, poorRuns?,
+               champ?: { id, round 0..2, day } | null, champLast?: { [champId]: day }   (racing.ts, docs/RACING.md)
+               titles: `${championshipId}@${day}`
 ```
+Racing fields are filled in lazily: a dog without `raceGrade` is a maiden, or placed by rating if it already has wins.
 `migrateKennel` fills these in for older saves (longevity genes seeded from the dog's id, so every device agrees).
 
 ## Online schema (implemented, Supabase `tiny-mana-jams`, schema `goc`)

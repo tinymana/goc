@@ -6,6 +6,7 @@ import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
 import { TrapChip } from './format';
 import { CoatSwatch } from './DogViewer';
+import type { NextRace } from '../game/racing';
 
 interface Props {
   setup: RaceSetup;
@@ -18,6 +19,8 @@ interface Props {
   onNewField: () => void;
   onRace: () => void;
   onBack: () => void;
+  /** Kennel races: the grade or championship round this race is. */
+  event?: NextRace | null;
 }
 
 const BARS: [keyof Greyhound['attributes'], string][] = [
@@ -29,7 +32,7 @@ function Stars({ rating }: { rating: number }) {
   return <span className="stars" aria-label={`${stars} of 5`}>{'★'.repeat(stars)}<span className="dim">{'★'.repeat(5 - stars)}</span></span>;
 }
 
-export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSimOnly, onNewField, onRace, onBack }: Props) {
+export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSimOnly, onNewField, onRace, onBack, event }: Props) {
   const track = gameData.tracks[setup.trackId];
   const mine = setup.entries.find((e) => e.trap === playerTrap)!;
   const style = gameData.styles[mine.dog.runningStyle];
@@ -45,10 +48,12 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
       <header className="arcade-header">
         <button className="btn-ghost" onClick={onBack}>◀ BACK</button>
         <div className="header-title">
-          <div className="kicker">{track.name.toUpperCase()} · {setup.distance}M · {gameData.surfaces[setup.surface].name.toUpperCase()}</div>
-          <h1>{lockedTrap ? 'RACE CARD' : 'CHOOSE YOUR GREYHOUND'}</h1>
+          <div className="kicker">{event ? `${event.kind === 'graded' ? `${event.short.toUpperCase()} · ` : ''}` : ''}{track.name.toUpperCase()} · {setup.distance}M · {gameData.surfaces[setup.surface].name.toUpperCase()}</div>
+          <h1 className={event?.kind === 'champ' ? 'champ-title' : ''}>{event?.kind === 'champ' ? event.label.toUpperCase() : lockedTrap ? 'RACE CARD' : 'CHOOSE YOUR GREYHOUND'}</h1>
         </div>
-        <button className="btn-ghost" onClick={onNewField}>{lockedTrap ? 'NEW RIVALS ⟳' : 'NEW FIELD ⟳'}</button>
+        {event?.kind === 'champ'
+          ? <span className="draw-made" title="Championship fields are drawn by the racing office">THE DRAW IS MADE</span>
+          : <button className="btn-ghost" onClick={onNewField}>{lockedTrap ? 'NEW RIVALS ⟳' : 'NEW FIELD ⟳'}</button>}
       </header>
 
       <div className="card-body">

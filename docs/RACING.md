@@ -1,0 +1,42 @@
+# Graded racing and championships
+
+Phase 4 slice, started 5 Dec 2026 at the CD's request ("Grades + championships"). Data: `src/data/racing.json`. Code: `src/game/racing.ts`. Tests: `tests/racing.test.ts`. Calibration: `npm run sim:grades`.
+
+## Grades
+
+Every kennel dog races in a grade. Each grade runs a **fixed field quality** (the CPU dogs' mean attribute level), so a dog's rating against its grade says how competitive it is, and climbing the grades is the measure of progress. (Before this, every kennel race was matched to the dog's own rating, so nothing ever got harder.)
+
+| Grade | Field | Purse × | Who |
+|---|---|---|---|
+| Maiden | 44 | 1.0 | Dogs still looking for a first win |
+| Grade 4 | 49 | 1.25 | Winners finding their feet |
+| Grade 3 | 54 | 1.6 | Honest, useful racers |
+| Grade 2 | 59 | 2.1 | Quality dogs on the way up |
+| Grade 1 | 64 | 2.8 | The best at Palm Valley |
+
+- **Maiden:** any first win (graded race or championship) lifts a dog to Grade 4. That's what a maiden is.
+- **Promotion:** grading points (win 3, second 2, third 1); 6 points in a grade moves the dog up and resets the count.
+- **Relegation:** 4 races in a row finishing 6th or worse drops the dog one grade (never back to maiden). A top-five finish resets the run.
+- Dogs that won races before grades existed start in the highest grade whose field is at least one point below their rating (Grade 4 at least).
+- Only kennel races count. Online rooms and the Race Channel don't change grades.
+
+## Championships
+
+Each has three rounds, run as the dog's next three kennel races: **heat → semi-final → final.** The top three in the heat and the semi go through; the winner of the final takes the **title**. Titles show on the dog, count toward breeding prestige (8 points each; prestige fills at 12, so one title opens the legendary rare-coat tier), and stay on the record.
+
+| Championship | Who can enter | Fee | Fields (heat, semi, final) | Winner |
+|---|---|---|---|---|
+| 🍼 Palm Valley Puppy Cup | Under 24 months, any grade | 60 | 44, 46, 48 | 700 |
+| 🥈 The Silver Collar | Grade 4 and Grade 3 | 100 | 49, 51, 53 | 1,100 |
+| 🎖 The Veterans' Stakes | Veterans (54+ months, effective age), any grade | 80 | 48, 50, 52 | 900 |
+| 🏆 The Palm Valley Derby | Grade 2 and Grade 1 | 250 | 61, 63, 65 | 3,000 |
+
+- One championship at a time per dog; you can withdraw (no refund). Seven days after its last run in a championship a dog can enter it again.
+- Heats and semis pay the usual purse × 1.3–3.2; the final pays the prize table (second and third too).
+- Championship races don't earn grading points (a maiden that wins one still stops being a maiden).
+- The racing office makes the draw: no "new rivals" on a championship race card, and the heat, semi and final have different fields.
+- Leaving a kennel race part-way counts: the dog runs on with the CPU riding (this also stops dodging a bad result).
+
+## Barry
+
+At the off he announces the round (heat, semi-final, final); after the race he cheers a title, a promotion or a place in the next round. These 14 lines are written and in the recording plan but not recorded yet (about 1,100 credits), so they show as text until then.

@@ -17,7 +17,8 @@ Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 ## Phase 3 — Kennel and Genetics
 Kennel upgrades · staff · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~aging~~ ✅ · ~~retirement paths~~ ✅ (Hall of Fame still to do) · bloodline rankings · collectible career cards.
 
-## Phase 4 — Expanded Racing
+## Phase 4 — Expanded Racing *(first slice pulled forward, 5 Dec 2026, CD request)*
+~~grades Maiden → Grade 1 with promotion and relegation~~ ✅ · ~~championships~~ ✅ (Puppy Cup, Silver Collar, Veterans' Stakes, Derby; docs/RACING.md) · ~~voiced commentary~~ ✅ (Barry Barker) ·
 Three distinct tracks (e.g. Emerald Park, Neon Sands, Crown Park) · three distances (350 / 480 / 660) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.
 
 ## Phase 5 — Online Multiplayer *(first slice pulled forward, 5 Dec 2026, CD request)*

@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.8",
+      "date": "2026-12-05",
+      "title": "Grades and championships",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Every dog now races in a grade, from Maiden up to Grade 1. Win your maiden, then earn points (3 for a win, 2 for second, 1 for third) to move up. Higher grades mean tougher rivals and bigger purses. Four bad runs in a row and you drop a grade."
+        },
+        {
+          "tag": "new",
+          "text": "Four championships: the Puppy Cup, the Silver Collar, the Veterans' Stakes and the Palm Valley Derby. Enter from the kennel, then win through the heat and the semi-final to reach the final. Win it and your dog takes the title, which also makes its pups more likely to be special."
+        },
+        {
+          "tag": "improved",
+          "text": "Leaving a kennel race early no longer skips it: your dog runs on without you and the result counts."
+        }
+      ]
+    },
+    {
       "version": "0.7.3",
       "date": "2026-12-05",
       "title": "More Barry",
