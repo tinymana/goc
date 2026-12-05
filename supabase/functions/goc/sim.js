@@ -568,11 +568,12 @@ function generateRaceSetup(seed, data, opts = {}) {
     const isPlayer = opts.playerTrap === trap;
     return { trap, dog, controller: isPlayer && !opts.simulationOnly ? "player" : "cpu" };
   });
+  const trackId = opts.trackId ?? "palmValley";
   return {
     seed,
-    trackId: opts.trackId ?? "palmValley",
+    trackId,
     distance: opts.distance ?? 480,
-    surface: opts.surface ?? "normal",
+    surface: opts.surface ?? data.tracks[trackId]?.surface ?? "normal",
     entries
   };
 }
@@ -773,6 +774,7 @@ var RaceSim = class {
         encourageUntil: -1,
         encourageReadyAt: 0,
         encourageGain: 0,
+        encourageDrain: 1,
         settleUntil: -1,
         settleReadyAt: 0,
         settleCap: 1,
@@ -824,6 +826,7 @@ var RaceSim = class {
       encourageCooldown: clamp4((r.encourageReadyAt - T) / encCd, 0, 1),
       settleActive: T < r.settleUntil,
       settleCooldown: clamp4((r.settleReadyAt - T) / setCd, 0, 1),
+      inRhythm: this.inRhythm(r),
       burst: r.burst,
       burstAvailable: r.burst === "ready" && r.energy / r.k.capacity >= C.burst.minEnergy,
       energy: clamp4(r.energy / r.k.capacity, 0, 1)
@@ -907,7 +910,7 @@ var RaceSim = class {
     let accelBoost = 1;
     if (T < r.encourageUntil) {
       effort += r.encourageGain * (r.blocked ? C.encourage.blockedGainMult : 1);
-      drainMult *= C.encourage.drainMult;
+      drainMult *= r.encourageDrain;
       accelBoost += C.encourage.accelBoost;
     }
     if (T < r.settleUntil) {
@@ -1184,7 +1187,10 @@ var RaceSim = class {
         return;
       }
       const diminishing = 1 / (1 + C.encourage.heatFalloff * r.heat);
-      r.encourageGain = C.encourage.gain * pers.encourageResp * r.k.bond * r.k.conf * diminishing;
+      const rh = C.encourage.rhythm;
+      const inRhythm = this.inRhythm(r);
+      r.encourageGain = C.encourage.gain * pers.encourageResp * r.k.bond * r.k.conf * diminishing * (inRhythm ? rh.inGain * r.style.rhythmGain : rh.outGain);
+      r.encourageDrain = C.encourage.drainMult * (inRhythm ? Math.max(0.2, 1 - (1 - rh.inDrain) * r.style.rhythmGain) : rh.outDrain);
       r.encourageUntil = T + Math.round(C.encourage.duration / dt);
       r.settleUntil = Math.min(r.settleUntil, T);
       r.heat += 1;
@@ -1219,6 +1225,11 @@ var RaceSim = class {
       this.emit("burst", trap, void 0, r.burstGain);
     }
   }
+  /** Is the runner inside its running style's rhythm window? */
+  inRhythm(r) {
+    const f = r.s / this.setup.distance;
+    return f >= r.style.rhythm[0] && f <= r.style.rhythm[1];
+  }
   /** CPU owners press the same three buttons a player has, at a configurable skill level. */
   runCpuOwners(T) {
     const C = this.data.controls;
@@ -1236,9 +1247,11 @@ var RaceSim = class {
       const encReady = T >= r.encourageReadyAt;
       if (r.burst === "ready" && remaining <= r.aiBurstPoint && energyFrac >= C.burst.minEnergy) {
         this.cpuPending.push({ trap: r.trap, action: "burst" });
-      } else if (frac < 0.08 && encReady && roll < skill) {
+      } else if (frac < 0.08 && r.style.rhythm[0] < 0.1 && encReady && roll < skill) {
         this.cpuPending.push({ trap: r.trap, action: "encourage" });
-      } else if (frac > 0.15 && frac < 0.65 && budget < 0.05 && T >= r.settleReadyAt && T >= r.settleUntil && roll < skill) {
+      } else if (this.inRhythm(r) && encReady && budget > 0 && roll < skill * 0.3) {
+        this.cpuPending.push({ trap: r.trap, action: "encourage" });
+      } else if (!this.inRhythm(r) && frac > 0.15 && frac < 0.65 && budget < 0.05 && T >= r.settleReadyAt && T >= r.settleUntil && roll < skill) {
         this.cpuPending.push({ trap: r.trap, action: "settle" });
       } else if (frac > 0.8 && r.burst === "used" && encReady && energyFrac > 0.1 && roll < skill) {
         this.cpuPending.push({ trap: r.trap, action: "encourage" });
@@ -1468,7 +1481,7 @@ var physics_default = {
 
 // src/data/runningStyles.json
 var runningStyles_default = {
-  _doc: "Running archetypes. effort = [startFraction, effort] profile points (fraction of race distance), interpolated linearly. preferredLane in metres from the inside rail. passSide = which side the dog prefers to overtake. attributeBias is applied by the generator only.",
+  _doc: "Running archetypes. effort = [startFraction, effort] profile points (fraction of race distance), interpolated linearly. preferredLane in metres from the inside rail. passSide = which side the dog prefers to overtake. attributeBias is applied by the generator only. rhythm = [from, to] fraction of the race where ENCOURAGE suits the style (controls.json encourage.rhythm); rhythmTip is shown on the race card. rhythmGain scales the in-rhythm boost and stamina saving so early and late styles come out even (pushing early is worth more: it buys position at the first bend).",
   styles: {
     explosiveStarter: {
       name: "Explosive Starter",
@@ -1477,23 +1490,23 @@ var runningStyles_default = {
       effort: [
         [
           0,
-          1.045
+          1.027
         ],
         [
           0.15,
-          1.02
+          1.002
         ],
         [
           0.45,
-          0.985
+          0.967
         ],
         [
           0.8,
-          0.98
+          0.972
         ],
         [
           1,
-          0.98
+          0.972
         ]
       ],
       preferredLane: 0.9,
@@ -1505,7 +1518,13 @@ var runningStyles_default = {
         acceleration: 12,
         stamina: -12,
         raceIntelligence: -4
-      }
+      },
+      rhythm: [
+        0,
+        0.18
+      ],
+      rhythmTip: "Go early: encourage out of the traps and to the first bend, then let it run.",
+      rhythmGain: 0.8
     },
     frontRunner: {
       name: "Front Runner",
@@ -1514,23 +1533,23 @@ var runningStyles_default = {
       effort: [
         [
           0,
-          1.02
+          1.003
         ],
         [
           0.15,
-          1.015
+          0.998
         ],
         [
           0.5,
-          0.995
+          0.988
         ],
         [
           0.8,
-          0.99
+          0.983
         ],
         [
           1,
-          0.99
+          0.983
         ]
       ],
       preferredLane: 0.7,
@@ -1542,7 +1561,13 @@ var runningStyles_default = {
         acceleration: 6,
         stamina: -4,
         confidence: 6
-      }
+      },
+      rhythm: [
+        0,
+        0.3
+      ],
+      rhythmTip: "Push early: encourage through the first half and dare them to catch you.",
+      rhythmGain: 0.85
     },
     earlyPace: {
       name: "Early Pace",
@@ -1574,7 +1599,13 @@ var runningStyles_default = {
         acceleration: 8,
         trapReaction: 6,
         consistency: 4
-      }
+      },
+      rhythm: [
+        0.05,
+        0.38
+      ],
+      rhythmTip: "Push early: encourage after the break and down the back straight.",
+      rhythmGain: 0.95
     },
     balanced: {
       name: "Balanced Runner",
@@ -1605,7 +1636,13 @@ var runningStyles_default = {
       attributeBias: {
         consistency: 6,
         raceIntelligence: 4
-      }
+      },
+      rhythm: [
+        0.35,
+        0.75
+      ],
+      rhythmTip: "Mid-race: encourage from halfway, keep a little for the burst.",
+      rhythmGain: 1.05
     },
     railSpecialist: {
       name: "Rail Specialist",
@@ -1633,7 +1670,13 @@ var runningStyles_default = {
         cornering: 5,
         agility: 4,
         topSpeed: -5
-      }
+      },
+      rhythm: [
+        0.3,
+        0.7
+      ],
+      rhythmTip: "Mid-race: hold the rail early, then encourage round the middle bends.",
+      rhythmGain: 1
     },
     wideRunner: {
       name: "Wide Runner",
@@ -1665,7 +1708,13 @@ var runningStyles_default = {
         topSpeed: 8,
         agility: 6,
         cornering: -6
-      }
+      },
+      rhythm: [
+        0.35,
+        0.75
+      ],
+      rhythmTip: "Mid-race: let it find its room, then encourage round the far bend.",
+      rhythmGain: 1.05
     },
     lateCloser: {
       name: "Late Closer",
@@ -1682,15 +1731,15 @@ var runningStyles_default = {
         ],
         [
           0.6,
-          0.99
+          1.004
         ],
         [
           0.8,
-          1.02
+          1.034
         ],
         [
           1,
-          1.03
+          1.044
         ]
       ],
       preferredLane: 1.5,
@@ -1702,7 +1751,13 @@ var runningStyles_default = {
         raceIntelligence: 6,
         trapReaction: -10,
         acceleration: -6
-      }
+      },
+      rhythm: [
+        0.55,
+        1
+      ],
+      rhythmTip: "Wait: settle early, then encourage from the last bend home.",
+      rhythmGain: 1.25
     },
     enduranceSpecialist: {
       name: "Endurance Specialist",
@@ -1715,15 +1770,15 @@ var runningStyles_default = {
         ],
         [
           0.5,
-          0.99
+          0.998
         ],
         [
           0.8,
-          1.005
+          1.013
         ],
         [
           1,
-          1.015
+          1.023
         ]
       ],
       preferredLane: 1,
@@ -1735,7 +1790,13 @@ var runningStyles_default = {
         recovery: 8,
         topSpeed: -6,
         acceleration: -6
-      }
+      },
+      rhythm: [
+        0.45,
+        0.95
+      ],
+      rhythmTip: "Be patient: settle early, encourage from halfway as the others tire.",
+      rhythmGain: 1.3
     }
   }
 };
@@ -1761,7 +1822,7 @@ var personalities_default = {
 
 // src/data/controls.json
 var controls_default = {
-  _doc: "Owner encouragement controls. Durations/cooldowns in seconds. Gains are effort deltas before bond/personality/confidence scaling. heat = diminishing returns: each use adds 1 heat, each press during cooldown adds mashHeat, heat decays heatDecayPerSecond. Gain is multiplied by heatFalloff^heat.",
+  _doc: "Owner encouragement controls. Durations/cooldowns in seconds. Gains are effort deltas before bond/personality/confidence scaling. heat = diminishing returns: each use adds 1 heat, each press during cooldown adds mashHeat, heat decays heatDecayPerSecond. Gain is multiplied by heatFalloff^heat. encourage.rhythm (CD request, Dec 5: 'like Derby Owners Club, a front runner spends its stamina early'): pressed inside the running style's rhythm window (runningStyles.json), ENCOURAGE gives inGain x the gain for inDrain x the stamina; outside it, outGain for outDrain.",
   encourage: {
     duration: 2,
     cooldown: 4,
@@ -1771,7 +1832,13 @@ var controls_default = {
     blockedGainMult: 0.5,
     heatFalloff: 0.62,
     mashHeat: 0.35,
-    heatDecayPerSecond: 0.18
+    heatDecayPerSecond: 0.18,
+    rhythm: {
+      inGain: 1.5,
+      inDrain: 0.5,
+      outGain: 0.75,
+      outDrain: 1.15
+    }
   },
   settle: {
     duration: 3,
@@ -1805,11 +1872,11 @@ var controls_default = {
 
 // src/data/tracks.json
 var tracks_default = {
-  _doc: "Track geometry measured along the inside rail. lap = 2*straight + 2*PI*radius. finishOffset = metres from the start of the home straight to the finish line. Phase 1 ships one track.",
+  _doc: "Track geometry measured along the inside rail. lap = 2*straight + 2*PI*radius. finishOffset = metres from the start of the home straight to the finish line. Each track's distances start on a straight about 70m from the first bend (sprint, standard, stayers, marathon); found with the geometry, then checked for trap fairness with npm run sim:batch (docs/TRACKS.md). theme drives the 3D view (render/stadium.ts).",
   tracks: {
     palmValley: {
       name: "Palm Valley Raceway",
-      location: "California desert",
+      location: "Egyptian desert, near Giza",
       straight: 85,
       radius: 40,
       width: 9,
@@ -1817,11 +1884,120 @@ var tracks_default = {
       surface: "normal",
       lighting: "sunset",
       distances: [
-        480
+        270,
+        480,
+        690,
+        900
       ],
       record: {
-        "480": 27.8
-      }
+        "270": 15.6,
+        "480": 27.8,
+        "690": 40.6,
+        "900": 54.4
+      },
+      short: "Palm Valley",
+      blurb: "The home of the Palm Valley Racing Club: Egyptian-owned, British-rooted, pyramids on the horizon. Home of the Derby.",
+      theme: "desert"
+    },
+    emeraldPark: {
+      name: "Emerald Park",
+      short: "Emerald Park",
+      location: "Irish countryside",
+      straight: 100,
+      radius: 37,
+      width: 9,
+      finishOffset: 80,
+      surface: "normal",
+      lighting: "day",
+      theme: "park",
+      distances: [
+        265,
+        480,
+        700,
+        915
+      ],
+      record: {
+        "265": 15.55,
+        "480": 28.05,
+        "700": 41.7,
+        "915": 55.85
+      },
+      blurb: "Long straights, green hills and a crowd that knows its dogs."
+    },
+    neonSands: {
+      name: "Neon Sands",
+      short: "Neon Sands",
+      location: "Desert city lights",
+      straight: 78,
+      radius: 33,
+      width: 9,
+      finishOffset: 66,
+      surface: "fast",
+      lighting: "night",
+      theme: "neon",
+      distances: [
+        240,
+        420,
+        600,
+        785
+      ],
+      record: {
+        "240": 14.6,
+        "420": 25.35,
+        "600": 36.6,
+        "785": 48.7
+      },
+      blurb: "A tight little bullring under the neon. Bends come fast."
+    },
+    crownPark: {
+      name: "Crown Park",
+      short: "Crown Park",
+      location: "Old English parkland",
+      straight: 95,
+      radius: 45,
+      width: 9.5,
+      finishOffset: 78,
+      surface: "slow",
+      lighting: "dusk",
+      theme: "classic",
+      distances: [
+        290,
+        525,
+        760,
+        1e3
+      ],
+      record: {
+        "290": 16.55,
+        "525": 30.2,
+        "760": 45.15,
+        "1000": 61.1
+      },
+      blurb: "The grand old circuit: wide, sweeping bends and a long run home."
+    },
+    pharaohsOval: {
+      name: "The Pharaoh's Oval, Giza",
+      location: "Giza, beneath the pyramids",
+      straight: 85,
+      radius: 40,
+      width: 9,
+      finishOffset: 72,
+      surface: "normal",
+      lighting: "night",
+      distances: [
+        270,
+        480,
+        690,
+        900
+      ],
+      record: {
+        "270": 15.6,
+        "480": 27.8,
+        "690": 40.6,
+        "900": 54.4
+      },
+      short: "Pharaoh's Oval",
+      blurb: "Racing at night beneath the illuminated pyramids. Home of the Pharaoh's Cup.",
+      theme: "giza"
     }
   }
 };

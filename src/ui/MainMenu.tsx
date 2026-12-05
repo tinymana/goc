@@ -4,7 +4,7 @@ import { calendarOf } from '../game/racing';
 import { Crest } from './Crest';
 import { AudioPanel } from './AudioPanel';
 
-export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market';
+export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers';
 
 const TILES: { id: MenuTarget | 'hall' | 'options'; label: string; icon: string; soon?: string }[] = [
   { id: 'race', label: 'RACE NOW', icon: '🏁' },
@@ -16,6 +16,7 @@ const TILES: { id: MenuTarget | 'hall' | 'options'; label: string; icon: string;
   { id: 'online', label: 'MULTIPLAYER', icon: '👥' },
   { id: 'channel', label: 'RACE CHANNEL', icon: '📺' },
   { id: 'rankings', label: 'RANKINGS', icon: '🏆' },
+  { id: 'careers', label: 'CAREERS', icon: '💾' },
   { id: 'hall', label: 'HALL OF FAME', icon: '⭐', soon: 'Phase 3' },
   { id: 'options', label: 'OPTIONS', icon: '⚙️' },
 ];
@@ -27,11 +28,11 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
     <div className="screen menu-screen">
       <header className="menu-top">
         <img className="menu-logo" src={`${import.meta.env.BASE_URL}brand/logo.webp`} alt="Greyhound Owners Club" onClick={onTitle} />
-        <div className="kennel-badge">
+        <div className="kennel-badge" role="button" tabIndex={0} title="Careers" onClick={() => onGo('careers')}>
           {k.owner ? <Crest owner={k.owner} size={34} /> : <span className="badge-emblem">🐾</span>}
           <div>
             <b>{needsSetup(k) ? 'New kennel' : k.name}</b>
-            <span>{needsSetup(k) ? 'Tap My Kennel to begin' : `${calendarOf(k.day).label} · ${activeDogs(k).length} dog${activeDogs(k).length === 1 ? '' : 's'}`}</span>
+            <span>{needsSetup(k) ? 'Tap My Kennel to begin' : `Career ${kennel.activeSlot()} · ${calendarOf(k.day).label} · ${activeDogs(k).length} dog${activeDogs(k).length === 1 ? '' : 's'}`}</span>
           </div>
         </div>
       </header>
@@ -54,14 +55,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <h2>OPTIONS</h2>
             <AudioPanel />
-            <button
-              className="btn-ghost"
-              onClick={() => {
-                if (confirm('Start a brand new kennel? Your dogs on this device will be lost.')) kennel.reset();
-              }}
-            >
-              NEW KENNEL
-            </button>
+            <button className="btn-ghost" onClick={() => { setOptions(false); onGo('careers'); }}>CAREERS (3 SAVE SLOTS) ▶</button>
             <p className="fine">Your kennel is saved on this device, and online too once you sign in to Multiplayer. </p>
             <button className="btn-start" onClick={() => setOptions(false)}>DONE</button>
           </div>

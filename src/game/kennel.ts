@@ -73,9 +73,9 @@ export interface KennelDog {
   gradePoints?: number;
   poorRuns?: number;
   /** The championship this dog is running in, and which round is next (0 heat, 1 semi, 2 final). */
-  champ?: { id: 'puppyCup' | 'silverCollar' | 'veterans' | 'derby'; round: number; day: number; season?: number } | null;
+  champ?: { id: 'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup'; round: number; day: number; season?: number } | null;
   /** The season of the dog's last run in each championship (one run per championship per season). */
-  champLast?: Partial<Record<'puppyCup' | 'silverCollar' | 'veterans' | 'derby', number>>;
+  champLast?: Partial<Record<'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup', number>>;
   trainingLog: { day: number; exercise: ExerciseId; grade: Grade; gains: Partial<Record<Trainable, number>> }[];
   status: 'active' | 'retired' | 'rehomed';
   origin: 'foundation' | 'bred' | 'stud' | 'bought';
@@ -282,20 +282,23 @@ export function createStarterKennel(seed = randomSeed()): KennelState {
     s.studs.push(d);
     register(s, d);
   }
+  // The starting litter: a stud-book sire and a breeder's bitch (in the registry, not your kennel).
   const f = K.starters;
+  const rng = nextRng(s, 'starter-litter');
+  const sire = s.studs[rng.int(0, s.studs.length - 1)];
+  const damRng = nextRng(s, 'starter-dam');
+  const dam = newDog(damRng, s, { genome: randomGenome(damRng, damRng.range(f.damQuality[0], f.damQuality[1])), sex: 'bitch', age: damRng.int(f.damAgeMonths[0], f.damAgeMonths[1]), developed: 0.85, origin: 'foundation', name: generateName(damRng, gameData, usedNames(s)) });
+  register(s, dam);
+  const drafts = breedLitter(parentInfo(sire), parentInfo(dam), gameData, rng, 0, 0.6, 0);
   const offer: KennelDog[] = [];
-  const styles = new Set<string>();
-  const sexes: ('dog' | 'bitch')[] = ['dog', 'bitch', nextRng(s, 'starter-sex').chance(0.5) ? 'dog' : 'bitch'];
-  for (let i = 0; i < f.offer; i++) {
-    // Three different running styles, so the choice means something.
-    let d: KennelDog | null = null;
-    for (let tries = 0; tries < 12 && (!d || styles.has(d.runningStyle)); tries++) {
-      const rng = nextRng(s, 'starter');
-      const q = rng.range(f.quality[0], f.quality[1]);
-      d = newDog(rng, s, { genome: randomGenome(rng, q), sex: sexes[i] ?? 'dog', age: rng.int(f.ageMonths[0], f.ageMonths[1]), developed: f.developed, origin: 'foundation', name: generateName(rng, gameData, usedNames(s)) });
-    }
-    styles.add(d!.runningStyle);
-    offer.push(d!);
+  for (const p of drafts) {
+    const d = newDog(rng, s, {
+      genome: p.genome, sex: p.sex, age: f.litterAgeMonths, developed: f.developed, origin: 'foundation',
+      sireId: sire.id, damId: dam.id, generation: Math.max(sire.generation, dam.generation) + 1, personality: p.personality, style: p.runningStyle,
+      potentials: p.potentials, look: p.look, longevity: p.longevity, name: generateName(rng, gameData, usedNames(s)),
+    });
+    while (offer.some((q) => q.name === d.name)) d.name = generateName(rng, gameData, usedNames(s));
+    offer.push(d);
   }
   s.starterOffer = offer;
   return s;
@@ -823,27 +826,48 @@ export const ATTR_LABEL: Record<Trainable | PerfTrait, string> = {
 // ------------------------------------------------------------------ store
 
 const KEY = 'goc.kennel.v1';
+/** Three career slots on each device: slot 1 is the original save (and the one that syncs online). */
+export const SLOTS = [1, 2, 3] as const;
+export type Slot = (typeof SLOTS)[number];
+const slotKey = (n: Slot) => (n === 1 ? KEY : `${KEY}.slot${n}`);
+const ACTIVE_KEY = 'goc.slot';
+export interface SlotSummary { slot: Slot; name: string; owner?: OwnerProfile; day: number; dogs: number; credits: number; titles: number; empty: boolean }
 type Listener = () => void;
+
+function readSlot(n: Slot): KennelState | null {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(slotKey(n)) : null;
+    if (raw) {
+      const s = JSON.parse(raw) as KennelState;
+      if (s.version === 1 && Array.isArray(s.dogs)) return s;
+    }
+  } catch {
+    /* unreadable: treat as empty */
+  }
+  return null;
+}
 
 class KennelStore {
   private state: KennelState;
+  private slot: Slot;
   private listeners = new Set<Listener>();
   constructor() {
-    this.state = this.load();
-  }
-  private load(): KennelState {
+    let n = 1 as Slot;
     try {
-      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
-      if (raw) {
-        const s = JSON.parse(raw) as KennelState;
-        if (s.version === 1 && Array.isArray(s.dogs)) return migrateKennel(s);
-      }
+      const v = Number(typeof localStorage !== 'undefined' ? localStorage.getItem(ACTIVE_KEY) : 1);
+      if (v === 2 || v === 3) n = v;
     } catch {
-      /* fall through to a new kennel */
+      /* slot 1 */
     }
-    return createStarterKennel();
+    this.slot = n;
+    this.state = this.load(n);
+  }
+  private load(n: Slot): KennelState {
+    const s = readSlot(n);
+    return s ? migrateKennel(s) : createStarterKennel();
   }
   getState = () => this.state;
+  activeSlot = () => this.slot;
   subscribe = (l: Listener) => {
     this.listeners.add(l);
     return () => this.listeners.delete(l);
@@ -854,7 +878,7 @@ class KennelStore {
     const out = fn(next);
     this.state = next;
     try {
-      localStorage.setItem(KEY, JSON.stringify(next));
+      localStorage.setItem(slotKey(this.slot), JSON.stringify(next));
     } catch {
       /* storage full or unavailable: keep playing in memory */
     }
@@ -870,6 +894,42 @@ class KennelStore {
       for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
       Object.assign(s, migrateKennel(structuredClone(next)));
     });
+  }
+  /** What's in each career slot (for the Careers screen). */
+  slots(): SlotSummary[] {
+    return SLOTS.map((n) => {
+      const s = n === this.slot ? this.state : readSlot(n);
+      if (!s || needsSetup(s)) return { slot: n, name: 'Empty', day: 0, dogs: 0, credits: 0, titles: 0, empty: true };
+      return {
+        slot: n, name: s.name, owner: s.owner, day: s.day, credits: s.credits ?? 0, empty: false,
+        dogs: s.dogs.filter((d) => d.status === 'active').length,
+        titles: s.dogs.reduce((t, d) => t + (d.titles?.length ?? 0), 0),
+      };
+    });
+  }
+  /** Play another career (a new kennel starts in an empty slot). */
+  switchSlot(n: Slot): void {
+    if (n === this.slot) return;
+    this.slot = n;
+    try {
+      localStorage.setItem(ACTIVE_KEY, String(n));
+    } catch {
+      /* fine */
+    }
+    this.state = this.load(n);
+    this.listeners.forEach((l) => l());
+  }
+  /** Delete a career for good (the slot starts over as a new kennel). */
+  deleteSlot(n: Slot): void {
+    try {
+      localStorage.removeItem(slotKey(n));
+    } catch {
+      /* fine */
+    }
+    if (n === this.slot) {
+      this.state = createStarterKennel();
+      this.listeners.forEach((l) => l());
+    }
   }
 }
 

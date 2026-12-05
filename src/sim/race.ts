@@ -77,6 +77,7 @@ export interface RunnerState {
   encourageUntil: number;
   encourageReadyAt: number;
   encourageGain: number;
+  encourageDrain: number;
   settleUntil: number;
   settleReadyAt: number;
   settleCap: number;
@@ -94,6 +95,8 @@ export interface ControlStatus {
   encourageCooldown: number; // 0 = ready, 1 = just used
   settleActive: boolean;
   settleCooldown: number;
+  /** The dog is in its running style's rhythm window: ENCOURAGE works best now. */
+  inRhythm: boolean;
   burst: BurstState;
   burstAvailable: boolean;
   energy: number; // 0..1
@@ -187,7 +190,7 @@ export class RaceSim {
         distanceRun: 0, topSpeed: 0, stride: rng.next() * 3, form,
         targetD: k.trapD, nextDecisionTick: index % 6, passingUntil: -1, blocked: false, blockedTicks: 0,
         lastCheckedTick: -1000, lastBumpTick: -1000, wideBends: 0, wideAccum: 0,
-        encourageUntil: -1, encourageReadyAt: 0, encourageGain: 0,
+        encourageUntil: -1, encourageReadyAt: 0, encourageGain: 0, encourageDrain: 1,
         settleUntil: -1, settleReadyAt: 0, settleCap: 1, settleDrain: 1, heat: 0,
         burst: 'locked', burstUntil: -1, burstGain: 0, aiBurstPoint,
         rating: overallRating(a),
@@ -238,6 +241,7 @@ export class RaceSim {
       encourageCooldown: clamp((r.encourageReadyAt - T) / encCd, 0, 1),
       settleActive: T < r.settleUntil,
       settleCooldown: clamp((r.settleReadyAt - T) / setCd, 0, 1),
+      inRhythm: this.inRhythm(r),
       burst: r.burst,
       burstAvailable: r.burst === 'ready' && r.energy / r.k.capacity >= C.burst.minEnergy,
       energy: clamp(r.energy / r.k.capacity, 0, 1),
@@ -341,7 +345,7 @@ export class RaceSim {
     let accelBoost = 1;
     if (T < r.encourageUntil) {
       effort += r.encourageGain * (r.blocked ? C.encourage.blockedGainMult : 1);
-      drainMult *= C.encourage.drainMult;
+      drainMult *= r.encourageDrain;
       accelBoost += C.encourage.accelBoost;
     }
     if (T < r.settleUntil) {
@@ -653,7 +657,11 @@ export class RaceSim {
         return;
       }
       const diminishing = 1 / (1 + C.encourage.heatFalloff * r.heat);
-      r.encourageGain = C.encourage.gain * pers.encourageResp * r.k.bond * r.k.conf * diminishing;
+      // In the running style's rhythm, encouragement goes further for less stamina (and the reverse).
+      const rh = C.encourage.rhythm;
+      const inRhythm = this.inRhythm(r);
+      r.encourageGain = C.encourage.gain * pers.encourageResp * r.k.bond * r.k.conf * diminishing * (inRhythm ? rh.inGain * r.style.rhythmGain : rh.outGain);
+      r.encourageDrain = C.encourage.drainMult * (inRhythm ? Math.max(0.2, 1 - (1 - rh.inDrain) * r.style.rhythmGain) : rh.outDrain);
       r.encourageUntil = T + Math.round(C.encourage.duration / dt);
       r.settleUntil = Math.min(r.settleUntil, T);
       r.heat += 1;
@@ -689,6 +697,12 @@ export class RaceSim {
     }
   }
 
+  /** Is the runner inside its running style's rhythm window? */
+  private inRhythm(r: RunnerState): boolean {
+    const f = r.s / this.setup.distance;
+    return f >= r.style.rhythm[0] && f <= r.style.rhythm[1];
+  }
+
   /** CPU owners press the same three buttons a player has, at a configurable skill level. */
   private runCpuOwners(T: number): void {
     const C = this.data.controls;
@@ -706,9 +720,11 @@ export class RaceSim {
       const encReady = T >= r.encourageReadyAt;
       if (r.burst === 'ready' && remaining <= r.aiBurstPoint && energyFrac >= C.burst.minEnergy) {
         this.cpuPending.push({ trap: r.trap, action: 'burst' });
-      } else if (frac < 0.08 && encReady && roll < skill) {
-        this.cpuPending.push({ trap: r.trap, action: 'encourage' }); // drive out to the first bend
-      } else if (frac > 0.15 && frac < 0.65 && budget < 0.05 && T >= r.settleReadyAt && T >= r.settleUntil && roll < skill) {
+      } else if (frac < 0.08 && r.style.rhythm[0] < 0.1 && encReady && roll < skill) {
+        this.cpuPending.push({ trap: r.trap, action: 'encourage' }); // early types drive out to the first bend
+      } else if (this.inRhythm(r) && encReady && budget > 0 && roll < skill * 0.3) {
+        this.cpuPending.push({ trap: r.trap, action: 'encourage' }); // push in the style's rhythm
+      } else if (!this.inRhythm(r) && frac > 0.15 && frac < 0.65 && budget < 0.05 && T >= r.settleReadyAt && T >= r.settleUntil && roll < skill) {
         this.cpuPending.push({ trap: r.trap, action: 'settle' }); // save something for the run home
       } else if (frac > 0.8 && r.burst === 'used' && encReady && energyFrac > 0.1 && roll < skill) {
         this.cpuPending.push({ trap: r.trap, action: 'encourage' });

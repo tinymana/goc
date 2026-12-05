@@ -74,7 +74,9 @@ function SignIn({ onDone }: { onDone: (isNew?: boolean) => void }) {
         onDone(true);
       } else {
         const r = await signIn(ini, pin);
-        if (r.kennel && !isFreshKennel(kennel.getState())) setCloud(r.kennel);
+        // The online copy belongs to career slot 1; other careers stay on this device.
+        if (kennel.activeSlot() !== 1) onDone();
+        else if (r.kennel && !isFreshKennel(kennel.getState())) setCloud(r.kennel);
         else {
           if (r.kennel) adoptCloudKennel(r.kennel);
           else await pushKennel();

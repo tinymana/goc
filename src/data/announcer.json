@@ -111,7 +111,11 @@
       "intro_crownPark": 2,
       "lull_emeraldPark": 1,
       "lull_neonSands": 1,
-      "lull_crownPark": 1
+      "lull_crownPark": 1,
+      "intro_pharaohsOval": 2,
+      "lull_pharaohsOval": 2,
+      "slowBreak_pharaohsOval": 2,
+      "lateCharge_pharaohsOval": 1
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -184,7 +188,11 @@
       "intro_crownPark": "[warm, booming]",
       "lull_emeraldPark": "[conversational]",
       "lull_neonSands": "[conversational]",
-      "lull_crownPark": "[conversational]"
+      "lull_crownPark": "[conversational]",
+      "intro_pharaohsOval": "[warm, booming]",
+      "lull_pharaohsOval": "[conversational]",
+      "slowBreak_pharaohsOval": "[chuckles]",
+      "lateCharge_pharaohsOval": "[shouting]"
     },
     "order": {
       "lead": "{a} leads,",
@@ -700,6 +708,21 @@
     ],
     "lull_crownPark": [
       "They say Crown Park's clock has never once been right. Like my predictions."
+    ],
+    "intro_pharaohsOval": [
+      "Welcome to Giza, ladies and gentlemen! Four thousand years of civilisation, and tonight it all comes down to eight dogs and a hare.",
+      "Good evening from the Pharaoh's Oval! The pyramids are lit up, the crowd is roaring, and I have already sweated through my shirt."
+    ],
+    "lull_pharaohsOval": [
+      "It's thirty-eight degrees in Cairo tonight. I'm sweating in places I didn't know existed.",
+      "Those pyramids have stood for four and a half thousand years. Harold thinks he's been running about as long."
+    ],
+    "slowBreak_pharaohsOval": [
+      "Four thousand years of civilisation, and {a} still can't work out how to leave a starting trap.",
+      "The pyramids were built quicker than {a} came out of those traps!"
+    ],
+    "lateCharge_pharaohsOval": [
+      "{a} is moving faster than my taxi driver on the way to Alexandria!"
     ]
   },
   "rareCoatOrder": [

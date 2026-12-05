@@ -118,6 +118,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
             </div>
           </div>
           <p><b>{style.name}.</b> {style.blurb} <span className="best-trip">Best over: {DISTANCE_NAMES[bestTrip(mine.dog.runningStyle)].toLowerCase()} ★</span></p>
+          <p className="rhythm-tip"><b>How to ride it:</b> {style.rhythmTip} ENCOURAGE lights up <i>IN RHYTHM</i> at the right moment.</p>
           <p><b>{pers.name}.</b> {personalityTip(mine.dog.personality)}</p>
           <div className="howto">
             <div><kbd>Z</kbd><b>ENCOURAGE</b> burst of effort, costs stamina</div>

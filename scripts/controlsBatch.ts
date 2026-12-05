@@ -15,8 +15,18 @@ const good: Policy = (sim, trap) => {
   else if (rem < 60 && st.burstAvailable) sim.queueInput(trap, 'burst');
   else if (f > 0.8 && st.encourageCooldown === 0 && r.burst === 'used') sim.queueInput(trap, 'encourage');
 };
+// Timing test: encourage inside the style's rhythm window and settle outside it (inRhythm), or the
+// reverse (offRhythm). Same buttons, same burst; only the timing differs.
+const rhythm = (want: boolean): Policy => (sim, trap) => {
+  const r = sim.runnerByTrap(trap)!; if (!r.released || r.finished) return;
+  const st = sim.controlStatus(trap)!; const rem = sim.setup.distance - r.s;
+  if (rem < 60 && st.burstAvailable) sim.queueInput(trap, 'burst');
+  else if (st.inRhythm === want && st.encourageCooldown === 0 && sim.tick > 20) sim.queueInput(trap, 'encourage');
+  else if (st.inRhythm !== want && rem > 100 && !st.settleActive && st.settleCooldown === 0) sim.queueInput(trap, 'settle');
+};
+const inRhythm = rhythm(true), offRhythm = rhythm(false);
 const cpuAi: Policy = () => {};
-const policies: Record<string, Policy> = { none, masher, earlyBurst, good, cpuAi };
+const policies: Record<string, Policy> = { none, masher, earlyBurst, good, inRhythm, offRhythm, cpuAi };
 const N = Number(process.argv[2] ?? 600);
 for (const [name, pol] of Object.entries(policies)) {
   let wins = 0, posSum = 0;

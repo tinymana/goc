@@ -1,5 +1,5 @@
 {
-  "_doc": "Running archetypes. effort = [startFraction, effort] profile points (fraction of race distance), interpolated linearly. preferredLane in metres from the inside rail. passSide = which side the dog prefers to overtake. attributeBias is applied by the generator only.",
+  "_doc": "Running archetypes. effort = [startFraction, effort] profile points (fraction of race distance), interpolated linearly. preferredLane in metres from the inside rail. passSide = which side the dog prefers to overtake. attributeBias is applied by the generator only. rhythm = [from, to] fraction of the race where ENCOURAGE suits the style (controls.json encourage.rhythm); rhythmTip is shown on the race card. rhythmGain scales the in-rhythm boost and stamina saving so early and late styles come out even (pushing early is worth more: it buys position at the first bend).",
   "styles": {
     "explosiveStarter": {
       "name": "Explosive Starter",
@@ -8,23 +8,23 @@
       "effort": [
         [
           0,
-          1.045
+          1.027
         ],
         [
           0.15,
-          1.02
+          1.002
         ],
         [
           0.45,
-          0.985
+          0.967
         ],
         [
           0.8,
-          0.98
+          0.972
         ],
         [
           1,
-          0.98
+          0.972
         ]
       ],
       "preferredLane": 0.9,
@@ -36,7 +36,13 @@
         "acceleration": 12,
         "stamina": -12,
         "raceIntelligence": -4
-      }
+      },
+      "rhythm": [
+        0,
+        0.18
+      ],
+      "rhythmTip": "Go early: encourage out of the traps and to the first bend, then let it run.",
+      "rhythmGain": 0.8
     },
     "frontRunner": {
       "name": "Front Runner",
@@ -45,23 +51,23 @@
       "effort": [
         [
           0,
-          1.02
+          1.003
         ],
         [
           0.15,
-          1.015
+          0.998
         ],
         [
           0.5,
-          0.995
+          0.988
         ],
         [
           0.8,
-          0.99
+          0.983
         ],
         [
           1,
-          0.99
+          0.983
         ]
       ],
       "preferredLane": 0.7,
@@ -73,7 +79,13 @@
         "acceleration": 6,
         "stamina": -4,
         "confidence": 6
-      }
+      },
+      "rhythm": [
+        0,
+        0.3
+      ],
+      "rhythmTip": "Push early: encourage through the first half and dare them to catch you.",
+      "rhythmGain": 0.85
     },
     "earlyPace": {
       "name": "Early Pace",
@@ -105,7 +117,13 @@
         "acceleration": 8,
         "trapReaction": 6,
         "consistency": 4
-      }
+      },
+      "rhythm": [
+        0.05,
+        0.38
+      ],
+      "rhythmTip": "Push early: encourage after the break and down the back straight.",
+      "rhythmGain": 0.95
     },
     "balanced": {
       "name": "Balanced Runner",
@@ -136,7 +154,13 @@
       "attributeBias": {
         "consistency": 6,
         "raceIntelligence": 4
-      }
+      },
+      "rhythm": [
+        0.35,
+        0.75
+      ],
+      "rhythmTip": "Mid-race: encourage from halfway, keep a little for the burst.",
+      "rhythmGain": 1.05
     },
     "railSpecialist": {
       "name": "Rail Specialist",
@@ -164,7 +188,13 @@
         "cornering": 5,
         "agility": 4,
         "topSpeed": -5
-      }
+      },
+      "rhythm": [
+        0.3,
+        0.7
+      ],
+      "rhythmTip": "Mid-race: hold the rail early, then encourage round the middle bends.",
+      "rhythmGain": 1.0
     },
     "wideRunner": {
       "name": "Wide Runner",
@@ -196,7 +226,13 @@
         "topSpeed": 8,
         "agility": 6,
         "cornering": -6
-      }
+      },
+      "rhythm": [
+        0.35,
+        0.75
+      ],
+      "rhythmTip": "Mid-race: let it find its room, then encourage round the far bend.",
+      "rhythmGain": 1.05
     },
     "lateCloser": {
       "name": "Late Closer",
@@ -213,15 +249,15 @@
         ],
         [
           0.6,
-          0.99
+          1.004
         ],
         [
           0.8,
-          1.02
+          1.034
         ],
         [
           1,
-          1.03
+          1.044
         ]
       ],
       "preferredLane": 1.5,
@@ -233,7 +269,13 @@
         "raceIntelligence": 6,
         "trapReaction": -10,
         "acceleration": -6
-      }
+      },
+      "rhythm": [
+        0.55,
+        1.0
+      ],
+      "rhythmTip": "Wait: settle early, then encourage from the last bend home.",
+      "rhythmGain": 1.25
     },
     "enduranceSpecialist": {
       "name": "Endurance Specialist",
@@ -246,15 +288,15 @@
         ],
         [
           0.5,
-          0.99
+          0.998
         ],
         [
           0.8,
-          1.005
+          1.013
         ],
         [
           1,
-          1.015
+          1.023
         ]
       ],
       "preferredLane": 1.0,
@@ -266,7 +308,13 @@
         "recovery": 8,
         "topSpeed": -6,
         "acceleration": -6
-      }
+      },
+      "rhythm": [
+        0.45,
+        0.95
+      ],
+      "rhythmTip": "Be patient: settle early, encourage from halfway as the others tire.",
+      "rhythmGain": 1.3
     }
   }
 }

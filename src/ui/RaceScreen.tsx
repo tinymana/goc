@@ -331,7 +331,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
             </div>
             {controllable ? (
               <div className="pad">
-                <PadButton label="ENCOURAGE" keyHint="Z" color="red" cooldown={status?.encourageCooldown ?? 0} active={!!status?.encourageActive} flash={flash === 'encourage'} onPress={() => press('encourage')} />
+                <PadButton label="ENCOURAGE" keyHint="Z" color="red" cooldown={status?.encourageCooldown ?? 0} active={!!status?.encourageActive} rhythm={!!status?.inRhythm} sub={status?.inRhythm ? 'IN RHYTHM' : undefined} flash={flash === 'encourage'} onPress={() => press('encourage')} />
                 <PadButton label="SETTLE" keyHint="X" color="blue" cooldown={status?.settleCooldown ?? 0} active={!!status?.settleActive} flash={flash === 'settle'} onPress={() => press('settle')} />
                 <PadButton
                   label={status?.burst === 'used' ? 'USED' : status?.burst === 'active' ? 'BURST!' : 'FINAL BURST'}
@@ -381,10 +381,10 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
   );
 }
 
-function PadButton(p: { label: string; keyHint: string; color: string; cooldown: number; active?: boolean; ready?: boolean; disabled?: boolean; sub?: string; flash?: boolean; onPress: () => void }) {
+function PadButton(p: { label: string; keyHint: string; color: string; cooldown: number; active?: boolean; ready?: boolean; rhythm?: boolean; disabled?: boolean; sub?: string; flash?: boolean; onPress: () => void }) {
   return (
     <button
-      className={`pad-btn ${p.color} ${p.active ? 'active' : ''} ${p.ready ? 'ready' : ''} ${p.cooldown > 0 || p.disabled ? 'cooling' : ''} ${p.flash ? 'flash' : ''}`}
+      className={`pad-btn ${p.color} ${p.active ? 'active' : ''} ${p.ready ? 'ready' : ''} ${p.rhythm ? 'rhythm' : ''} ${p.cooldown > 0 || p.disabled ? 'cooling' : ''} ${p.flash ? 'flash' : ''}`}
       onPointerDown={(e) => {
         e.preventDefault();
         p.onPress();

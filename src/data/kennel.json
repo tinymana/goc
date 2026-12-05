@@ -5,8 +5,8 @@
   "capacity": 12,
   "foundation": { "dogs": 2, "bitches": 2, "quality": [56, 64], "ageMonths": [24, 34], "developed": 0.8 },
   "starters": {
-    "_doc": "A new kennel starts with one dog, chosen from three (Derby Owners Club style; CD approved 'pick 1 of 3 starter dogs', Dec 5 2026). The three differ in sex and running style. Slightly better and younger than the old foundation dogs, so there's room to train. The market sells more dogs from the first week.",
-    "offer": 3, "quality": [60, 68], "ageMonths": [21, 26], "developed": 0.72, "credits": 1200
+    "_doc": "A new game starts with a random litter, and you pick one pup to be your first dog (CD, Dec 5 2026: 'when you start each new game you get a random litter to select from'). The litter is by a stud-book sire out of a breeder's bitch, so pups have real parents and a pedigree. They're 18 months old (racing at 20), part developed. The rest of the litter stays with the breeder.",
+    "litterAgeMonths": 18, "damQuality": [60, 68], "damAgeMonths": [36, 50], "developed": 0.6, "credits": 1200
   },
   "market": {
     "_doc": "The Sales Ring: a new catalogue every Monday. Prices = (auction basePrice + (potential - 45) x perPotentialPoint) x the lot's kind multiplier x markup, rounded to 10. Buying costs more than the pup auctions pay (the markup), so breeding to sell and buying to race both have a place.",
