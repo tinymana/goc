@@ -125,3 +125,5 @@ transactions  (id, owner_id, amount bigint, kind, ref_id, idempotency_key unique
 hall_of_fame  (id, kind, greyhound_id null, owner_id null, value numeric, season, at)
 ```
 Rules: currency and results are written only by server functions; `idempotency_key` prevents duplicate rewards; RLS restricts each owner to their own rows. Pedigree depth is unlimited via self-referencing `sire_id` / `dam_id`.
+
+KennelState += facilities?: Partial<Record<'kennelBlock'|'gallops'|'recoveryBarn'|'whelping', level>>, staff?: ('trainer'|'vet'|'hand')[]  (game/facilities.ts, Dec 5 2026)

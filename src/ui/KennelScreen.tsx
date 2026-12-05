@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { capacityOf } from '../game/facilities';
 import gameData from '../data';
 import {
   KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, agingRead, bloomLevel, breedingForm, buyExotic, ceilingFactor, effAge, feed,
@@ -148,7 +149,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               <span className="dog-row-rating">{d.status === 'active' && d.ageMonths >= K.aging.raceMinMonths && <small className="grade-tag">{gradeInfo(gradeOf(d)).short}</small>}{rating(d)}</span>
             </button>
           ))}
-          <p className="fine">{activeDogs(k).length}/{K.capacity} kennel places</p>
+          <p className="fine">{activeDogs(k).length}/{capacityOf(k)} kennel places</p>
         </aside>
 
         <section className="dog-detail">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { capacityOf } from '../game/facilities';
 import gameData from '../data';
 import { KENNEL_RULES as K, activeDogs, kennel, rating, useKennel } from '../game/kennel';
 import { absWeek, buyDog, ensureMarket } from '../game/career';
@@ -17,7 +18,7 @@ export function MarketScreen({ onBack, onKennel }: { onBack: () => void; onKenne
   }, [k.day, k.market?.week]);
   const lots = k.market?.week === absWeek(k.day) ? k.market.lots : [];
   const nextMonday = (absWeek(k.day) + 1) * 7 + 1;
-  const full = activeDogs(k).length >= K.capacity;
+  const full = activeDogs(k).length >= capacityOf(k);
   return (
     <div className="screen page-screen market-screen">
       <header className="arcade-header">
@@ -29,7 +30,7 @@ export function MarketScreen({ onBack, onKennel }: { onBack: () => void; onKenne
         <span className="credits">{k.credits.toLocaleString()} cr</span>
       </header>
       <div className="market-body">
-        <p className="fine">{activeDogs(k).length}/{K.capacity} kennel places{full ? ' · the kennel is full: retire or rehome a dog to buy' : ''}. Prices follow each dog's true potential; the stars are the seller's honest guess.</p>
+        <p className="fine">{activeDogs(k).length}/{capacityOf(k)} kennel places{full ? ' · the kennel is full: retire or rehome a dog to buy' : ''}. Prices follow each dog's true potential; the stars are the seller's honest guess.</p>
         {msg && <p className="fine gold">{msg}</p>}
         <div className="lot-grid">
           {lots.map((l) => {

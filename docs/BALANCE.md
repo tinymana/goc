@@ -118,3 +118,7 @@ Each running style has a rhythm window (runningStyles.json `rhythm`): explosive 
 ## Raceways (Dec 5 2026, Egypt)
 
 New tracks Aswan, Suez and Sharm: 300 races at each of their 12 distances (quality 55), every trap 6–18%; records set just under the fastest time seen. Existing tracks only changed name and look (geometry, surfaces and the online replay fingerprint 5d93393e are unchanged). Details in docs/TRACKS.md.
+
+## Kennel upgrades and staff (Dec 5 2026)
+
+First-guess costs and bonuses in `src/data/facilities.json` (docs/FACILITIES.md). They change training, recovery and capacity, not the race sim, so race balance (sim:batch, sim:controls) is unaffected. Watch: whether the gallops plus head trainer (×1.34 training) make dogs reach their ceilings too quickly; ceilings themselves are unchanged.

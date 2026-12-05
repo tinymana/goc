@@ -125,7 +125,9 @@
       "intro_sharm": 2,
       "lull_sharm": 1,
       "hallInduct": 3,
-      "hallOpen": 2
+      "hallOpen": 2,
+      "upgradeBuilt": 2,
+      "staffHired": 2
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -770,6 +772,14 @@
     "hallOpen": [
       "Welcome to the Hall of Fame. Mind the trophies, they've just been polished. Harold licked one.",
       "Ah, the Hall of Fame. Every dog on these walls ran their heart out. Hats off, everyone. Not you, Harold, you're a hare."
+    ],
+    "upgradeBuilt": [
+      "Look at that! New facilities at the kennel. Very posh. I hope there's a kettle.",
+      "The builders have been and gone, and for once they've left it tidier than they found it. Lovely job!"
+    ],
+    "staffHired": [
+      "A new face at the kennel! Welcome aboard. Rule number one: never touch Barry's biscuits.",
+      "Good hire, that. Every great kennel needs great people. And someone to fetch the tea."
     ]
   },
   "rareCoatOrder": [

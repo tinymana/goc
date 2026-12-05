@@ -4,7 +4,7 @@ import { calendarOf } from '../game/racing';
 import { Crest } from './Crest';
 import { AudioPanel } from './AudioPanel';
 
-export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers' | 'hall';
+export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers' | 'hall' | 'facilities';
 
 const TILES: { id: MenuTarget | 'options'; label: string; icon: string; soon?: string }[] = [
   { id: 'race', label: 'RACE NOW', icon: '🏁' },
@@ -16,7 +16,7 @@ const TILES: { id: MenuTarget | 'options'; label: string; icon: string; soon?: s
   { id: 'online', label: 'MULTIPLAYER', icon: '👥' },
   { id: 'channel', label: 'RACE CHANNEL', icon: '📺' },
   { id: 'rankings', label: 'RANKINGS', icon: '🏆' },
-  { id: 'careers', label: 'CAREERS', icon: '💾' },
+  { id: 'facilities', label: 'UPGRADES & STAFF', icon: '🏗️' },
   { id: 'hall', label: 'HALL OF FAME', icon: '⭐' },
   { id: 'options', label: 'OPTIONS', icon: '⚙️' },
 ];

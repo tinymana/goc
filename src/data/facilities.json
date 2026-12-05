@@ -1,0 +1,45 @@
+{
+  "_doc": "Kennel upgrades and staff (game/facilities.ts, docs/FACILITIES.md). Facilities are bought once per level and kept for the career. Staff are paid weekly (each Monday, the first week on hiring); a member of staff you can't pay leaves. Values are first guesses for the CD to tune.",
+  "facilities": {
+    "kennelBlock": {
+      "name": "Kennel Block", "icon": "🏠", "blurb": "More runs for more dogs.",
+      "levels": [
+        { "value": 12, "label": "12 places" },
+        { "cost": 900, "value": 14, "label": "14 places" },
+        { "cost": 2200, "value": 16, "label": "16 places" },
+        { "cost": 5000, "value": 20, "label": "20 places" }
+      ]
+    },
+    "gallops": {
+      "name": "Training Gallops", "icon": "🏃", "blurb": "A proper sand gallop and timing gates: every training session counts for more.",
+      "levels": [
+        { "value": 1, "label": "Paddock" },
+        { "cost": 700, "value": 1.08, "label": "+8% training" },
+        { "cost": 1800, "value": 1.15, "label": "+15% training" },
+        { "cost": 4200, "value": 1.22, "label": "+22% training" }
+      ]
+    },
+    "recoveryBarn": {
+      "name": "Hydro & Rest Barn", "icon": "💧", "blurb": "Heated pool, soft beds and quiet: dogs bounce back faster overnight.",
+      "levels": [
+        { "value": 1, "label": "Straw beds" },
+        { "cost": 600, "value": 1.15, "label": "+15% recovery" },
+        { "cost": 1500, "value": 1.3, "label": "+30% recovery" },
+        { "cost": 3500, "value": 1.45, "label": "+45% recovery" }
+      ]
+    },
+    "whelping": {
+      "name": "Whelping Suite", "icon": "🍼", "blurb": "Room to raise more of each litter yourself.",
+      "levels": [
+        { "value": 2, "label": "Keep 2 pups a litter" },
+        { "cost": 1500, "value": 3, "label": "Keep 3 pups a litter" },
+        { "cost": 4000, "value": 4, "label": "Keep 4 pups a litter" }
+      ]
+    }
+  },
+  "staff": {
+    "trainer": { "name": "Head Trainer", "icon": "🧢", "wage": 60, "blurb": "Sharper sessions: +10% training gains.", "training": 1.1 },
+    "vet": { "name": "Track Vet", "icon": "🩺", "wage": 50, "blurb": "+15% overnight recovery and +2 condition a day.", "recovery": 1.15, "condition": 2 },
+    "hand": { "name": "Kennel Hand", "icon": "🧹", "wage": 35, "blurb": "Feeds and waters any dog you forget (Kennel Mix), every day." }
+  }
+}

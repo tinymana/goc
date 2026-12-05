@@ -4,8 +4,12 @@
     {
       "version": "0.11",
       "date": "2026-12-05",
-      "title": "The Hall of Fame",
+      "title": "The Hall of Fame and kennel upgrades",
       "items": [
+        {
+          "tag": "new",
+          "text": "Kennel upgrades and staff: build a bigger kennel block, training gallops, a hydro and rest barn and a whelping suite, and hire a Head Trainer, a Track Vet and a Kennel Hand who feeds anyone you forget. Find it on the main menu."
+        },
         {
           "tag": "new",
           "text": "The Hall of Fame is open: retire a great dog and its brass plaque goes up on the wall, with a ceremony and a word from Barry. Pharaoh's Cup winners go in automatically."

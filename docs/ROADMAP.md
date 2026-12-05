@@ -15,7 +15,7 @@ Breeding and coat genetics (Phase 3), feeding with genetic tastes, six training 
 Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 
 ## Phase 3 — Kennel and Genetics
-Kennel upgrades · staff · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~aging~~ ✅ · ~~retirement paths~~ ✅ · ~~Hall of Fame~~ ✅ (legends, trophy room, kennel records; docs/HALL_OF_FAME.md) · bloodline rankings · collectible career cards.
+~~Kennel upgrades~~ ✅ · ~~staff~~ ✅ (docs/FACILITIES.md) · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~aging~~ ✅ · ~~retirement paths~~ ✅ · ~~Hall of Fame~~ ✅ (legends, trophy room, kennel records; docs/HALL_OF_FAME.md) · bloodline rankings · collectible career cards.
 
 ## Phase 4 — Expanded Racing *(first slice pulled forward, 5 Dec 2026, CD request)*
 ~~grades Maiden → Grade 1 with promotion and relegation~~ ✅ · ~~championships~~ ✅ (Puppy Cup, Silver Collar, Veterans' Stakes, Derby; docs/RACING.md) · ~~voiced commentary~~ ✅ (Barry Barker) ·

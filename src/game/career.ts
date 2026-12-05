@@ -6,6 +6,7 @@ import K from '../data/kennel.json';
 import { overallPotential, randomGenome } from '../sim/genetics';
 import { activeDogs, endDay, newDog, nextRng, register, type DaySummary, type KennelState, type MarketLot } from './kennel';
 import { calendarOf, scratchMissed } from './racing';
+import { capacityOf, payWages } from './facilities';
 
 const M = K.market;
 const A = K.auction;
@@ -39,7 +40,7 @@ export function ensureMarket(s: KennelState): MarketLot[] {
 export function buyDog(s: KennelState, lotId: string): { ok: boolean; message: string } {
   const lot = ensureMarket(s).find((l) => l.id === lotId);
   if (!lot || lot.sold) return { ok: false, message: 'That dog has already gone.' };
-  if (activeDogs(s).length >= K.capacity) return { ok: false, message: `The kennel is full (${K.capacity} places). Retire or rehome a dog first.` };
+  if (activeDogs(s).length >= capacityOf(s)) return { ok: false, message: `The kennel is full (${capacityOf(s)} places). Retire or rehome a dog first, or build more runs.` };
   if (s.credits < lot.price) return { ok: false, message: `${lot.price} credits needed. You have ${s.credits}.` };
   s.credits -= lot.price;
   lot.sold = true;
@@ -65,7 +66,8 @@ export function advanceDay(s: KennelState): DayResult {
     s.seasonStats = { season: after.season, starts: 0, wins: 0, places: 0, earned: 0, titles: [], promotions: 0 };
   }
   const newWeek = absWeek(s.day) !== absWeek(s.day - 1);
-  const notes = [...scratched, ...sum.notes];
+  const wages = newWeek ? payWages(s) : [];
+  const notes = [...scratched, ...sum.notes, ...wages];
   if (newSeason) notes.unshift(`Season ${after.season} begins!`);
   else if (newWeek) notes.unshift(`Week ${after.week}: new dogs in the Sales Ring.`);
   return { ...sum, notes, newSeason, newWeek };
