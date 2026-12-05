@@ -7,7 +7,31 @@ let master: GainNode | null = null;
 let crowdGain: GainNode | null = null;
 let lureOsc: OscillatorNode | null = null;
 let lureGain: GainNode | null = null;
-let muted = false;
+let musicGain: GainNode | null = null;
+let voiceGain: GainNode | null = null;
+
+// Player audio settings, kept on this device.
+export interface AudioSettings { sound: boolean; music: boolean; voice: boolean }
+const SETTINGS_KEY = 'goc.audio.v1';
+let settings: AudioSettings = (() => {
+  try {
+    return { sound: true, music: true, voice: true, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') };
+  } catch {
+    return { sound: true, music: true, voice: true };
+  }
+})();
+let muted = !settings.sound;
+export const audioSettings = () => settings;
+export function setAudioSetting<K extends keyof AudioSettings>(k: K, v: AudioSettings[K]): void {
+  settings = { ...settings, [k]: v };
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    /* fine */
+  }
+  if (k === 'sound') setMuted(!v);
+  if (k === 'music' && musicGain && ctx) musicGain.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.2);
+}
 
 export function initAudio(): void {
   if (ctx) {
@@ -20,10 +44,28 @@ export function initAudio(): void {
   master = ctx.createGain();
   master.gain.value = muted ? 0 : 0.7;
   master.connect(ctx.destination);
+  musicGain = ctx.createGain();
+  musicGain.gain.value = settings.music ? 1 : 0;
+  musicGain.connect(master);
+  voiceGain = ctx.createGain();
+  voiceGain.gain.value = 1.25;
+  voiceGain.connect(master);
 }
+
+export const audioContext = () => ctx;
+/** Where music plays (under the master volume, with its own on/off). */
+export const musicBus = () => musicGain;
+/** The announcer's recorded clips. */
+export const voiceBus = () => voiceGain;
 
 export function setMuted(m: boolean): void {
   muted = m;
+  settings = { ...settings, sound: !m };
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    /* fine */
+  }
   if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.7, ctx.currentTime, 0.05);
 }
 

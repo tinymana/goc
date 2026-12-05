@@ -16,6 +16,7 @@ import { BreedingScreen } from './ui/BreedingScreen';
 import { OnlineScreen } from './ui/OnlineScreen';
 import { RankingsScreen } from './ui/RankingsScreen';
 import { Cutscene, raceCutscene } from './ui/Cutscene';
+import { playMusic, type MusicContext } from './audio/music';
 
 type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings';
 
@@ -49,6 +50,14 @@ export default function App() {
   const [purse, setPurse] = useState(0);
   const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
   const finishedKey = useRef<number | null>(null);
+  // Music by screen (the online screen picks its own: lobby, race, results).
+  useEffect(() => {
+    const ctx: Partial<Record<Screen, MusicContext>> = {
+      title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results',
+    };
+    const m = ctx[screen];
+    if (m) playMusic(m);
+  }, [screen]);
   const [raceKey, setRaceKey] = useState(0);
   const [kennelDogId, setKennelDogId] = useState<string | null>(null);
   const [focusDog, setFocusDog] = useState<string | null>(null);

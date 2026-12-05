@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
 import { RaceSession, COUNTDOWN_SECONDS } from '../game/RaceSession';
 import { CutsceneArt, loadingArt } from './Cutscene';
-import { captionFor, type Caption } from '../game/captions';
+import { Announcer, type Call } from '../game/announcer';
+import { hush, prefetch, recordings, say, voiceOn } from '../audio/voice';
 import type { ControlStatus } from '../sim/race';
 import type { RaceAction, RaceResult, RaceSetup } from '../sim/types';
 import { CAMERA_LABELS, type CameraMode } from '../render/RaceRenderer';
@@ -51,10 +52,20 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
     return s;
   }, [setup, externalSession]);
   const [hud, setHud] = useState<HudState | null>(null);
-  const [caption, setCaption] = useState<Caption | null>(null);
-  const captionQueue = useRef<Caption[]>([]);
-  const captionTimer = useRef(0);
-  const recentText = useRef(new Map<string, number>());
+  const [caption, setCaption] = useState<Call | null>(null);
+  // Rusty Barker calls the race: one line at a time, voiced when the voice is on.
+  const announcer = useMemo(() => new Announcer(setup, simOnly && !externalSession ? null : playerTrap, recordings()), [setup, playerTrap, simOnly, externalSession]);
+  useEffect(() => {
+    // Warm up the openers so the first calls are instant.
+    const r = recordings();
+    if (r) prefetch([...r].filter((id) => /^(intro|traps|trapsOpen)-/.test(id)));
+  }, [announcer]);
+  const clock = useRef(0);
+  const busyUntil = useRef(0);
+  const speakingCall = useRef<Call | null>(null);
+  const captionUntil = useRef(0);
+  const homeDone = useRef(false);
+  const signOffAt = useRef<number | null>(null);
   const [camera, setCamera] = useState<CameraMode>('broadcast');
   const [shot, setShot] = useState('');
   const [paused, setPaused] = useState(() => new URLSearchParams(location.search).get('hold') === '1');
@@ -106,8 +117,14 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
 
   useEffect(() => {
     sfx.startAmbience();
-    return () => sfx.stopAmbience();
+    return () => {
+      sfx.stopAmbience();
+      hush();
+    };
   }, []);
+  useEffect(() => {
+    if (paused) hush();
+  }, [paused]);
 
   const onTick = useCallback((s: RaceSession, dt: number) => {
     // Countdown beeps.
@@ -118,7 +135,9 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
         sfx.playBeep(false);
       }
     }
-    // Race events -> captions + sound.
+    // Race events -> the announcer + sound.
+    clock.current += dt;
+    const now = clock.current;
     const evs = s.sim.events;
     while (eventCursor.current < evs.length) {
       const e = evs[eventCursor.current++];
@@ -126,28 +145,51 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
         sfx.playBeep(true);
         sfx.playTrapsOpen();
       }
-      const c = captionFor(e, setup, playerTrap);
-      // Drop repeats of the same line within a few seconds.
-      if (c && (s.sim.time - (recentText.current.get(c.text) ?? -99)) > 5) {
-        recentText.current.set(c.text, s.sim.time);
-        const q = captionQueue.current;
-        q.push(c);
-        // Keep the strip current: if it backs up, drop older routine lines first.
-        while (q.length > 2) {
-          const i = q.findIndex((x) => x.tone !== 'hot');
-          q.splice(i >= 0 ? i : 0, 1);
-        }
+      if (e.kind === 'homeStraight') homeDone.current = true;
+      announcer.event(e, now);
+      // The first two are home: the winner can be called (photo, close or easy).
+      if (e.kind === 'finish' && e.value === 2) {
+        const fin = s.sim.currentOrder();
+        const w = fin[0], second = s.sim.runnerByTrap(e.trap)!;
+        announcer.winnerDecided(w.trap, second.finishTime - w.finishTime, gameData.physics.photoFinishSeconds, gameData.physics.secondsPerLength, now);
+        signOffAt.current = now + 7;
       }
     }
-    // One caption on screen at a time, ~2.2 s each (quicker when more are waiting).
-    captionTimer.current -= dt;
-    if (captionTimer.current <= 0) {
-      const next = captionQueue.current.shift() ?? null;
-      if (next) {
-        setCaption(next);
-        captionTimer.current = captionQueue.current.length ? 1.4 : 2.2;
-      } else if (captionTimer.current < -0.6) {
-        setCaption(null);
+    {
+      const order = s.sim.currentOrder();
+      const lead = order[0];
+      const gapLengths = order.length > 1 ? (lead.s - order[1].s) / Math.max(order[1].v, 1) / gameData.physics.secondsPerLength : 0;
+      const back = lead.s > setup.distance * 0.38 && !homeDone.current;
+      announcer.update(now, s.phase, COUNTDOWN_SECONDS - s.countdown, order, { backStraight: back, homeStraight: homeDone.current }, gapLengths);
+    }
+    if (signOffAt.current !== null && now >= signOffAt.current) {
+      signOffAt.current = null;
+      announcer.signOff(now);
+    }
+    // Something big is waiting: cut a routine line short.
+    if (speakingCall.current && speakingCall.current.priority < 3 && announcer.urgent()) {
+      hush();
+      busyUntil.current = 0;
+    }
+    if (now >= busyUntil.current) {
+      const call = announcer.next(now);
+      if (call) {
+        setCaption(call);
+        speakingCall.current = call;
+        const words = call.say.split(/\s+/).length;
+        captionUntil.current = now + Math.max(2, words * 0.32 + 0.6);
+        if (voiceOn()) {
+          busyUntil.current = now + 30; // until the voice finishes
+          void say(call.say, call.excite, call.clips).then(() => {
+            busyUntil.current = Math.min(busyUntil.current, clock.current + 0.25);
+            speakingCall.current = null;
+          });
+        } else {
+          busyUntil.current = now + Math.max(1.6, words * 0.28);
+          speakingCall.current = null;
+        }
+      } else if (now > captionUntil.current + 0.8) {
+        setCaption((c) => (c ? null : c));
       }
     }
     // Finish flow: photo-finish replay when it is close, otherwise straight to results.
@@ -261,7 +303,12 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
           </ol>
 
           <div className="captions" aria-live="polite">
-            {caption && <div key={caption.id} className={`caption ${caption.tone}`}>{caption.text}</div>}
+            {caption && (
+              <div key={caption.id} className={`caption ${caption.tone}`}>
+                <span className="caller" aria-hidden>🎙</span>
+                {caption.segments.map((seg, i) => (typeof seg === 'string' ? <span key={i}>{seg}</span> : <TrapChip key={i} trap={seg.trap} size="sm" />))}
+              </div>
+            )}
           </div>
 
           {hud.phase === 'countdown' && hud.countdown > 0 && (

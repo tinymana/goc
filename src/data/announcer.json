@@ -1,0 +1,203 @@
+{
+  "_doc": "The track announcer's script. Hank 'The Hammer' Brannigan from ARENA 50, moonlighting at Palm Valley on his nights off (name and voice are ARENA 50's placeholders, pending CD approval there). {a} and {b} are dogs, called by trap number or jacket colour (never by name, so each spoken line is recorded once per number). {1} {2} {3} {last} are running-order places; {gap} is lengths. Lines are listed best first: the first `voice.voiced[category]` lines of each category are recorded (and they never use {b} or {gap}). Family-friendly, and never about betting.",
+  "name": "Hank Brannigan",
+  "title": "The Voice of Palm Valley",
+  "numbers": ["", "one", "two", "three", "four", "five", "six", "seven", "eight"],
+  "colours": ["", "Red", "Blue", "White", "Black", "Orange", "Yellow", "Green", "Pink"],
+  "mentions": ["the {num}", "the {num}", "number {num}", "the {colour}", "the {colour}, the {num},"],
+  "voice": {
+    "_doc": "Recording plan for ElevenLabs (scripts/announcerRecorder.ts). Same voice as Hank in ARENA 50. Audio tags direct Eleven v4's delivery and count as characters.",
+    "voiceId": "7zoixx2reelPHqsL6WsW",
+    "model": "eleven_v4",
+    "clipMentions": ["the {num}", "number {num}", "the {colour}"],
+    "voiced": {
+      "intro": 7, "traps": 4, "trapsOpen": 5, "fastBreak": 3, "slowBreak": 3, "firstBend": 2, "leaderChange": 4,
+      "bump": 2, "checked": 1, "wide": 2, "overtake": 2, "clear": 2, "backStraight": 3, "homeStraight": 3,
+      "lateCharge": 3, "playerBurst": 2, "ignored": 2, "photoFinish": 4, "winner": 4, "winnerPhoto": 2, "winnerEasy": 2,
+      "record": 2, "upset": 2, "playerWin": 3, "playerPlace": 2, "lull": 6, "after": 4
+    },
+    "tags": {
+      "intro": "[warm, booming]", "traps": "[building excitement]", "trapsOpen": "[shouting]", "fastBreak": "[excited]",
+      "slowBreak": "[chuckles]", "firstBend": "[excited]", "leaderChange": "[excited]", "bump": "[surprised]", "checked": "[urgent]",
+      "wide": "[amused]", "overtake": "[excited]", "clear": "[amazed]", "backStraight": "[fast]", "homeStraight": "[shouting]",
+      "lateCharge": "[shouting]", "playerBurst": "[excited]", "ignored": "[laughs]", "photoFinish": "[shouting]", "winner": "[roaring]",
+      "winnerPhoto": "[relieved, excited]", "winnerEasy": "[laughing]", "record": "[amazed]", "upset": "[shocked]",
+      "playerWin": "[warmly]", "playerPlace": "[kindly]", "lull": "[conversational]", "after": "[warm, out of breath]"
+    },
+    "order": {
+      "lead": "{a} leads,",
+      "from": "from {a},",
+      "third": "and {a} third."
+    }
+  },
+  "lines": {
+    "intro": [
+      "Good evening, Palm Valley! Hank Brannigan here, and it's my night off from the arena, so let's go to the dogs!",
+      "Welcome to Palm Valley Raceway! Hank 'The Hammer' Brannigan with you. Thirty-one seasons of arena ball, and nothing gets me going like eight greyhounds and a hare!",
+      "Evening, everybody! Hank Brannigan here. I've got my lucky socks on. They don't match, and that's the luck!",
+      "Palm Valley, are you ready? The dogs are ready. Harold the hare is ready. I've lost my hot dog, but I'm ready!",
+      "Welcome along! Eight dogs, one hare, and one announcer who left his inside voice in nineteen ninety-six.",
+      "Good evening! Perfect conditions, the lights are on, and somebody's left a pie in the booth. Not mine. Probably mine.",
+      "Hank Brannigan, moonlighting at the dogs again! Don't tell the football folks."
+    ],
+    "traps": [
+      "They're in the traps. Harold the hare is warming up. Look at him, smug as anything.",
+      "All eight loaded. Here comes Harold!",
+      "The hare is running. Here it comes, here it comes...",
+      "Traps loaded, tails wagging. Harold's on his way round!"
+    ],
+    "trapsOpen": [
+      "And they're away!",
+      "Up go the traps, and they're off!",
+      "They're off and running at Palm Valley!",
+      "Away they go!",
+      "And they're off! Hold onto your hot dogs!"
+    ],
+    "fastBreak": [
+      "Lovely break from {a}!",
+      "{a} came out of there like it heard the treat bag!",
+      "Rocket start from {a}!",
+      "{a} is out like a shot!",
+      "Look at {a} go! Breakfast of champions, that."
+    ],
+    "slowBreak": [
+      "Oh dear, {a} has missed the start.",
+      "{a} was a bit slow away. Still finishing its sandwich, I think.",
+      "{a} waved to its mum and missed the break!",
+      "Slow away there for {a}. Somebody tell it we've started!",
+      "{a} has decided to let the others have a head start. Very generous."
+    ],
+    "firstBend": [
+      "{a} leads them into the first bend!",
+      "Into the first turn, and it's {a} in front!",
+      "{a} takes them round the bend!",
+      "First bend, {a} on top!"
+    ],
+    "leaderChange": [
+      "{a} hits the front!",
+      "And now it's {a} in the lead!",
+      "{a} takes it up!",
+      "Hello, hello! {a} has taken over!",
+      "Change at the top, {a} leads!",
+      "{a} goes past! What a move!"
+    ],
+    "bump": [
+      "Bit of bumping out there! Steady on!",
+      "Ooh, a little argy-bargy on the bend!",
+      "Bumping between {a} and {b}! Steady on!",
+      "{a} and {b} get together. No harm done. Probably.",
+      "{a} and {b} having a disagreement out there!"
+    ],
+    "checked": [
+      "{a} has been checked in the traffic!",
+      "{a} is boxed in! Nowhere to go!",
+      "{a} needs a gap, and there isn't one!"
+    ],
+    "wide": [
+      "{a} has gone wide. Taking the scenic route!",
+      "{a} is out in the car park on that turn!",
+      "{a} swings wide off the bend. Lovely view out there, I'm sure."
+    ],
+    "overtake": [
+      "{a} is making ground!",
+      "Here's {a}, picking them off!",
+      "{a} moves into the places!",
+      "{a} is on the move!"
+    ],
+    "order": [
+      "{1} leads from {2}, with {3} third.",
+      "It's {1}, then {2}, then {3}.",
+      "{1} out in front, {2} chasing, {3} in third.",
+      "{1} from {2} and {3}, and {last} bringing up the rear.",
+      "{1} still leads. {2} is right there. {3} hanging on in third."
+    ],
+    "clear": [
+      "{a} has gone clear!",
+      "Somebody stop {a}! It's gone clear!",
+      "{a} is running away with it, {gap} lengths up!",
+      "{a} has left them for dead. Well, for dust. {gap} lengths!"
+    ],
+    "backStraight": [
+      "Down the back straight they go!",
+      "Along the back, and the pace is hot!",
+      "Back straight, and nobody's giving an inch!"
+    ],
+    "homeStraight": [
+      "Into the home straight, and it's {a}!",
+      "They turn for home, {a} in front!",
+      "Home straight! {a}! Can it hold on?",
+      "Here's the home straight! {a} leads!"
+    ],
+    "lateCharge": [
+      "Here comes {a}! Look at those legs go!",
+      "{a} is flying home!",
+      "{a} is finishing like a freight train!",
+      "Watch out for {a}! Here it comes!",
+      "And {a} is coming late! Very late! Fashionably late!"
+    ],
+    "playerBurst": [
+      "{a} kicks for home!",
+      "And {a} finds another gear!",
+      "There's the burst from {a}!"
+    ],
+    "ignored": [
+      "{a} isn't listening. Thinking about dinner, I reckon.",
+      "{a} has decided it knows best.",
+      "{a} has gone selectively deaf, like my uncle Clive."
+    ],
+    "photoFinish": [
+      "Photo! Photo! I can't call it! Somebody get my glasses!",
+      "It's a photo finish! Too close to call!",
+      "Oh my word, they hit the line together! Photo!",
+      "Photo finish! I need a lie down. And a pie."
+    ],
+    "winner": [
+      "{a} wins it!",
+      "And it's {a}! {a} wins!",
+      "It's {a} at the line!",
+      "{a} takes the race! What a dog!",
+      "{a} gets there!"
+    ],
+    "winnerPhoto": [
+      "The camera says... {a}! By a whisker!",
+      "And the photo gives it to {a}! By a nose. And what a nose it is!",
+      "It's {a}! I knew it all along. I did not know it all along."
+    ],
+    "winnerEasy": [
+      "{a} wins by a street! I could park the team bus in that gap!",
+      "{a} cruises home! Never in doubt!",
+      "{a} wins, and it's barely broken a sweat. Do dogs sweat? Look it up, folks."
+    ],
+    "record": [
+      "And that's a new track record! Somebody write that down! Not on my pie!",
+      "Track record! Palm Valley has never seen anything like it!"
+    ],
+    "upset": [
+      "An upset! Nobody saw that coming! I certainly didn't!",
+      "What a shock! The form book's gone out the window!"
+    ],
+    "playerWin": [
+      "Owner, that's your dog! Get down to the winner's circle!",
+      "Congratulations, owner! Somebody get that dog a biscuit!",
+      "That's a winner in your kennel, owner! I'd hug you, but I'm stuck in this booth."
+    ],
+    "playerPlace": [
+      "A good run from your dog there, owner. Chin up, tail up!",
+      "Close, owner! Next time, next time."
+    ],
+    "lull": [
+      "Harold the hare has never been caught, you know. Never. He's very smug about it.",
+      "Back in ninety-six I saw a greyhound outrun a golf cart. The golf cart was very upset.",
+      "If anybody finds a hot dog in the commentary box, it's mine.",
+      "Greyhounds sleep up to eighteen hours a day. These eight are not doing that right now.",
+      "Lovely evening for it. I'm wearing my lucky socks. Both of them!",
+      "That's a fast pace. Faster than me getting to the snack bar, and that's saying something."
+    ],
+    "after": [
+      "That's the race! I'm going for a pie.",
+      "What a race! My voice has gone. Mostly.",
+      "Brilliant stuff at Palm Valley. Same time next race!",
+      "Right, I need a sit down. I am sitting down. I need a lie down."
+    ]
+  }
+}

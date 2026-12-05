@@ -1,0 +1,244 @@
+// Rusty Barker, the track announcer. Turns race events and the running order into calls:
+// one at a time, the important ones first, and stale chatter dropped. Dogs are called by
+// trap number or jacket colour (so recorded voice lines stay a finite set), and each call
+// also carries display segments so the caption shows the dog's jacket chip.
+// Presentation only: it reads the sim, never changes it (Math.random is fine here).
+
+import A from '../data/announcer.json';
+import type { RaceEvent, RaceSetup } from '../sim/types';
+import { clipId, clipMention, isVoiced } from './announcerClips';
+
+export type Segment = string | { trap: number };
+export interface Call {
+  id: number;
+  segments: Segment[];
+  say: string;
+  priority: 0 | 1 | 2 | 3;
+  at: number;
+  tone: 'info' | 'hot' | 'player';
+  excite: number;
+  /** Recorded clips to play, in order (absent when there's no recording for this line). */
+  clips?: string[];
+}
+type Category = keyof typeof A.lines;
+
+const STALE: Record<number, number> = { 0: 1.6, 1: 2.2, 2: 3.2, 3: 99 };
+let nextId = 1;
+
+export class Announcer {
+  private queue: Call[] = [];
+  private used = new Map<Category, number[]>();
+  private lastCat = new Map<string, number>();
+  private lastSpoke = -99;
+  private lastOrder = -99;
+  private lulls = 0;
+  private introDone = false;
+  private trapsCalled = false;
+  private backCalled = false;
+  private clearCalled = false;
+  private finished = false;
+
+  /** `recorded`: the clip ids that exist. With recordings, Hank only says lines he's recorded. */
+  constructor(_setup: RaceSetup, private playerTrap: number | null, private recorded: Set<string> | null = null) {}
+
+  private clipFor(cat: Category, i: number, trap: number | null): string | null {
+    if (!this.recorded || !isVoiced(cat, i)) return null;
+    const id = clipId(cat, i, (A.lines[cat] as string[])[i].includes('{a}') ? trap : null);
+    return this.recorded.has(id) ? id : null;
+  }
+
+  private pick(cat: Category, trap: number | null): number {
+    const lines = A.lines[cat] as string[];
+    const recent = this.used.get(cat) ?? [];
+    let pool = lines.map((_, i) => i);
+    if (this.recorded) {
+      const voiced = pool.filter((i) => this.clipFor(cat, i, trap));
+      if (voiced.length) pool = voiced;
+    }
+    const fresh = pool.filter((i) => !recent.includes(i));
+    const from = fresh.length ? fresh : pool;
+    const i = from[Math.floor(Math.random() * from.length)] ?? 0;
+    this.used.set(cat, [...recent, i].slice(-Math.max(1, Math.floor(pool.length / 2))));
+    return i;
+  }
+
+  private mention(trap: number): { say: string } {
+    const form = A.mentions[Math.floor(Math.random() * A.mentions.length)];
+    return { say: form.replace('{num}', A.numbers[trap]).replace('{colour}', A.colours[trap]) };
+  }
+
+  /** Builds a call from a template: {a} {b} {1} {2} {3} {last} are dogs, {gap} lengths. */
+  private make(cat: Category, priority: Call['priority'], at: number, dogs: Record<string, number> = {}, extra: Record<string, string> = {}, tone: Call['tone'] = 'info'): Call {
+    if (cat === 'order' && this.recorded && dogs[1] && dogs[2] && dogs[3]) {
+      const ids = [`order-lead-${dogs[1]}`, `order-from-${dogs[2]}`, `order-third-${dogs[3]}`];
+      if (ids.every((x) => this.recorded!.has(x))) {
+        const n = (t: number) => `the ${A.numbers[t]}`;
+        return {
+          id: nextId++, priority, at, tone, excite: 0.35, clips: ids,
+          segments: [{ trap: dogs[1] }, ' leads, from ', { trap: dogs[2] }, ', and ', { trap: dogs[3] }, ' third.'],
+          say: `The ${A.numbers[dogs[1]]} leads, from ${n(dogs[2])}, and ${n(dogs[3])} third.`,
+        };
+      }
+    }
+    const lineIdx = this.pick(cat, dogs.a ?? null);
+    const tpl = (A.lines[cat] as string[])[lineIdx];
+    const clip = this.clipFor(cat, lineIdx, dogs.a ?? null);
+    const segments: Segment[] = [];
+    let say = '';
+    const re = /\{(a|b|1|2|3|last|gap)\}/g;
+    let last = 0;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(tpl))) {
+      const text = tpl.slice(last, m.index);
+      segments.push(text);
+      say += text;
+      const key = m[1];
+      if (key === 'gap') {
+        segments.push(extra.gap ?? '');
+        say += extra.gap ?? '';
+      } else if (dogs[key]) {
+        const t = dogs[key];
+        segments.push({ trap: t });
+        // A recorded line says the dog the way it was recorded.
+        say += clip ? clipMention(lineIdx, t) : this.mention(t).say;
+      }
+      last = m.index + m[0].length;
+    }
+    segments.push(tpl.slice(last));
+    say += tpl.slice(last);
+    // A capital at the start of the spoken line ("the three" -> "The three").
+    say = say.replace(/^\s*the /, 'The ').replace(/^\s*number /, 'Number ').replace(/,\s*([!?.])/g, '$1').replace(/\s+,/g, ',');
+    const mine = Object.values(dogs).includes(this.playerTrap ?? -1);
+    return {
+      id: nextId++, segments, say, priority, at,
+      tone: tone === 'info' && mine ? 'player' : tone,
+      excite: priority >= 3 ? 0.9 : priority === 2 ? 0.65 : priority === 1 ? 0.45 : 0.3,
+      clips: clip ? [clip] : undefined,
+    };
+  }
+
+  private push(c: Call, key?: string, gap = 4) {
+    if (key) {
+      const t = this.lastCat.get(key);
+      if (t !== undefined && c.at - t < gap) return;
+      this.lastCat.set(key, c.at);
+    }
+    this.queue.push(c);
+    // Keep the queue short: routine chatter gives way to news.
+    if (this.queue.length > 3) {
+      const lowest = this.queue.reduce((lo, x) => (x.priority < lo.priority ? x : lo), this.queue[0]);
+      this.queue.splice(this.queue.indexOf(lowest), 1);
+    }
+  }
+
+  /** A race event happened (sim time `t`). */
+  event(e: RaceEvent, t: number): void {
+    const mine = e.trap === this.playerTrap;
+    // Once the winner's called, only the closing news matters.
+    if (this.finished && !['finish', 'record', 'upset'].includes(e.kind)) return;
+    switch (e.kind) {
+      case 'trapsOpen':
+        this.queue = [];
+        this.push(this.make('trapsOpen', 3, t, {}, {}, 'hot'));
+        break;
+      case 'fastBreak': this.push(this.make('fastBreak', 2, t, { a: e.trap }), `break-${e.trap}`); break;
+      case 'slowBreak': this.push(this.make('slowBreak', mine ? 2 : 1, t, { a: e.trap }), `break-${e.trap}`); break;
+      case 'firstBend': this.push(this.make('firstBend', 1, t, { a: e.trap }), 'bend1'); break;
+      case 'leaderChange': this.push(this.make('leaderChange', 2, t, { a: e.trap }, {}, 'hot'), 'lead', 2.5); break;
+      case 'bump': this.push(this.make('bump', 1, t, { a: e.trap, b: e.other ?? e.trap }), 'bump', 6); break;
+      case 'checked': if (mine) this.push(this.make('checked', 1, t, { a: e.trap }), `checked-${e.trap}`, 6); break;
+      case 'wide':
+        // Everyone runs a bit wide; only call it for your dog, or now and then for the rest.
+        if (mine) this.push(this.make('wide', 2, t, { a: e.trap }), `wide-${e.trap}`, 8);
+        else if (Math.random() < 0.25) this.push(this.make('wide', 1, t, { a: e.trap }), 'wide', 12);
+        break;
+      case 'overtake': this.push(this.make('overtake', 1, t, { a: e.trap }), 'over', 4); break;
+      case 'homeStraight': this.push(this.make('homeStraight', 3, t, { a: e.trap }, {}, 'hot'), 'home', 30); break;
+      case 'lateCharge': this.push(this.make('lateCharge', 2, t, { a: e.trap }, {}, 'hot'), `late-${e.trap}`, 6); break;
+      case 'burst': if (mine) this.push(this.make('playerBurst', 2, t, { a: e.trap }, {}, 'player'), 'burst', 10); break;
+      case 'ignored': if (mine) this.push(this.make('ignored', 1, t, { a: e.trap }), 'ignored', 8); break;
+      case 'photoFinish':
+        break; // called at the line by winnerDecided(), as it happens
+      case 'upset': this.push(this.make('upset', 2, t, {}, {}, 'hot'), 'upset', 99); break;
+      case 'record': this.push(this.make('record', 2, t, {}, {}, 'hot'), 'record', 99); break;
+      case 'finish':
+        if (e.value !== undefined && e.value > 1 && e.value <= 3 && e.trap === this.playerTrap) {
+          this.push(this.make('playerPlace', 1, t, {}, {}, 'player'), 'place', 99);
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  /** The first two are home: call the winner (a photo when it's too close to see, a romp when it isn't). */
+  winnerDecided(trap: number, marginSeconds: number, photoSeconds: number, secondsPerLength: number, t: number): void {
+    if (this.finished) return;
+    this.finished = true;
+    this.queue = [];
+    const photo = marginSeconds < photoSeconds;
+    if (photo) this.push(this.make('photoFinish', 3, t, {}, {}, 'hot'));
+    const cat: Category = photo ? 'winnerPhoto' : marginSeconds / secondsPerLength >= 4 ? 'winnerEasy' : 'winner';
+    this.push(this.make(cat, 3, t + 0.01, { a: trap }, {}, 'hot'));
+    if (trap === this.playerTrap) this.push(this.make('playerWin', 3, t + 0.02, {}, {}, 'player'));
+  }
+
+  /** Every frame: pre-race patter, running-order calls and lulls. `gapLengths` is the leader's lead. */
+  update(t: number, phase: string, countdownLeft: number, order: { trap: number }[], where: { backStraight: boolean; homeStraight: boolean }, gapLengths: number): void {
+    if (phase === 'countdown') {
+      if (!this.introDone) {
+        this.introDone = true;
+        this.push(this.make('intro', 0, t));
+        this.queue[this.queue.length - 1].priority = 2; // let him finish his hello
+      }
+      if (!this.trapsCalled && countdownLeft <= 2.2) {
+        this.trapsCalled = true;
+        this.push(this.make('traps', 2, t));
+      }
+      return;
+    }
+    if (phase !== 'racing' || this.finished || order.length < 3) return;
+    if (!this.backCalled && where.backStraight) {
+      this.backCalled = true;
+      this.push(this.make('backStraight', 0, t), 'back', 99);
+    }
+    if (!this.clearCalled && gapLengths >= 4 && !where.homeStraight) {
+      this.clearCalled = true;
+      this.push(this.make('clear', 1, t, { a: order[0].trap }, { gap: String(Math.round(gapLengths)) }), 'clear', 99);
+    }
+    const quiet = t - this.lastSpoke;
+    if (quiet > 3.2 && t - this.lastOrder > 6 && !where.homeStraight && !this.queue.length) {
+      this.lastOrder = t;
+      if (this.lulls < 1 && quiet > 3.5 && Math.random() < 0.3) {
+        this.lulls++;
+        this.push(this.make('lull', 0, t));
+      } else {
+        this.push(this.make('order', 0, t, { 1: order[0].trap, 2: order[1].trap, 3: order[2].trap, last: order[order.length - 1].trap }));
+      }
+    }
+  }
+
+  /** After the result is in (and any photo has been read): a closing quip. */
+  signOff(t: number): void {
+    this.push(this.make('after', 0, t), 'after', 99);
+  }
+
+  /** The next call to make now, if any (drops anything that's gone stale). */
+  next(t: number): Call | null {
+    this.queue = this.queue.filter((c) => t - c.at <= STALE[c.priority]);
+    if (!this.queue.length) return null;
+    let best = 0;
+    for (let i = 1; i < this.queue.length; i++) if (this.queue[i].priority > this.queue[best].priority) best = i;
+    const [c] = this.queue.splice(best, 1);
+    this.lastSpoke = t;
+    return c;
+  }
+
+  /** Is something urgent waiting (worth cutting the current line short)? */
+  urgent(): boolean {
+    return this.queue.some((c) => c.priority >= 3);
+  }
+  markSpoke(t: number): void {
+    this.lastSpoke = t;
+  }
+}

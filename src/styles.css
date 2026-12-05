@@ -595,3 +595,8 @@ tr.me .owner-tag { color: inherit; opacity: 0.75; }
   .food.exotic .food-main { flex: 1 1 60%; }
   .exotic-btns { flex-basis: 100%; }
 }
+
+/* The announcer's caption: up to two lines, jacket chips inline. */
+.caption { white-space: normal; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.caption .caller { margin-right: 0.35rem; font-style: normal; }
+.caption .trap-chip { display: inline-flex; vertical-align: -0.2em; margin: 0 0.1rem; }

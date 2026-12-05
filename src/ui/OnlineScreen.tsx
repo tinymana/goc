@@ -13,6 +13,7 @@ import { initAudio } from '../audio/sfx';
 import { CoatSwatch } from './DogViewer';
 import { RaceScreen } from './RaceScreen';
 import { Cutscene, raceCutscene } from './Cutscene';
+import { playMusic } from '../audio/music';
 import { Results } from './Results';
 import { TrapChip } from './format';
 
@@ -148,6 +149,9 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
   const finished = useRef(false);
   const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
   const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    playMusic(view === 'race' ? 'race' : view === 'results' ? 'results' : 'online');
+  }, [view]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);

@@ -1,0 +1,18 @@
+{
+  "_doc": "The CD's themes (public/music/theme-*.mp3, loudness-matched at -16 LUFS). Each screen context plays its playlist in order, moving to the next track when one ends. Swap ids between lists to taste. 'volume' is that context's music level (the race keeps the music under the crowd and the announcer).",
+  "tracks": {
+    "1": "Intro Menu 1", "1-2": "Intro Menu 1 (II)", "2": "Intro Menu 2", "3": "Intro Menu 3", "4": "Intro Menu 4",
+    "5": "Intro Menu 5", "6": "Intro Menu 6", "7": "Intro Menu 7", "8": "Intro Menu 8", "9": "Intro Menu 9"
+  },
+  "contexts": {
+    "title":   { "playlist": ["1", "1-2"], "volume": 0.9 },
+    "menu":    { "playlist": ["1-2", "4", "6", "1"], "volume": 0.8 },
+    "kennel":  { "playlist": ["2", "3", "7"], "volume": 0.65 },
+    "online":  { "playlist": ["6", "4", "9"], "volume": 0.75 },
+    "card":    { "playlist": ["5", "9", "8"], "volume": 0.8 },
+    "race":    { "playlist": ["8", "5", "9"], "volume": 0.32 },
+    "results": { "playlist": ["4", "1-2", "6"], "volume": 0.75 }
+  },
+  "crossfadeSeconds": 1.4,
+  "duckUnderVoice": 0.45
+}
