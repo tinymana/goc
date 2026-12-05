@@ -1,5 +1,5 @@
 {
-  "_doc": "Paddock encounters (game/encounters.ts, docs/ENCOUNTERS.md), after Vegas Stakes: people who turn up at the kennel. One may appear each new day (dailyChance; minDaysBetween apart), picked by weight from those that fit (the Prince only comes for a star dog). Each has 2-3 choices with seeded outcomes. The con artist is always Zizi Zaki (CD's pick), with a rotating stock of fake royal treasures. Faces index the portrait atlas (faces.json); 'rough' and 'any' draw from pools. Family friendly: the admirer is a PG romance (dinners, flowers, heartbreak), thieves bring dogs back safe, wagers are small and in credits. Values are first guesses for the CD.",
+  "_doc": "Paddock encounters (game/encounters.ts, docs/ENCOUNTERS.md), after Vegas Stakes: people who turn up at the kennel. One may appear each new day (dailyChance; minDaysBetween apart), picked by weight from those that fit (the Prince only comes for a star dog). Each has 2-3 choices with seeded outcomes. Every voiced visitor is one recurring character with a fixed face so the voice always matches (src/data/npcVoices.json): Prince Tarek, Zizi Zaki the con artist, Lucky Lenny the wager man, Colette Marchand the friendly regular, Professor Magdy Hassan, and the admirer (Imogen Ashby or Julien Morel). The con artist is always Zizi Zaki (CD's pick), with a rotating stock of fake royal treasures. Faces index the portrait atlas (faces.json); 'rough' and 'any' draw from pools. Family friendly: the admirer is a PG romance (dinners, flowers, heartbreak), thieves bring dogs back safe, wagers are small and in credits. Values are first guesses for the CD.",
   "dailyChance": 0.32,
   "minDaysBetween": 2,
   "encounters": {
@@ -14,9 +14,10 @@
     },
     "friend": {
       "weight": 14,
-      "face": "any",
+      "face": 194,
       "cost": 10,
-      "tipChance": 0.6
+      "tipChance": 0.6,
+      "name": "Colette Marchand"
     },
     "scammer": {
       "weight": 12,
@@ -59,10 +60,22 @@
     },
     "admirer": {
       "weight": 9,
-      "face": "any",
+      "face": "fixed",
       "cost": 60,
       "loveChance": 0.45,
-      "spyChance": 0.3
+      "spyChance": 0.3,
+      "people": [
+        {
+          "name": "Imogen Ashby",
+          "face": 47,
+          "voice": "admirerF"
+        },
+        {
+          "name": "Julien Morel",
+          "face": 60,
+          "voice": "admirerM"
+        }
+      ]
     },
     "mentor": {
       "weight": 10,
@@ -74,12 +87,13 @@
     },
     "wager": {
       "weight": 10,
-      "face": "rough",
+      "face": 233,
       "stakes": [
         50,
         100,
         200
-      ]
+      ],
+      "name": "Lucky Lenny"
     }
   },
   "names": {
