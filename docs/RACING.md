@@ -23,7 +23,7 @@ Every kennel dog races in a grade. Each grade runs a **fixed field quality** (th
 
 ## Championships
 
-Each has three rounds, run as the dog's next three kennel races: **heat → semi-final → final.** The top three in the heat and the semi go through; the winner of the final takes the **title**. Titles show on the dog, count toward breeding prestige (8 points each; prestige fills at 12, so one title opens the legendary rare-coat tier), and stay on the record.
+Each has three rounds, run as the dog's next three kennel races: **heat → semi-final → final.** The top four in the heat and the semi go through (three until the Dec 5 balance check); the winner of the final takes the **title**. Titles show on the dog, count toward breeding prestige (8 points each; prestige fills at 12, so one title opens the legendary rare-coat tier), and stay on the record.
 
 | Championship | Who can enter | Fee | Fields (heat, semi, final) | Winner |
 |---|---|---|---|---|

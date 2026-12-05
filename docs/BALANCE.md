@@ -122,3 +122,33 @@ New tracks Aswan, Suez and Sharm: 300 races at each of their 12 distances (quali
 ## Kennel upgrades and staff (Dec 5 2026)
 
 First-guess costs and bonuses in `src/data/facilities.json` (docs/FACILITIES.md). They change training, recovery and capacity, not the race sim, so race balance (sim:batch, sim:controls) is unaffected. Watch: whether the gallops plus head trainer (×1.34 training) make dogs reach their ceilings too quickly; ceilings themselves are unchanged.
+
+## Career balance check (Dec 5 2026, `npx tsx scripts/careerSoak.ts [careers] [seasons] [honest|rogue|both]`)
+
+The script plays whole careers headlessly. The simulated owner feeds and waters every dog, trains on odd days and races every fit dog on even days, all CPU-ridden (a good human rider wins about 35% more often: see the controls batch). It enters championships it qualifies for, buys staff, upgrades and Sales Ring dogs when it can afford them, and answers visitors as an honest or a rogue owner. It doesn't breed, so real players should do better than these numbers.
+
+**What it found with the values as they were:**
+
+- **Titles were nearly impossible.** No title in any of 10 careers over 6 seasons. A dog sits mid-pack in its grade, and a championship field is at that grade's level, so reaching the final meant two top-3 finishes in a row before a 1-in-8 final.
+- **Entry fees ate most of the income.** Fees were about 2,300 credits over 6 seasons, against about 4,000 in purses.
+- **The owners' table looked rigged.** It was measured after the season reset; with that fixed, rivals' 0–3 weekly wins and every unclaimed title still kept the player near the bottom.
+- **A rogue owner never got past Respectable.** Drift pulled them back faster than their choices pushed them down.
+- **A bug.** A visitor could be drawn while every dog was away, which crashed the game. Fixed: nobody visits then.
+
+**What changed (all Proposed):**
+
+| Value | Before | After |
+|---|---|---|
+| Graded-race entry fees (G4 / G3 / G2 / G1) | 8 / 12 / 20 / 30 | 4 / 6 / 10 / 15 |
+| Championship places that go through to the next round | top 3 | top 4 |
+| Championship round field quality | as set | 2 lower in every round |
+| Rivals' wins away from your races, each week | 0–3 | 0–1 |
+| Titles not won in your races | always to a rival | half to a rival, half to one of the club's other kennels |
+| Standing changes | as set | rogue choices count more (buying from Zizi −6, a wager against you −7), tea +2, stewards +5 |
+| Standing drift | 0.5% a day | 0.3% a day |
+
+**After the changes (30 careers each, 6 seasons):**
+
+- **Honest owner:** 0.5 titles per career, with 11 of 30 careers winning one. Mean owners' table place 4.7 of 7. Pillar of the Club by season 4. About 3 dogs by season 4. Credits hover around 1,000–1,300 while it spends on upgrades: 4 of the 12 upgrade levels and all 3 staff by season 6, so a full set of upgrades remains a long-term goal.
+- **Rogue owner:** reaches Shady by season 3. It lost credits to Zizi and sold 16 dogs to the Prince across 30 careers, and many careers ended with no dogs. Notorious play is risky, as intended.
+

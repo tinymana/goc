@@ -1,11 +1,13 @@
 {
-  "_doc": "Rival owners (game/rivals.ts, docs/RIVALS.md). Each career draws `count` rivals from this pool (by the kennel's seed). A rival keeps one dog in every grade; each new season its Grade 1 dog retires, the others go up a grade, and a new maiden joins. In your graded races and championship rounds, `perRace` CPU runners are replaced by rival dogs of the right grade (perRaceChance each). Rival dogs run `edge` above their grade's field quality. Season standings: titleValue points a title, 1 a win; rivals also win `weeklyWins` races a week away from your races (by strength). All names are fictional; face = index into the CD's portrait atlas (src/data/faces.json).",
+  "_doc": "Rival owners (game/rivals.ts, docs/RIVALS.md). Each career draws `count` rivals from this pool (by the kennel's seed). A rival keeps one dog in every grade; each new season its Grade 1 dog retires, the others go up a grade, and a new maiden joins. In your graded races and championship rounds, `perRace` CPU runners are replaced by rival dogs of the right grade (perRaceChance each). Rival dogs run `edge` above their grade's field quality. Season standings: titleValue points a title, 1 a win; rivals also win `weeklyWins` races a week away from your races. Titles nobody won in your races go to a rival (unclaimedToRivals) or to one of the club's other kennels. All names are fictional; face = index into the CD's portrait atlas (src/data/faces.json).",
   "count": 6,
   "perRace": 2,
   "perRaceChance": 0.7,
   "edge": [0.5, 3.5],
   "titleValue": 10,
-  "weeklyWins": [0, 3],
+  "weeklyWins": [0, 1],
+  "unclaimedToRivals": 0.5,
+  "otherKennels": ["Old Cairo Kennels", "Delta Racing", "The Nile Club", "Saqqara Lodge", "Heliopolis Hounds", "Mena House Kennels", "Corniche Racing", "Karnak Greyhounds"],
   "pool": [
     { "owner": "Hassan Farouk", "face": 6, "kennel": "Nile Star Kennels", "nation": "EG", "colours": ["#1e63d6", "#ffd23f"], "crest": "star", "blurb": "Third-generation Cairo greyhound man. Polite, patient, and never, ever second." },
     { "owner": "Lady Penelope Ashworth", "face": 59, "kennel": "Ashworth Park", "nation": "GB", "colours": ["#7c4dff", "#f5f5f5"], "crest": "crown", "blurb": "Old money, older grudges. Brought her kennel from Berkshire and her opinions from 1952." },

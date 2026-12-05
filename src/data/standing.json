@@ -1,33 +1,116 @@
 {
   "_doc": "Club Standing (game/standing.ts, docs/STANDING.md): your reputation at the club, -100 (Notorious) to +100 (Pillar of the Club), from your choices. Both ends have perks. Each tier's encounter multipliers change who visits; weekly effects are paid or charged each Monday. Values are first guesses for the CD.",
   "tiers": [
-    { "id": "notorious", "min": -100, "label": "Notorious", "icon": "🕶️", "blurb": "The stewards watch you. The underworld loves you." },
-    { "id": "shady", "min": -60, "label": "Shady", "icon": "🎩", "blurb": "People lower their voices when you walk past." },
-    { "id": "respectable", "min": -20, "label": "Respectable", "icon": "🤝", "blurb": "A decent owner. Nobody has anything bad to say." },
-    { "id": "honourable", "min": 20, "label": "Honourable", "icon": "🎖️", "blurb": "Your word is your bond at Palm Valley." },
-    { "id": "pillar", "min": 60, "label": "Pillar of the Club", "icon": "🏛️", "blurb": "The club's patrons want their names next to yours." }
+    {
+      "id": "notorious",
+      "min": -100,
+      "label": "Notorious",
+      "icon": "🕶️",
+      "blurb": "The stewards watch you. The underworld loves you."
+    },
+    {
+      "id": "shady",
+      "min": -60,
+      "label": "Shady",
+      "icon": "🎩",
+      "blurb": "People lower their voices when you walk past."
+    },
+    {
+      "id": "respectable",
+      "min": -20,
+      "label": "Respectable",
+      "icon": "🤝",
+      "blurb": "A decent owner. Nobody has anything bad to say."
+    },
+    {
+      "id": "honourable",
+      "min": 20,
+      "label": "Honourable",
+      "icon": "🎖️",
+      "blurb": "Your word is your bond at Palm Valley."
+    },
+    {
+      "id": "pillar",
+      "min": 60,
+      "label": "Pillar of the Club",
+      "icon": "🏛️",
+      "blurb": "The club's patrons want their names next to yours."
+    }
   ],
   "changes": {
-    "friend:tea": 3, "mentor:lesson": 2,
-    "scammer:buy": -4, "scammer:stewards": 6,
-    "thief:pay": -3, "thief:police": 3,
-    "wager:accept:against": -5, "wager:accept:with": -2, "wager:decline": 2,
-    "prince:sell": -2, "prince:counter": -3, "prince:decline": 2,
-    "retired": 2, "rehomed": 4, "hallOfFame": 5, "title": 3, "unfed": -1
+    "friend:tea": 2,
+    "mentor:lesson": 2,
+    "scammer:buy": -6,
+    "scammer:stewards": 5,
+    "thief:pay": -4,
+    "thief:police": 3,
+    "wager:accept:against": -7,
+    "wager:accept:with": -3,
+    "wager:decline": 2,
+    "prince:sell": -3,
+    "prince:counter": -4,
+    "prince:decline": 2,
+    "retired": 2,
+    "rehomed": 4,
+    "hallOfFame": 5,
+    "title": 3,
+    "unfed": -1
   },
-  "dailyDrift": 0.005,
+  "dailyDrift": 0.003,
   "encounters": {
-    "notorious": { "scammer": 2.2, "wager": 2.2, "thief": 0.5, "friend": 0.4, "mentor": 0.3, "prince": 1.2 },
-    "shady": { "scammer": 1.5, "wager": 1.5, "friend": 0.7, "mentor": 0.7 },
-    "honourable": { "scammer": 0.7, "wager": 0.6, "friend": 1.4, "mentor": 1.4, "prince": 1.3 },
-    "pillar": { "scammer": 0.4, "wager": 0.3, "thief": 1.3, "friend": 1.8, "mentor": 1.8, "prince": 1.6 }
+    "notorious": {
+      "scammer": 2.2,
+      "wager": 2.2,
+      "thief": 0.5,
+      "friend": 0.4,
+      "mentor": 0.3,
+      "prince": 1.2
+    },
+    "shady": {
+      "scammer": 1.5,
+      "wager": 1.5,
+      "friend": 0.7,
+      "mentor": 0.7
+    },
+    "honourable": {
+      "scammer": 0.7,
+      "wager": 0.6,
+      "friend": 1.4,
+      "mentor": 1.4,
+      "prince": 1.3
+    },
+    "pillar": {
+      "scammer": 0.4,
+      "wager": 0.3,
+      "thief": 1.3,
+      "friend": 1.8,
+      "mentor": 1.8,
+      "prince": 1.6
+    }
   },
   "weekly": {
-    "pillar": { "patrons": 120 },
-    "honourable": { "patrons": 50 },
-    "notorious": { "inquiryChance": 0.3, "fine": 120, "underworld": 60 },
-    "shady": { "underworld": 25 }
+    "pillar": {
+      "patrons": 120
+    },
+    "honourable": {
+      "patrons": 50
+    },
+    "notorious": {
+      "inquiryChance": 0.3,
+      "fine": 120,
+      "underworld": 60
+    },
+    "shady": {
+      "underworld": 25
+    }
   },
-  "auctionMult": { "pillar": 1.12, "honourable": 1.06, "notorious": 0.92 },
-  "ziziRealChance": { "notorious": 0.4, "shady": 0.25 }
+  "auctionMult": {
+    "pillar": 1.12,
+    "honourable": 1.06,
+    "notorious": 0.92
+  },
+  "ziziRealChance": {
+    "notorious": 0.4,
+    "shady": 0.25
+  }
 }

@@ -154,6 +154,11 @@ export function rivalsSeasonEnd(s: KennelState, finished: number): string[] {
   const rng = new Rng(hashSeed(s.seed, `rivals-season-${finished}`));
   for (const c of CHAMPS) {
     if (s.honours.some((h) => h.season === finished && h.champ === c.id)) continue;
+    if (!rng.chance(RV.unclaimedToRivals)) {
+      // One of the club's other kennels (not your rivals) takes it.
+      s.honours.push({ season: finished, champ: c.id, kennel: rng.pick(RV.otherKennels), dog: generateName(rng, gameData, usedNames(s)), mine: false });
+      continue;
+    }
     const r = rng.pick(rivals);
     const d = r.dogs.find((x) => x.grade === champGrade(c, 2)) ?? r.dogs[0];
     d.titles.push(`${c.id}@S${finished}`);
