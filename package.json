@@ -12,7 +12,8 @@
     "test": "vitest run",
     "sim:batch": "tsx scripts/simBatch.ts",
     "sim:controls": "tsx scripts/controlsBatch.ts",
-    "site:serve": "python3 -m http.server 4180 -d dist"
+    "site:serve": "python3 -m http.server 4180 -d dist",
+    "server:bundle": "node scripts/bundleServer.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -26,6 +27,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
