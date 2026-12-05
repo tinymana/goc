@@ -14,6 +14,10 @@ interface Props {
   cardLabel: string;
   canRematch: boolean;
   kennelNote: string | null;
+  /** Something Barry should say instead of a story (a title, a promotion, a round won). */
+  barryMoment?: Moment | null;
+  /** Show RERUN SAME SEED (quick races only: kennel races count). */
+  canRerun?: boolean;
   /** Online race: owners by trap, and whether the stewards' replay matched this phone (null = checking). */
   online?: boolean;
   owners?: { ownerId: string; ownerName: string; trap: number }[];
@@ -21,10 +25,10 @@ interface Props {
 }
 
 import { useEffect, useState } from 'react';
-import type { Call } from '../game/announcer';
+import type { Call, Moment } from '../game/announcer';
 import { BarryBubble, barry } from './BarryBubble';
 
-export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote, online, owners, verified }: Props) {
+export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote, online, owners, verified, barryMoment, canRerun = true }: Props) {
   const ownerOf = (trap: number) => owners?.find((o) => o.trap === trap)?.ownerName;
   const mine = result.order.find((o) => o.trap === playerTrap) ?? result.order[0];
   const winner = result.order[0];
@@ -35,7 +39,7 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
   // After the race, Barry tells a story (they carry on in order from race to race).
   const [story, setStory] = useState<Call | null>(null);
   useEffect(() => {
-    const t = setTimeout(() => setStory(barry().story(performance.now() / 1000)), 2500);
+    const t = setTimeout(() => setStory(barryMoment ? barry().line(barryMoment, performance.now() / 1000) : barry().story(performance.now() / 1000)), barryMoment ? 900 : 2500);
     return () => clearTimeout(t);
   }, [result.hash]);
   const headline = watching ? `${ownerOf(result.order[0].trap) ?? 'CPU'} WINS` : mine.position === 1 ? 'YOU WIN!' : mine.position <= 3 ? `${ordinal(mine.position)} PLACE` : `${ordinal(mine.position)}`;
@@ -80,7 +84,7 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
       <BarryBubble call={story} className="in-results" />
       <div className="results-actions">
         {canRematch && <button className="btn-start" onClick={onRematch}>{online ? 'QUICK RACE AGAIN ▶' : 'RACE AGAIN ▶'}</button>}
-        {canRematch && !online && <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>}
+        {canRematch && !online && canRerun && <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>}
         <button className={canRematch ? 'btn-ghost' : 'btn-start'} onClick={onCard}>{cardLabel}</button>
         {canRematch && !online && <button className="btn-ghost" onClick={onNewField}>NEW FIELD</button>}
         <button className="btn-ghost" onClick={onMenu}>MENU</button>

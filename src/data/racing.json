@@ -1,0 +1,42 @@
+{
+  "_doc": "Graded racing and championships (Phase 4 slice, CD request Dec 5 2026). Each grade runs a fixed field quality (CPU dogs' mean attribute level): a dog whose rating equals the field quality wins about its fair 1 in 8 (sim-only; checked with npm run sim:grades), and every 5 rating points roughly doubles or halves that. Grading points: top three score (points), and promoteAt points in a grade moves the dog up; a maiden is promoted by its first win (that's what a maiden is). Relegation: relegate.runs races in a row finishing relegate.poorFrom or worse drops a dog one grade (never back to maiden). Kennel races only: online rooms and the Race Channel don't touch grades.",
+  "grades": [
+    { "id": "maiden", "name": "Maiden", "short": "M", "quality": 44, "purseMult": 1.0, "blurb": "Dogs still looking for their first win." },
+    { "id": "g4", "name": "Grade 4", "short": "G4", "quality": 49, "purseMult": 1.25, "blurb": "Winners finding their feet." },
+    { "id": "g3", "name": "Grade 3", "short": "G3", "quality": 54, "purseMult": 1.6, "blurb": "Honest, useful racers." },
+    { "id": "g2", "name": "Grade 2", "short": "G2", "quality": 59, "purseMult": 2.1, "blurb": "Quality dogs on the way up." },
+    { "id": "g1", "name": "Grade 1", "short": "G1", "quality": 64, "purseMult": 2.8, "blurb": "The best at Palm Valley." }
+  ],
+  "qualitySpread": 4,
+  "points": { "1": 3, "2": 2, "3": 1 },
+  "promoteAt": 6,
+  "relegate": { "poorFrom": 6, "runs": 4 },
+  "championships": {
+    "_doc": "Three rounds each: heat, semi-final, final. The top `advance` in the heat and semi go through; winning the final earns the title (titles count toward breeding prestige: kennel.json breedingForm.titlePoints). quality = the field for each round; roundPurseMult multiplies the usual purse in the heat and semi; prize pays the final's top three. A dog can enter each championship again cooldownDays after its last run in it. Eligibility: grades (list), maxAgeMonths (real age) and minEffAgeMonths (effective age, so long-lived dogs qualify later).",
+    "advance": 3,
+    "cooldownDays": 7,
+    "list": [
+      {
+        "id": "puppyCup", "name": "Palm Valley Puppy Cup", "short": "Puppy Cup", "icon": "🍼",
+        "blurb": "For young dogs under 24 months. Any grade.",
+        "maxAgeMonths": 24, "fee": 60, "quality": [44, 46, 48], "roundPurseMult": [1.3, 1.6], "prize": { "1": 700, "2": 250, "3": 120 }
+      },
+      {
+        "id": "silverCollar", "name": "The Silver Collar", "short": "Silver Collar", "icon": "🥈",
+        "blurb": "For Grade 4 and Grade 3 dogs.",
+        "grades": ["g4", "g3"], "fee": 100, "quality": [49, 51, 53], "roundPurseMult": [1.6, 2.0], "prize": { "1": 1100, "2": 400, "3": 200 }
+      },
+      {
+        "id": "veterans", "name": "The Veterans' Stakes", "short": "Veterans' Stakes", "icon": "🎖",
+        "blurb": "For veterans (54 months and over). Any grade.",
+        "minEffAgeMonths": 54, "fee": 80, "quality": [48, 50, 52], "roundPurseMult": [1.5, 1.8], "prize": { "1": 900, "2": 320, "3": 160 }
+      },
+      {
+        "id": "derby", "name": "The Palm Valley Derby", "short": "Derby", "icon": "🏆",
+        "blurb": "The big one. For Grade 2 and Grade 1 dogs.",
+        "grades": ["g2", "g1"], "fee": 250, "quality": [61, 63, 65], "roundPurseMult": [2.5, 3.2], "prize": { "1": 3000, "2": 1000, "3": 500 }
+      }
+    ]
+  },
+  "roundNames": ["Heat", "Semi-final", "Final"]
+}

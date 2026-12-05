@@ -4,7 +4,9 @@ import { generateRaceSetup } from './sim/generate';
 import { randomSeed } from './sim/rng';
 import type { RaceResult, RaceSetup } from './sim/types';
 import { initAudio } from './audio/sfx';
-import { barryContext, findDog, kennel, raceBlock, rating, recordRace, toGreyhound } from './game/kennel';
+import { barryContext, findDog, kennel, raceBlock } from './game/kennel';
+import { kennelField as gradedField, nextRace, settleKennelRace, type RaceOutcome } from './game/racing';
+import { runRace } from './sim/race';
 import { TitleScreen } from './ui/TitleScreen';
 import { MainMenu, type MenuTarget } from './ui/MainMenu';
 import { RaceCard } from './ui/RaceCard';
@@ -24,20 +26,12 @@ type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'train
 // Dev/test hooks: ?screen=race&trap=3&seed=123&raceSeed=9&ff=12&hold=1, ?screen=card|menu|kennel|training|breeding|online (online: add &net=mock to test without a server)
 const params = new URLSearchParams(location.search);
 
-/** A field of CPU dogs at your dog's level, with your dog drawn into the trap its style would be seeded to. */
-function kennelField(seed: number, dogId: string, simOnly: boolean): { setup: RaceSetup; trap: number } | null {
-  const d = findDog(kennel.getState(), dogId);
-  if (!d) return null;
-  const dog = toGreyhound(d);
-  const setup = generateRaceSetup(seed, gameData, { quality: rating(d) - 2, qualitySpread: 4 });
-  const lane = gameData.styles[dog.runningStyle].preferredLane;
-  let best = setup.entries[0];
-  for (const e of setup.entries) {
-    if (Math.abs(gameData.styles[e.dog.runningStyle].preferredLane - lane) < Math.abs(gameData.styles[best.dog.runningStyle].preferredLane - lane)) best = e;
-  }
-  best.dog = dog;
-  best.controller = simOnly ? 'cpu' : 'player';
-  return { setup, trap: best.trap };
+/** Your kennel dog's next race: its grade's field, or the next round of its championship. */
+function kennelField(seed: number, dogId: string, simOnly: boolean) {
+  const s = kennel.getState();
+  const d = findDog(s, dogId);
+  const round = d?.champ ? d.champ.round + 1 : 0;
+  return gradedField(round ? (seed ^ Math.imul(round, 0x9e3779b1)) >>> 0 : seed, s, dogId, simOnly);
 }
 
 export default function App() {
@@ -49,6 +43,7 @@ export default function App() {
   const [setup, setSetup] = useState<RaceSetup | null>(null);
   const [result, setResult] = useState<RaceResult | null>(null);
   const [purse, setPurse] = useState(0);
+  const [outcome, setOutcome] = useState<RaceOutcome | null>(null);
   const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
   const finishedKey = useRef<number | null>(null);
   // Music by screen (the online screen picks its own: lobby, race, results).
@@ -97,6 +92,22 @@ export default function App() {
     setScreen('race');
   }, [fieldSeed, playerTrap, simOnly, kennelDogId]);
 
+  const finish = (r: RaceResult) => {
+    // The finish fires every frame until the screen changes: handle it once per race.
+    if (finishedKey.current === raceKey) return;
+    finishedKey.current = raceKey;
+    let o: RaceOutcome | null = null;
+    if (kennelDogId) {
+      const mine = r.order.find((x) => x.trap === playerTrap);
+      if (mine) o = kennel.update((s) => settleKennelRace(s, kennelDogId, mine.position, mine.time));
+    }
+    setOutcome(o);
+    setPurse(o?.purse ?? 0);
+    setCut(raceCutscene(r, playerTrap, { purse: o?.purse ?? 0, title: o?.title }));
+    setResult(r);
+    setScreen('results');
+  };
+
   const go = (t: MenuTarget) => {
     initAudio();
     if (t === 'race') {
@@ -144,6 +155,7 @@ export default function App() {
           onSimOnly={setSimOnly}
           onNewField={() => setFieldSeed(randomSeed())}
           onRace={() => startRace()}
+          event={kf?.race ?? null}
           onBack={() => setScreen(kennelDogId ? 'kennel' : 'menu')}
         />
       )}
@@ -153,22 +165,13 @@ export default function App() {
           setup={setup}
           playerTrap={playerTrap}
           simOnly={simOnly}
-          barry={kennelDog ? barryContext(kennelDog) : undefined}
-          onFinished={(r) => {
-            // The finish fires every frame until the screen changes: handle it once per race.
-            if (finishedKey.current === raceKey) return;
-            finishedKey.current = raceKey;
-            let won = 0;
-            if (kennelDogId) {
-              const mine = r.order.find((o) => o.trap === playerTrap);
-              if (mine) won = kennel.update((s) => recordRace(s, kennelDogId, mine.position, mine.time));
-            }
-            setPurse(won);
-            setCut(raceCutscene(r, playerTrap, { purse: won }));
-            setResult(r);
-            setScreen('results');
+          barry={kennelDog ? { ...barryContext(kennelDog), champRound: kennelDog.champ?.round } : undefined}
+          onFinished={finish}
+          onQuit={() => {
+            // A kennel race still counts: the dog runs on without you (the CPU rides it home).
+            if (kennelDogId && setup) finish(runRace({ ...setup, entries: setup.entries.map((e) => ({ ...e, controller: 'cpu' as const })) }, gameData));
+            else setScreen('card');
           }}
-          onQuit={() => setScreen(kennelDogId ? 'kennel' : 'card')}
         />
       )}
       {screen === 'results' && cut && <Cutscene {...cut} onDone={() => setCut(null)} />}
@@ -177,8 +180,10 @@ export default function App() {
           setup={setup}
           result={result}
           playerTrap={playerTrap}
-          kennelNote={kennelDog ? `${purse ? `+${purse} credits. ` : ''}${kennelBlock ? kennelBlock : `${kennelDog.name} can race again today.`}` : null}
+          kennelNote={kennelDog ? `${purse ? `+${purse} credits. ` : ''}${outcome?.note ? `${outcome.note} ` : ''}${kennelBlock ? kennelBlock : `${kennelDog.name} can race again today${kennelDog.champ ? ` (next: the ${nextRace(kennelDog).short})` : ''}.`}` : null}
+          barryMoment={outcome?.title ? 'titleWon' : outcome?.promoted && outcome.gradeBefore !== 'maiden' ? 'promoted' : outcome?.advanced ? 'champThrough' : null}
           canRematch={!kennelBlock}
+          canRerun={!kennelDogId}
           onRematch={() => startRace()}
           onReplay={() => startRace(setup.seed)}
           onNewField={() => {

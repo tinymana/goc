@@ -6,6 +6,7 @@ import {
   type ExoticId, type FoodId, type KennelDog, type KennelState,
 } from '../game/kennel';
 import { Cutscene } from './Cutscene';
+import { championships, enterChampionship, gradeOf, gradeProgress, gradeInfo, nextRace, theName, titleName, withdraw, ROUND_NAMES } from '../game/racing';
 import { BarryBubble, barry } from './BarryBubble';
 import type { Call, Moment } from '../game/announcer';
 import type { Flavor } from '../sim/genetics';
@@ -130,7 +131,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 <strong>{d.name}</strong>
                 <span>{d.sex === 'dog' ? '♂' : '♀'} {ageLabel(d.ageMonths)} · {d.status === 'active' ? stageName(effAge(d)) : d.status === 'retired' ? 'Retired' : 'Rehomed'}</span>
               </div>
-              <span className="dog-row-rating">{rating(d)}</span>
+              <span className="dog-row-rating">{d.status === 'active' && d.ageMonths >= K.aging.raceMinMonths && <small className="grade-tag">{gradeInfo(gradeOf(d)).short}</small>}{rating(d)}</span>
             </button>
           ))}
           <p className="fine">{activeDogs(k).length}/{K.capacity} kennel places</p>
@@ -153,10 +154,12 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 <span className="chip-i">{gameData.styles[dog.runningStyle].name}</span>
                 <span className="chip-i">{gameData.personalities[dog.personality].name}</span>
                 <span className="chip-i">Gen {dog.generation}</span>
+                {dog.ageMonths >= K.aging.raceMinMonths && dog.origin !== 'stud' && <span className="chip-i grade-chip">{gradeInfo(gradeOf(dog)).name}</span>}
               </div>
               <p className="coat-name"><CoatSwatch look={dog.look} size={18} /> {dog.look.name} <RareBadge look={dog.look} /></p>
               {(sire || dam) && <p className="fine">by {sire?.name ?? '?'} out of {dam?.name ?? '?'}</p>}
               <p className="fine">Record: {dog.record.starts} starts · {dog.record.wins}-{dog.record.seconds}-{dog.record.thirds}{dog.record.onlineWins ? ` (${dog.record.onlineWins} online wins)` : ''}{dog.record.bestTime ? ` · best ${dog.record.bestTime.toFixed(2)}s` : ''}{dog.record.earnings ? ` · earned ${dog.record.earnings} cr` : ''}{dog.sex === 'bitch' ? ` · litters ${dog.litters}/3` : ''}</p>
+              {!!dog.titles?.length && <p className="fine gold titles">{dog.titles.map((t) => <span key={t}>🏆 {titleName(t)}</span>)}</p>}
               {agingRead(dog) && <p className="fine">⏳ {agingRead(dog)}</p>}
               {(() => {
                 const f = breedingForm(k, dog);
@@ -196,9 +199,11 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
             </div>
           </div>
 
+          {dog.status === 'active' && dog.origin !== 'stud' && dog.ageMonths >= K.aging.raceMinMonths && <RacingPanel dog={dog} onToast={setToast} />}
+
           {dog.status === 'active' && (
             <div className="detail-actions">
-              <button className="btn-start" disabled={!!blockRace} title={blockRace ?? ''} onClick={() => onRace(dog.id)}>RACE ▶</button>
+              <button className="btn-start" disabled={!!blockRace} title={blockRace ?? ''} onClick={() => onRace(dog.id)}>{dog.champ ? `${nextRace(dog).short.toUpperCase()} ▶` : 'RACE ▶'}</button>
               <button className="btn-start alt" onClick={() => onTrain(dog.id)}>TRAIN</button>
               <button className="btn-start alt" disabled={dog.ageMonths < K.aging.raceMinMonths} onClick={() => onBreed(dog.id)}>BREED</button>
               {dog.ageMonths < K.aging.raceMinMonths && (
@@ -292,6 +297,48 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
           onDone={() => setFarewell(null)}
         />
       )}
+    </div>
+  );
+}
+
+/** Grade, progress to the next grade, and the championships this dog can enter. */
+function RacingPanel({ dog, onToast }: { dog: KennelDog; onToast: (m: string) => void }) {
+  const k = useKennel();
+  const p = gradeProgress(dog);
+  const champs = championships(k, dog);
+  return (
+    <div className="panel racing-panel">
+      <h3>RACING <small>{p.grade.blurb}</small></h3>
+      <div className="grade-row">
+        <span className="grade-badge">{p.grade.short}</span>
+        <div className="grade-main">
+          <b>{p.grade.name}</b>
+          {p.grade.id === 'maiden' ? <span className="fine">A first win lifts {dog.name} to Grade 4.</span>
+            : p.next ? (
+              <>
+                <div className="grade-bar"><i style={{ width: `${Math.min(100, (100 * p.points) / p.need)}%` }} /></div>
+                <span className="fine">{p.points}/{p.need} points to {p.next.name} · win 3, second 2, third 1</span>
+              </>
+            ) : <span className="fine">Top grade. The Derby awaits.</span>}
+          {p.poorRuns >= 2 && p.grade.id !== 'maiden' && p.grade.id !== 'g4' && <span className="fine warn">{p.poorRuns} tough runs in a row: two more and {dog.name} drops a grade.</span>}
+        </div>
+      </div>
+      <div className="champ-list">
+        {champs.map(({ c, ok, reason, entered }) => (
+          <div key={c.id} className={`champ-row ${entered ? 'entered' : ok ? '' : 'closed'}`}>
+            <span className="champ-icon" aria-hidden>{c.icon}</span>
+            <div className="champ-main">
+              <b>{c.name}</b>
+              <span className="fine">{entered ? `Entered · next: the ${ROUND_NAMES[dog.champ!.round].toLowerCase()}` : reason ?? `${c.blurb} Winner ${c.prize['1'].toLocaleString()} cr.`}</span>
+            </div>
+            {entered ? (
+              <button className="btn-ghost small" onClick={() => { if (confirm(`Withdraw ${dog.name} from ${theName(c)}? The entry fee isn't refunded.`)) kennel.update((s) => withdraw(s, dog.id)); }}>WITHDRAW</button>
+            ) : (
+              <button className="btn-ghost small" disabled={!ok} onClick={() => onToast(kennel.update((s) => enterChampionship(s, dog.id, c.id)).message)}>ENTER · {c.fee} cr</button>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

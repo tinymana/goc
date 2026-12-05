@@ -12,6 +12,7 @@
     "test": "vitest run",
     "sim:batch": "tsx scripts/simBatch.ts",
     "sim:controls": "tsx scripts/controlsBatch.ts",
+    "sim:grades": "tsx scripts/gradeBatch.ts",
     "site:serve": "python3 -m http.server 4180 -d dist",
     "server:bundle": "node scripts/bundleServer.mjs"
   },

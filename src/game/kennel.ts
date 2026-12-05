@@ -64,8 +64,17 @@ export interface KennelDog {
   agedRoll?: 'graceful' | 'wear' | 'none';
   /** In bloom from an exotic meal: level 0..1 on `day`, fading over K.bloom.days. */
   bloom?: { day: number; level: number; food: string } | null;
-  /** Championship titles (Phase 4 adds the championships). */
+  /** Championship titles won, stored as `${championshipId}@${day}` (racing.ts titleName). */
   titles?: string[];
+  /** Racing grade (racing.ts; missing until the dog's first graded race). */
+  raceGrade?: 'maiden' | 'g4' | 'g3' | 'g2' | 'g1';
+  /** Grading points in the current grade, and consecutive poor finishes. */
+  gradePoints?: number;
+  poorRuns?: number;
+  /** The championship this dog is running in, and which round is next (0 heat, 1 semi, 2 final). */
+  champ?: { id: 'puppyCup' | 'silverCollar' | 'veterans' | 'derby'; round: number; day: number } | null;
+  /** Day of the dog's last run in each championship (for the entry cooldown). */
+  champLast?: Partial<Record<'puppyCup' | 'silverCollar' | 'veterans' | 'derby', number>>;
   trainingLog: { day: number; exercise: ExerciseId; grade: Grade; gains: Partial<Record<Trainable, number>> }[];
   status: 'active' | 'retired' | 'rehomed';
   origin: 'foundation' | 'bred' | 'stud';
@@ -556,8 +565,9 @@ export function raceBlock(d: KennelDog): string | null {
   return null;
 }
 
-/** Records a race and pays the purse. Returns the credits won (0 if already credited). */
-export function recordRace(s: KennelState, id: string, position: number, time: number, roomId?: string): number {
+/** Records a race and pays the purse. Returns the credits won (0 if already credited).
+ *  `purseOverride`: the purse for this race (graded and championship races set their own). */
+export function recordRace(s: KennelState, id: string, position: number, time: number, roomId?: string, purseOverride?: number): number {
   if (roomId) {
     s.creditedRooms ??= [];
     if (s.creditedRooms.includes(roomId)) return 0;
@@ -565,7 +575,7 @@ export function recordRace(s: KennelState, id: string, position: number, time: n
   }
   const d = findDog(s, id);
   if (!d) return 0;
-  const purse = Math.round(((K.economy.purse as Record<string, number>)[String(position)] ?? K.economy.purse.starter) * (roomId ? K.economy.onlinePurseMult : 1));
+  const purse = purseOverride ?? Math.round(((K.economy.purse as Record<string, number>)[String(position)] ?? K.economy.purse.starter) * (roomId ? K.economy.onlinePurseMult : 1));
   s.credits = (s.credits ?? 0) + purse;
   d.record.earnings = (d.record.earnings ?? 0) + purse;
   d.record.starts++;

@@ -694,3 +694,26 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .barry-bubble.in-card { margin-bottom: 0.3rem; }
 .barry-bubble.in-modal { margin: 0.5rem 0; text-align: left; }
 .barry-bubble.floating { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(5.2rem + env(safe-area-inset-bottom)); width: min(520px, calc(100vw - 1.5rem)); z-index: 60; }
+
+/* Graded racing and championships */
+.grade-tag { display: inline-block; margin-right: 0.35rem; padding: 0 0.3rem; border-radius: 4px; background: rgba(255,200,60,0.18); color: var(--gold); font-size: 0.6rem; vertical-align: middle; }
+.grade-chip { border-color: rgba(255,200,60,0.5); color: var(--gold); }
+.titles { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; }
+.racing-panel { margin-top: 0.8rem; }
+.grade-row { display: flex; gap: 0.7rem; align-items: center; }
+.grade-badge { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-style: italic; font-size: 1rem; color: #1a1030; background: radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 60%, #b07a10); box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+.grade-main { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 0; }
+.grade-bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.grade-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffcf4a, #ff8a3d); }
+.fine.warn { color: #ffb08a; }
+.champ-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.4rem; }
+.champ-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.6rem; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+.champ-row.entered { border-color: rgba(255,200,60,0.7); background: rgba(255,200,60,0.1); }
+.champ-row.closed { opacity: 0.6; }
+.champ-icon { font-size: 1.3rem; flex: none; }
+.champ-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.champ-main b { font-size: 0.82rem; }
+.champ-row .btn-ghost { flex: none; white-space: nowrap; }
+.champ-title { color: var(--gold); }
+.draw-made { font-size: 0.65rem; letter-spacing: 0.08em; color: var(--gold); border: 1px dashed rgba(255,200,60,0.5); padding: 0.3rem 0.5rem; border-radius: 8px; white-space: nowrap; }
+
