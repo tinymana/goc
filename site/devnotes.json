@@ -17,6 +17,10 @@
         {
           "tag": "improved",
           "text": "Leaving a kennel race early no longer skips it: your dog runs on without you and the result counts."
+        },
+        {
+          "tag": "fixed",
+          "text": "The main menu scrolls on iPads and short windows, and its tiles are a little smaller so they fit."
         }
       ]
     },

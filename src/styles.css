@@ -241,7 +241,7 @@ kbd { font-family: var(--display); font-size: 0.7em; padding: 0.1em 0.45em; bord
 .kennel-badge b { display: block; font-family: var(--display); font-style: italic; font-size: 0.95rem; }
 .kennel-badge span { font-size: 0.72rem; color: rgba(255,255,255,0.7); }
 .badge-emblem { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; font-size: 1.3rem; border-radius: 10px; background: linear-gradient(180deg, #ffe066, #e08a00); }
-.menu-tiles { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; padding: 1.2rem; align-content: center; max-width: 1200px; width: 100%; margin: 0 auto; }
+.menu-tiles { flex: 1 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; padding: 1.2rem; align-content: center; max-width: 1200px; width: 100%; margin: 0 auto; }
 .menu-tile { position: relative; aspect-ratio: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 16px; border: 2px solid rgba(255,255,255,0.18); background: linear-gradient(180deg, rgba(46,52,80,0.95), rgba(16,19,36,0.95)); box-shadow: 0 6px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.18); transition: transform 0.1s, border-color 0.15s; }
 .menu-tile:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--cyan); }
 .menu-tile.primary { border-color: #8fdcff; box-shadow: 0 0 0 3px rgba(70,200,255,0.25), 0 0 26px rgba(70,200,255,0.5), 0 6px 0 rgba(0,0,0,0.45); background: linear-gradient(180deg, #1d4fd0, #0b237a); }
@@ -716,4 +716,9 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .champ-row .btn-ghost { flex: none; white-space: nowrap; }
 .champ-title { color: var(--gold); }
 .draw-made { font-size: 0.65rem; letter-spacing: 0.08em; color: var(--gold); border: 1px dashed rgba(255,200,60,0.5); padding: 0.3rem 0.5rem; border-radius: 8px; white-space: nowrap; }
+
+/* The menu scrolls when its tiles don't fit (iPad, split view, short windows). */
+.menu-screen { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.menu-top { flex: none; }
+@media (min-width: 561px) and (max-height: 900px) { .menu-tile { aspect-ratio: 1.45; } }
 
