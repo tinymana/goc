@@ -11,8 +11,9 @@ let speaking = false;
 let token = 0;
 
 // Lively English voices first (names differ by platform); any English voice will do.
-const PREFERRED = [/Daniel/i, /Lee/i, /Karen/i, /Arthur/i, /Google UK English Male/i, /Ryan/i, /Thomas/i, /Rishi/i, /Gordon/i, /Aaron/i, /Fred/i];
-const LANGS = ['en-AU', 'en-GB', 'en-IE', 'en-NZ', 'en-US', 'en'];
+// British first: greyhound racing's classic commentary sound.
+const PREFERRED = [/Daniel/i, /Arthur/i, /Oliver/i, /Google UK English Male/i, /Ryan/i, /Thomas/i, /George/i, /Harry/i, /Lee/i, /Gordon/i, /Karen/i, /Aaron/i, /Fred/i];
+const LANGS = ['en-GB', 'en-IE', 'en-AU', 'en-NZ', 'en-US', 'en'];
 
 function pick(): SpeechSynthesisVoice | null {
   if (!synth) return null;
@@ -34,18 +35,18 @@ if (synth) {
 }
 
 // ---------------------------------------------------------------- recorded clips
-// Hank's ElevenLabs recordings (public/voice/hank, manifest from scripts/importAnnouncer.mjs).
+// The announcer's ElevenLabs recordings (public/voice/announcer, manifest from scripts/importAnnouncer.mjs).
 // When they exist, the announcer plays them; otherwise the device voice reads the line.
 let recorded: Set<string> | null = null;
 let manifestTried = false;
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
-const clipUrl = (id: string) => `${import.meta.env.BASE_URL}voice/hank/${id}.mp3`;
+const clipUrl = (id: string) => `${import.meta.env.BASE_URL}voice/announcer/${id}.mp3`;
 
 export async function loadRecordings(): Promise<Set<string> | null> {
   if (manifestTried) return recorded;
   manifestTried = true;
   try {
-    const r = await fetch(`${import.meta.env.BASE_URL}voice/hank/manifest.json`);
+    const r = await fetch(`${import.meta.env.BASE_URL}voice/announcer/manifest.json`);
     if (r.ok) {
       const m = (await r.json()) as { clips: string[] };
       if (m.clips?.length) recorded = new Set(m.clips);
@@ -115,7 +116,7 @@ export function unlockVoice(): void {
  *  because some browsers never fire `end`). */
 export function say(text: string, excite = 0.4, clips?: string[]): Promise<void> {
   if (!voiceOn()) return Promise.resolve();
-  // With recordings, Hank plays his clips (and stays quiet on lines he hasn't recorded).
+  // With recordings, the announcer plays his clips (and stays quiet on lines he hasn't recorded).
   if (recorded) {
     if (!clips?.length || !clips.every((c) => recorded!.has(c))) return Promise.resolve();
     const my = ++token;

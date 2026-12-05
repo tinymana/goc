@@ -38,7 +38,7 @@ export class Announcer {
   private clearCalled = false;
   private finished = false;
 
-  /** `recorded`: the clip ids that exist. With recordings, Hank only says lines he's recorded. */
+  /** `recorded`: the clip ids that exist. With recordings, the announcer only says lines he's recorded. */
   constructor(private setup: RaceSetup, private playerTrap: number | null, private recorded: Set<string> | null = null) {}
 
   private clipFor(cat: Category, i: number, trap: number | null): string | null {

@@ -1,8 +1,8 @@
 # The track announcer
 
-**Hank "The Hammer" Brannigan**, ARENA 50's play-by-play man, moonlighting as the voice of Palm Valley on his nights off (CD, Dec 5 2026: "use the same announcer from arena50"). Same ElevenLabs voice (`7zoixx2reelPHqsL6WsW`, Eleven v4). Name and voice are ARENA 50's placeholders pending approval there.
+**Rusty Barker** (placeholder name, pending CD approval), the voice of Palm Valley, with a **British voice**, the sound of classic greyhound commentary (CD, Dec 5 2026). Default ElevenLabs voice "George" (`JBFqnCBsd6RMkjVDRZzb`), Eleven v4. The recorder asks for a voice ID, so any Voice Library voice (a British sports or racing commentator) can be used instead; it remembers the choice for retakes.
 
-**Personality:** loud, warm, superstitious (lucky socks that don't match), tall tales from "ninety-six", forever losing his hot dog, at war with Harold the mechanical hare ("never been caught, very smug about it"). Family-friendly; he never talks about betting odds or money.
+**Personality:** loud, warm, over-caffeinated, superstitious (lucky socks that don't match), forever losing his hot dog, a mum (Maureen) who texts him mid-race, and a feud with Harold the mechanical hare ("never been caught, very smug about it"). Family-friendly; he never talks about betting odds or money.
 
 ## How he calls a race
 
@@ -15,16 +15,16 @@
 ## Voice
 
 - **Now:** the device's own text-to-speech (Web Speech API), free and offline. Quality varies by device (Apple devices sound best). Options → Announcer voice turns it off.
-- **Recorded:** once Hank's clips are imported, he plays them and stays quiet on any line he hasn't recorded.
+- **Recorded:** once his clips are imported, he plays them and stays quiet on any line he hasn't recorded.
 
-### Recording Hank (ElevenLabs, about 19,000 credits)
+### Recording the announcer (ElevenLabs, about 19,000 credits)
 
 The plan records the first N lines of each category (`voice.voiced`), each once per trap number when it names a dog, plus the running-order pieces ("the five leads," / "from the two," / "and the one third."). Each line is preceded by the category's audio tag (`voice.tags`, e.g. `[shouting]`), which Eleven v4 uses for delivery.
 
 ```bash
 npx tsx scripts/announcerRecorder.ts --dry                        # 364 clips, ~19,000 credits
 npx tsx scripts/announcerRecorder.ts > record-announcer.command   # send to the CD's Mac, double-click
-node scripts/importAnnouncer.mjs goc-announcer-voices.zip         # trims, levels, 64 kbps mono -> public/voice/hank + manifest
+node scripts/importAnnouncer.mjs goc-announcer-voices.zip         # trims, levels, 64 kbps mono -> public/voice/announcer + manifest
 npx tsx scripts/announcerRecorder.ts --only winner-0-3,winner-1-5 > retake.command   # retakes
 ```
 

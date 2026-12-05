@@ -1,13 +1,13 @@
 {
-  "_doc": "The track announcer's script. Hank 'The Hammer' Brannigan from ARENA 50, moonlighting at Palm Valley on his nights off (name and voice are ARENA 50's placeholders, pending CD approval there). {a} and {b} are dogs, called by trap number or jacket colour (never by name, so each spoken line is recorded once per number). {1} {2} {3} {last} are running-order places; {gap} is lengths. Lines are listed best first: the first `voice.voiced[category]` lines of each category are recorded (and they never use {b} or {gap}). Family-friendly, and never about betting.",
-  "name": "Hank Brannigan",
+  "_doc": "The track announcer's script. Rusty Barker (placeholder name, pending CD approval), the voice of Palm Valley, with a British voice (classic greyhound commentary). {a} and {b} are dogs, called by trap number or jacket colour (never by name, so each spoken line is recorded once per number). {1} {2} {3} {last} are running-order places; {gap} is lengths. Lines are listed best first: the first `voice.voiced[category]` lines of each category are recorded (and they never use {b} or {gap}). Family-friendly, and never about betting.",
+  "name": "Rusty Barker",
   "title": "The Voice of Palm Valley",
   "numbers": ["", "one", "two", "three", "four", "five", "six", "seven", "eight"],
   "colours": ["", "Red", "Blue", "White", "Black", "Orange", "Yellow", "Green", "Pink"],
   "mentions": ["the {num}", "the {num}", "number {num}", "the {colour}", "the {colour}, the {num},"],
   "voice": {
-    "_doc": "Recording plan for ElevenLabs (scripts/announcerRecorder.ts). Same voice as Hank in ARENA 50. Audio tags direct Eleven v4's delivery and count as characters.",
-    "voiceId": "7zoixx2reelPHqsL6WsW",
+    "_doc": "Recording plan for ElevenLabs (scripts/announcerRecorder.ts). A British voice: default ElevenLabs 'George'; the recorder asks, so any Voice Library voice can be used. Audio tags direct Eleven v4's delivery and count as characters.",
+    "voiceId": "JBFqnCBsd6RMkjVDRZzb",
     "model": "eleven_v4",
     "clipMentions": ["the {num}", "number {num}", "the {colour}"],
     "voiced": {
@@ -32,13 +32,13 @@
   },
   "lines": {
     "intro": [
-      "Good evening, Palm Valley! Hank Brannigan here, and it's my night off from the arena, so let's go to the dogs!",
-      "Welcome to Palm Valley Raceway! Hank 'The Hammer' Brannigan with you. Thirty-one seasons of arena ball, and nothing gets me going like eight greyhounds and a hare!",
-      "Evening, everybody! Hank Brannigan here. I've got my lucky socks on. They don't match, and that's the luck!",
+      "Good evening, Palm Valley! Rusty Barker here, and I have had four coffees. Let's go to the dogs!",
+      "Welcome to Palm Valley Raceway! Rusty Barker with you, and nothing gets me going like eight greyhounds and a hare!",
+      "Evening, everybody! Rusty Barker here. I've got my lucky socks on. They don't match, and that's the luck!",
       "Palm Valley, are you ready? The dogs are ready. Harold the hare is ready. I've lost my hot dog, but I'm ready!",
-      "Welcome along! Eight dogs, one hare, and one announcer who left his inside voice in nineteen ninety-six.",
+      "Welcome along! Eight dogs, one hare, and one announcer who has absolutely no inside voice.",
       "Good evening! Perfect conditions, the lights are on, and somebody's left a pie in the booth. Not mine. Probably mine.",
-      "Hank Brannigan, moonlighting at the dogs again! Don't tell the football folks."
+      "Evening, everybody! My mum Maureen is listening at home. Hi Mum! Please don't phone in this time."
     ],
     "traps": [
       "They're in the traps. Harold the hare is warming up. Look at him, smug as anything.",
@@ -164,7 +164,7 @@
       "It's {a}! I knew it all along. I did not know it all along."
     ],
     "winnerEasy": [
-      "{a} wins by a street! I could park the team bus in that gap!",
+      "{a} wins by a street! I could park a bus in that gap!",
       "{a} cruises home! Never in doubt!",
       "{a} wins, and it's barely broken a sweat. Do dogs sweat? Look it up, folks."
     ],
@@ -187,7 +187,7 @@
     ],
     "lull": [
       "Harold the hare has never been caught, you know. Never. He's very smug about it.",
-      "Back in ninety-six I saw a greyhound outrun a golf cart. The golf cart was very upset.",
+      "My mum's just texted. She says, stop shouting. Can't do that, Mum!",
       "If anybody finds a hot dog in the commentary box, it's mine.",
       "Greyhounds sleep up to eighteen hours a day. These eight are not doing that right now.",
       "Lovely evening for it. I'm wearing my lucky socks. Both of them!",
@@ -195,12 +195,12 @@
     ],
     "rareCoat": [
       "And would you look at that coat! A {coat} greyhound in the field tonight!",
-      "Folks, we have a {coat} running tonight. I've only seen a handful in thirty-one years!",
+      "Folks, we have a {coat} running tonight. I've only ever seen a handful!",
       "Is that a {coat}? Somebody pinch me!"
     ],
     "miniHorse": [
       "Wait. Is that... a horse? No, it's a greyhound in a racehorse coat! Only at Palm Valley!",
-      "We've got a Mini Horse tonight! I used to call the horses, you know. Well, I watched them on telly."
+      "We've got a Mini Horse tonight! I always wanted to call the horses. Close enough!"
     ],
     "after": [
       "That's the race! I'm going for a pie.",

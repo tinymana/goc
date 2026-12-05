@@ -14,6 +14,7 @@ import {
   type Potentials, type Registry,
 } from '../sim/genetics';
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
+import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
 import type { Attributes, Greyhound, PersonalityId, RunningStyleId, SurfaceId } from '../sim/types';
 
 export const TRAINABLE = ['topSpeed', 'acceleration', 'trapReaction', 'stamina', 'cornering', 'agility', 'raceIntelligence', 'consistency', 'confidence', 'focus', 'recovery'] as const;
@@ -89,6 +90,8 @@ export interface KennelState {
   litter: PendingLitter | null;
   /** Recent pup sales, newest first. */
   sales: SaleRecord[];
+  /** Race Channel bets: pending, then settled (newest first). */
+  bets?: Bet[];
 }
 
 export interface PendingLitter {
@@ -246,6 +249,7 @@ export function migrateKennel(s: KennelState): KennelState {
   s.pantry ??= {};
   s.litter ??= null;
   s.sales ??= [];
+  s.bets ??= [];
   for (const d of [...s.dogs, ...s.studs, ...(s.litter?.pups ?? [])]) {
     if (!d.genome.life || typeof d.longevity !== 'number' || typeof d.lifeShift !== 'number') {
       ensureLife(d.genome, hashSeed(s.seed, `life-${d.id}`));
@@ -344,6 +348,39 @@ export function bloomLevel(s: KennelState, d: KennelDog): number {
   const age = s.day - d.bloom.day;
   if (age < 0 || age >= K.bloom.days) return 0;
   return d.bloom.level * (1 - age / K.bloom.days);
+}
+
+// ------------------------------------------------------------------ race channel bets
+
+export function placeBet(s: KennelState, bet: Omit<Bet, 'id' | 'placedAt'>, now: number): CareResult {
+  s.bets ??= [];
+  if (now >= slotTimes(bet.slot).closes) return { ok: false, message: 'Betting has closed for this race.' };
+  if (bet.stake <= 0 || bet.stake > CHANNEL.maxStake) return { ok: false, message: `Stakes are 1 to ${CHANNEL.maxStake} credits.` };
+  if (bet.stake > s.credits) return { ok: false, message: `You have ${s.credits} credits.` };
+  s.credits -= bet.stake;
+  s.bets.unshift({ ...bet, id: `b${now.toString(36)}${s.bets.length}`, placedAt: now });
+  return { ok: true, message: `Bet placed: ${bet.stake} credits at ${bet.odds}.` };
+}
+
+/** Settles every bet whose race has finished (works for races run while you were away). */
+export function settleBets(s: KennelState, now: number, finishedSlot?: number): { won: number; lost: number; payout: number } {
+  const out = { won: 0, lost: 0, payout: 0 };
+  for (const b of s.bets ?? []) {
+    if (b.settled) continue;
+    // Settled once its slot is over, or as soon as you've watched it finish.
+    if (b.slot !== finishedSlot && now < slotTimes(b.slot).end) continue;
+    const won = betWins(b, slotResult(b.slot));
+    const payout = won ? Math.round(b.stake * b.odds) : 0;
+    b.settled = { won, payout };
+    s.credits += payout;
+    if (won) out.won++;
+    else out.lost++;
+    out.payout += payout;
+  }
+  const pending = (s.bets ?? []).filter((b) => !b.settled);
+  const settled = (s.bets ?? []).filter((b) => b.settled).slice(0, CHANNEL.keepSettled);
+  s.bets = [...pending, ...settled];
+  return out;
 }
 
 // ------------------------------------------------------------------ breeding form
