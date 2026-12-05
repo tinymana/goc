@@ -130,7 +130,8 @@
       "staffHired": 2,
       "rivalInField": 3,
       "rivalBeaten": 2,
-      "rivalWon": 2
+      "rivalWon": 2,
+      "egyptLore": 27
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -799,6 +800,35 @@
     "rivalWon": [
       "Oh, the rivals have done it. They'll be unbearable at the bar tonight.",
       "Your rivals take this one. Chin up, owner. There's always the next race, and revenge is a dish best served at the next meeting."
+    ],
+    "egyptLore": [
+      "A little something from Barry Barker, amateur Egyptologist. Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid. Let that sink in while they load the traps.",
+      "Egyptology corner! The Great Pyramid was the tallest building on Earth for nearly four thousand years. Then some cathedral in Lincoln came along and spoiled it.",
+      "When it was new, the Great Pyramid was covered in polished white limestone. It shone like a mirror in the desert sun. Most of that casing was carted off after an earthquake in thirteen-oh-three to build Cairo. Shocking. Lovely buildings, mind.",
+      "The base of the Great Pyramid is level to within about two centimetres. My patio slopes more than that, and it took a man called Gary three weeks.",
+      "Roughly two million three hundred thousand blocks in the Great Pyramid. Harold tried counting them once. He got to eleven and went for a sandwich.",
+      "The pyramid builders weren't slaves, you know. They were paid workers, with bread, onions and doctors on site. They even named their teams. One gang called themselves the Friends of Khufu. Another, the Vigorous Gang. I'd have called mine the Tea Break Lads.",
+      "They found the oldest written papyrus in the world at a port on the Red Sea. The diary of a man called Merer, shipping limestone blocks to Giza for the Great Pyramid. Four and a half thousand years old, and it's basically a timesheet.",
+      "Ancient Egyptians named their dogs. We know some of them from collars and carvings. Brave One. North Wind. Antelope. And one poor soul called, I promise you, Useless. I've backed a few Uselesses in my time.",
+      "Here's one for the dog lovers. A royal guard dog called Abuwtiyuw was buried at Giza with full honours, by order of the king himself. Fine linen, incense, the lot. Greyhound people have always known what matters.",
+      "The pharaoh who built the biggest pyramid of them all, Khufu, and the only complete statue of him ever found is an ivory figure about three inches tall. Lovely bit of irony, that.",
+      "The very first pyramid was the Step Pyramid at Saqqara, designed by a genius called Imhotep. He did so well they made him a god afterwards. I won a pub quiz once. Nothing.",
+      "Khufu's dad, Sneferu, built three pyramids. One of them, the Bent Pyramid, changes angle halfway up because they realised it was getting a bit wobbly. Like my garden shed. But older.",
+      "The Old Kingdom, the age of the pyramids, ran for about five hundred years. Then the whole thing went a bit pear-shaped. Historians blame drought. I blame the stewards.",
+      "Pepi the Second may have reigned for over ninety years. Possibly the longest reign in history. Historians are still arguing about it, which is all historians ever do.",
+      "The oldest religious writings in the world are carved on the walls inside the pyramid of King Unas at Saqqara. Spells to help the king reach the stars. I could do with one for the eight dog.",
+      "In nineteen fifty-four they dug up a cedar boat buried beside the Great Pyramid. Forty-three metres long and four and a half thousand years old. Still in better nick than my Vauxhall.",
+      "Here's a rare one. Sudan has more pyramids than Egypt. Smaller ones, mind, but more of them. Don't tell the Giza tour guides.",
+      "And it wasn't Napoleon who knocked the Sphinx's nose off, whatever you've heard. Drawings from before he ever got here show it already gone. Poor Napoleon. Blamed for everything.",
+      "The Great Pyramid is the last of the Seven Wonders of the Ancient World still standing. The other six fell down, burned down or got nicked. Ours is still here. Like me.",
+      "Ancient Egypt had a three-hundred-and-sixty-five-day calendar. Twelve months of thirty days and five extra days on the end for parties. Civilised people.",
+      "In twenty seventeen, scientists used cosmic ray particles to find a huge hidden space inside the Great Pyramid. Nobody's been in it. Harold thinks it's where the Anunnaki kept their biscuits.",
+      "Harold reckons the Anunnaki built the pyramids. I said Harold, the Anunnaki are Sumerian gods. That's Mesopotamia. Completely the wrong country. He said they took a wrong turn at Baghdad.",
+      "A gentleman in the stands told me aliens built the pyramids. I said, have you seen the workers' village? Bakeries! Kitchens! Aliens don't need a bread roll and a cup of tea.",
+      "Somebody told me the three pyramids line up with the stars of Orion's Belt. Harold says they line up with the queue for the tea urn. As an amateur Egyptologist, I find both theories equally exciting.",
+      "I'll tell you something I've never told anyone. Well, I've told everyone. One night, after the last race, I saw a sasquatch. Big hairy fella. Walked right up to the Sphinx and went in through a little door at the bottom. Nobody believes me. Harold believes me.",
+      "Still no sign of my sasquatch. I went back to the Sphinx with a torch and a flask. Not a footprint. But there was a biscuit wrapper, and I don't eat that brand.",
+      "People say there's no such thing as a sasquatch in Egypt. I say, then who was that going into the Sphinx? Answer me that. The Egyptian Antiquities people have stopped answering my letters."
     ]
   },
   "rareCoatOrder": [

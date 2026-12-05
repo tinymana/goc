@@ -26,3 +26,7 @@ The CD's title and story art (public/title, public/cutscenes/pharaoh) shows the 
 
 Eight raceways across Egypt (docs/TRACKS.md): **Giza Royal Raceway** (home of the Palm Valley club, the pyramids over the back straight), **Cairo Metropolitan** (a modern stadium among the skyscrapers), **Luxor Heritage Park** (ancient temples and golden sunsets), **Alexandria Grand** (Mediterranean waterfront racing), **Aswan Desert Circuit** (remote desert endurance racing by the Nile), **Suez International** (industrial waterfront and passing ships), **Sharm El Sheikh Diamond Club** (luxury resort racing on the Red Sea) and the **Pharaoh's Crown Stadium** (the extravagant home of the Pharaoh's Cup, beneath the illuminated pyramids).
 
+## Barry Barker
+
+The voice of Palm Valley racing. In his spare time he's an amateur Egyptologist with a head full of rare pyramid and Old Kingdom facts, which he can't stop sharing. He also swears he saw a sasquatch go into the Sphinx (docs/ANNOUNCER.md).
+

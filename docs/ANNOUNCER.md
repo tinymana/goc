@@ -1,5 +1,7 @@
 # The track announcer
 
+**Character notes (CD, Dec 5 2026):** Barry is an **amateur Egyptologist** in his spare time and drops rare facts about the pyramids and the Old Kingdom between races (`egyptLore`, 27 lines, in his story rotation). The facts are real, checked against sources. Harold's ancient-astronaut and Anunnaki theories are always framed as Harold's, and Barry debunks them (the Anunnaki are Sumerian, so it's the wrong country). He also swears he once saw a **sasquatch walk into a little door at the bottom of the Sphinx**, and nobody believes him except Harold.
+
 **Look:** locked to the CD's reference image (docs/BARRY_LOOK.md).
 
 **Barry Barker** (named by the CD, Dec 5), the voice of Palm Valley, with a **British voice**, the sound of classic greyhound commentary (CD, Dec 5 2026). Voice `a7I9d1Ry5iJrFlEm3pZG` (the CD's pick, Dec 5), Eleven v4. The recorder asks for a voice ID (Enter keeps this one) and remembers the choice for retakes.
