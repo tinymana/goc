@@ -19,7 +19,7 @@ Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 
 ## Phase 4 — Expanded Racing *(first slice pulled forward, 5 Dec 2026, CD request)*
 ~~grades Maiden → Grade 1 with promotion and relegation~~ ✅ · ~~championships~~ ✅ (Puppy Cup, Silver Collar, Veterans' Stakes, Derby; docs/RACING.md) · ~~voiced commentary~~ ✅ (Barry Barker) ·
-~~Three distinct tracks (Emerald Park, Neon Sands, Crown Park)~~ ✅ · ~~distances~~ ✅ (four per track; 350/660 didn't fit the geometry, docs/TRACKS.md) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.
+~~Three distinct tracks (Emerald Park, Neon Sands, Crown Park)~~ ✅ · ~~distances~~ ✅ (four per track; 350/660 didn't fit the geometry, docs/TRACKS.md) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · ~~full replays~~ ✅ (▶ WATCH REPLAY) · track records.
 
 Also done Dec 5: ~~rival owners~~ ✅ (docs/RIVALS.md) · ~~championships at the new raceways~~ ✅ · ~~mythic coats~~ ✅.
 

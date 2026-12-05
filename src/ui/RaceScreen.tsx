@@ -1,12 +1,12 @@
 import { AudioPanel } from './AudioPanel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
-import { RaceSession, COUNTDOWN_SECONDS } from '../game/RaceSession';
+import { RaceSession, ReplaySession, COUNTDOWN_SECONDS } from '../game/RaceSession';
 import { CutsceneArt, loadingArt, racewayArt } from './Cutscene';
 import { Announcer, type BarryContext, type Call } from '../game/announcer';
 import { hush, prefetch, recordings, say, voiceOn } from '../audio/voice';
 import type { ControlStatus } from '../sim/race';
-import type { RaceAction, RaceResult, RaceSetup } from '../sim/types';
+import type { RaceAction, RaceInput, RaceResult, RaceSetup } from '../sim/types';
 import { CAMERA_LABELS, type CameraMode } from '../render/RaceRenderer';
 import { toWorld } from '../render/trackPath';
 import * as sfx from '../audio/sfx';
@@ -23,6 +23,8 @@ interface Props {
   externalSession?: RaceSession;
   spectating?: boolean;
   onlineLabel?: string;
+  /** Watch a finished race again from its recorded inputs (no controls, nothing is credited). */
+  replayInputs?: RaceInput[];
   /** What Barry knows about your dog (first race, streak, veteran, lost last time). */
   barry?: BarryContext;
 }
@@ -40,11 +42,12 @@ interface HudState {
 
 const CAMERA_CYCLE: CameraMode[] = ['broadcast', 'side', 'elevated', 'trackside', 'player', 'leader'];
 
-export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, externalSession, spectating, onlineLabel, barry }: Props) {
+export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, externalSession, spectating, onlineLabel, barry, replayInputs }: Props) {
   const [soundOpen, setSoundOpen] = useState(false);
   const online = !!externalSession;
   const session = useMemo(() => {
     if (externalSession) return externalSession;
+    if (replayInputs) return new ReplaySession(setup, gameData, replayInputs);
     const s = new RaceSession(setup, gameData);
     // Dev hook: ?ff=seconds fast-forwards the race (for screenshots and tests).
     const ff = Number(new URLSearchParams(location.search).get('ff') ?? 0);
@@ -85,7 +88,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
   const beeps = useRef(new Set<number>());
   const finishHandled = useRef(false);
   const finishTimer = useRef(0);
-  const controllable = !simOnly;
+  const controllable = !simOnly && !replayInputs;
 
   const press = useCallback((action: RaceAction) => {
     if (!controllable || session.phase !== 'racing') return;
