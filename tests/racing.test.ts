@@ -92,11 +92,13 @@ describe('championships', () => {
 
   it('runs on the calendar: heat Tuesday, semi Thursday, final Saturday of its week', () => {
     expect(calendarOf(1)).toMatchObject({ season: 1, week: 1, dayName: 'Mon' });
-    expect(calendarOf(29)).toMatchObject({ season: 2, week: 1, dayName: 'Mon' });
+    expect(calendarOf(29)).toMatchObject({ season: 1, week: 5, dayName: 'Mon' }); // Pharaoh's Cup week
+    expect(calendarOf(36)).toMatchObject({ season: 2, week: 1, dayName: 'Mon' });
     expect(champDays('puppyCup', 1)).toEqual([2, 4, 6]);
     expect(champDays('silverCollar', 1)).toEqual([9, 11, 13]);
-    expect(champDays('derby', 2)).toEqual([51, 53, 55]);
-    expect(nextEdition('silverCollar', 10)).toEqual({ season: 2, days: [37, 39, 41] });
+    expect(champDays('pharaohsCup', 1)).toEqual([30, 32, 34]);
+    expect(champDays('derby', 2)).toEqual([58, 60, 62]);
+    expect(nextEdition('silverCollar', 10)).toEqual({ season: 2, days: [44, 46, 48] });
   });
 
   it('heat and semi top three go through; winning the final earns a title and breeding prestige', () => {
@@ -130,7 +132,7 @@ describe('championships', () => {
     expect(d.gradePoints ?? 0).toBe(0);
     // Once a season: the next entry is next season's edition.
     expect(championships(s, d).find((x) => x.c.id === 'silverCollar')!.season).toBe(2);
-    s.day = 29;
+    s.day = 36;
     const st = championships(s, d).find((x) => x.c.id === 'silverCollar')!;
     expect(st.ok).toBe(true);
     expect(st.season).toBe(2);
@@ -161,5 +163,26 @@ describe('championships', () => {
     settleKennelRace(s, d.id, 1, 28.2);
     expect(gradeOf(d)).toBe('g4');
     expect(d.champ?.round).toBe(1);
+  });
+});
+
+describe("the Pharaoh's Cup", () => {
+  it('is for Grade 1 dogs and title holders, at the Pharaoh\'s Oval in the last week of the season', () => {
+    const s = createKennel(31);
+    s.credits = 10000;
+    const d = s.dogs[0];
+    d.raceGrade = 'g3';
+    const st = () => championships(s, d).find((x) => x.c.id === 'pharaohsCup')!;
+    expect(st().ok).toBe(false);
+    expect(st().reason).toMatch(/Grade 1 dogs and title holders/);
+    d.titles = ['silverCollar@S1'];
+    expect(st().ok).toBe(true);
+    d.titles = [];
+    d.raceGrade = 'g1';
+    expect(enterChampionship(s, d.id, 'pharaohsCup').ok).toBe(true);
+    s.day = champDays('pharaohsCup', 1)[0];
+    const f = kennelField(1, s, d.id, false)!;
+    expect(f.setup.trackId).toBe('pharaohsOval');
+    expect(f.race.label).toMatch(/Pharaoh's Cup · Heat/);
   });
 });

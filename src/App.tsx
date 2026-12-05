@@ -8,6 +8,7 @@ import { barryContext, findDog, kennel, needsSetup, raceBlock } from './game/ken
 import { SetupScreen } from './ui/SetupScreen';
 import { CalendarScreen } from './ui/CalendarScreen';
 import { MarketScreen } from './ui/MarketScreen';
+import { CareersScreen } from './ui/CareersScreen';
 import { kennelField as gradedField, settleKennelRace, trackDistances, type RaceOutcome } from './game/racing';
 import { runRace } from './sim/race';
 import { TitleScreen } from './ui/TitleScreen';
@@ -24,7 +25,7 @@ import { ChannelScreen } from './ui/ChannelScreen';
 import { Cutscene, raceCutscene } from './ui/Cutscene';
 import { playMusic, type MusicContext } from './audio/music';
 
-type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'setup' | 'calendar' | 'market';
+type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'setup' | 'calendar' | 'market' | 'careers';
 
 // Dev/test hooks: ?screen=race&trap=3&seed=123&raceSeed=9&ff=12&hold=1&track=neonSands&dist=420, ?screen=card|menu|kennel|training|breeding|online (online: add &net=mock to test without a server)
 const params = new URLSearchParams(location.search);
@@ -50,7 +51,7 @@ function savedVenue(): Venue {
 
 export default function App() {
   const initial = params.get('screen');
-  const [screen, setScreenRaw] = useState<Screen>(() => (['card', 'menu', 'kennel', 'training', 'breeding', 'online', 'rankings', 'channel', 'calendar', 'market', 'setup'].includes(initial ?? '') ? (initial as Screen) : 'title'));
+  const [screen, setScreenRaw] = useState<Screen>(() => (['card', 'menu', 'kennel', 'training', 'breeding', 'online', 'rankings', 'channel', 'calendar', 'market', 'setup', 'careers'].includes(initial ?? '') ? (initial as Screen) : 'title'));
   // A new kennel sets up its owner and first dog before any kennel screen.
   const KENNEL_SCREENS: Screen[] = ['kennel', 'training', 'breeding', 'calendar', 'market'];
   const setScreen = (s: Screen) => setScreenRaw(KENNEL_SCREENS.includes(s) && needsSetup(kennel.getState()) ? 'setup' : s);
@@ -80,7 +81,7 @@ export default function App() {
   // Music by screen (the online screen picks its own: lobby, race, results).
   useEffect(() => {
     const ctx: Partial<Record<Screen, MusicContext>> = {
-      title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results', setup: 'kennel', calendar: 'kennel', market: 'kennel',
+      title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results', setup: 'kennel', calendar: 'kennel', market: 'kennel', careers: 'menu',
     };
     const m = ctx[screen];
     if (m) playMusic(m);
@@ -172,6 +173,7 @@ export default function App() {
       {screen === 'online' && <OnlineScreen onBack={() => setScreen('menu')} onRankings={() => setScreen('rankings')} />}
       {screen === 'rankings' && <RankingsScreen onBack={() => setScreen('menu')} />}
       {screen === 'channel' && <ChannelScreen onBack={() => setScreen('menu')} />}
+      {screen === 'careers' && <CareersScreen onBack={() => setScreen('menu')} onPlay={() => { setFocusDog(null); setKennelDogId(null); setScreen('kennel'); }} />}
       {screen === 'setup' && <SetupScreen onBack={() => setScreenRaw('menu')} onDone={() => setScreenRaw('kennel')} />}
       {screen === 'calendar' && <CalendarScreen onBack={() => setScreen('menu')} onKennel={() => setScreen('kennel')} />}
       {screen === 'market' && <MarketScreen onBack={() => setScreen('menu')} onKennel={(id) => { setFocusDog(id); setScreen('kennel'); }} />}

@@ -8,16 +8,24 @@ import gameData from '../src/data';
 const owner = { name: 'Sam', nation: 'GB', colours: ['#e53935', '#151515'] as [string, string], crest: 'star' };
 
 describe('a new owner', () => {
-  it('starts with no dogs, three different starters, the stud book and starting credits', () => {
+  it('starts with no dogs, a random litter to pick from, the stud book and starting credits', () => {
     const s = createStarterKennel(7);
     expect(needsSetup(s)).toBe(true);
     expect(s.dogs).toHaveLength(0);
     expect(s.studs).toHaveLength(K.studBook.count);
     expect(s.credits).toBe(K.starters.credits);
-    expect(s.starterOffer).toHaveLength(3);
-    expect(new Set(s.starterOffer!.map((d) => d.runningStyle)).size).toBe(3);
-    expect(new Set(s.starterOffer!.map((d) => d.sex))).toEqual(new Set(['dog', 'bitch']));
-    expect(createStarterKennel(7).starterOffer!.map((d) => d.name)).toEqual(s.starterOffer!.map((d) => d.name));
+    const pups = s.starterOffer!;
+    expect(pups.length).toBeGreaterThanOrEqual(3);
+    expect(pups.length).toBeLessThanOrEqual(7);
+    // Litter-mates: same parents (a stud-book sire, a breeder's bitch in the registry), same age, different names.
+    expect(new Set(pups.map((d) => d.sireId)).size).toBe(1);
+    expect(new Set(pups.map((d) => d.damId)).size).toBe(1);
+    expect(s.studs.map((d) => d.id)).toContain(pups[0].sireId);
+    expect(s.registry[pups[0].damId!].sex).toBe('bitch');
+    expect(new Set(pups.map((d) => d.ageMonths))).toEqual(new Set([K.starters.litterAgeMonths]));
+    expect(new Set(pups.map((d) => d.name)).size).toBe(pups.length);
+    expect(createStarterKennel(7).starterOffer!.map((d) => d.name)).toEqual(pups.map((d) => d.name));
+    expect(createStarterKennel(8).starterOffer!.map((d) => d.name)).not.toEqual(pups.map((d) => d.name));
   });
 
   it('keeps the chosen starter and sets up the owner', () => {
@@ -74,11 +82,11 @@ describe('the calendar and money', () => {
     const s = createKennel(9);
     const d = s.dogs[0];
     d.raceGrade = 'g4';
-    s.day = 27;
+    s.day = 34;
     settleKennelRace(s, d.id, 1, 28);
     expect(s.seasonStats).toMatchObject({ season: 1, starts: 1, wins: 1 });
-    advanceDay(s); // 28
-    const r = advanceDay(s); // 29: season 2
+    advanceDay(s); // 35
+    const r = advanceDay(s); // 36: season 2
     expect(r.newSeason).toBe(true);
     expect(r.notes[0]).toMatch(/Season 2/);
     expect(s.lastSeason).toMatchObject({ season: 1, wins: 1, seen: false });

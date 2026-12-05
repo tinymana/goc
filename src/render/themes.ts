@@ -14,7 +14,7 @@ export interface StadiumTheme {
   track: { base: string; specks: string[]; lines: string };
   stand: { a: string; b: string; back: string; roof: string };
   props: 'palm' | 'oak' | 'neon' | 'spire';
-  backdrop: 'mountains' | 'hills' | 'skyline' | 'woods';
+  backdrop: 'mountains' | 'hills' | 'skyline' | 'woods' | 'pyramids';
   backdropColors: [string, string];
   /** Floodlight glow strength (night tracks glow more). */
   glow: number;
@@ -100,6 +100,25 @@ export const THEMES: Record<string, StadiumTheme> = {
     boards: [['CROWN PARK', '#ffd56a', '#5a1020'], ['TINY MANA STUDIOS', '#ffffff', '#d4235a'], ['ROYAL BISCUIT CO.', '#1b1b1b', '#e8d8a8'], ['GOC  •  OWNERS CLUB', '#ffffff', '#178a4a']],
     stripA: 'a-crown',
     screenSub: 'CROWN PARK',
+  },
+  giza: {
+    sky: { top: [0.01, 0.02, 0.08], mid: [0.05, 0.06, 0.2], low: [0.32, 0.18, 0.28], sun: [1.0, 0.8, 0.4], sunDir: [0.0, -0.3, -1.0], horizon: [0.22, 0.14, 0.18], stars: 1 },
+    fog: ['#1c1530', 220, 1000],
+    hemi: ['#8a8cff', '#3a2a1c', 1.15],
+    sun: ['#ffcf7a', 0.6],
+    flood: 1.6,
+    exposure: 1.1,
+    ground: { base: '#8a6a4a', specks: ['#76583c', '#9c7a56', '#6a4e34'], tint: '#9a7a58' },
+    grass: { base: '#2f7a3a', specks: ['#24682f', '#3a8a44'] },
+    track: { base: '#c08a58', specks: ['#a87648', '#d29a68', '#9a6a40', '#dcaa78'], lines: '#ffe0b0' },
+    stand: { a: '#1d3a7a', b: '#16306a', back: '#0e1e48', roof: '#e8c06a' },
+    props: 'palm',
+    backdrop: 'pyramids',
+    backdropColors: ['#e0a24a', '#c88a3a'],
+    glow: 1.4,
+    boards: [["THE PHARAOH'S CUP", '#ffd56a', '#0e1e48'], ['TINY MANA STUDIOS', '#ffffff', '#d4235a'], ['NILE NIBBLES', '#1b1b1b', '#ffcf4a'], ['GOC  •  OWNERS CLUB', '#ffffff', '#178a4a']],
+    stripA: 'a-giza',
+    screenSub: "THE PHARAOH'S OVAL · GIZA",
   },
 };
 

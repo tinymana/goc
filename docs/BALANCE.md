@@ -94,9 +94,17 @@ Starters (rated 40–53) mostly win their maiden in about four races; fully trai
 
 The first draft (fields 4 points higher) made the Silver Collar 1–8% for its own dogs; eased on 5 Dec. The Derby is meant to need a bred champion. Human control adds a little (see Controls).
 
+## Riding rhythm (Dec 5, CD: "like Derby Owners Club, a front runner spends its stamina early")
+
+Each running style has a rhythm window (runningStyles.json `rhythm`): explosive starter first 18% of the race, front runner 30%, early pace 5–38%, rail 30–70%, balanced and wide 35–75%, endurance 45–95%, late closer last 45%. ENCOURAGE pressed inside it gives 1.5× the gain for half the extra stamina (scaled per style by `rhythmGain`, 0.8 for explosive starters to 1.3 for stayers, because early pushes buy position at the first bend); outside it, 0.75× the gain for 1.15× the stamina. CPU owners push in their dog's rhythm too (early types also drive out of the traps). Explosive starters and front runners got a touch less natural early pace so the styles stay even.
+
+600 races, one dog, same seeds: encourage in rhythm and settle outside it 13.3% · no buttons 11.8% · CPU owner 12.8% · the same presses out of rhythm 2.2% · mashing 1.2% · good all-round riding 17.3%.
+
+480m styles after: rail 14.9 · early pace 14.4 · front 16.3 · explosive 13.7 · balanced 11.9 · endurance 10.4 · closer 9.4 · wide 9.0 (close to before). Distances got more specialised: 690m endurance 52.7% (was 39), 270m explosive 47.5%. **Watch:** if stayers' races feel one-sided, lower endurance `rhythmGain` or widen other styles' windows.
+
 ## Owner career (Dec 5)
 
-- **New owners** start with 1,200 credits and one dog chosen from three (different sexes and styles; quality 60–68, 21–26 months, 72% developed, so rated about 40–50 with room to train). Existing kennels keep their dogs.
+- **New owners** start with 1,200 credits and pick one pup from a random litter (3–6 pups, 18 months old, 60% developed, by a stud-book sire out of a breeder's bitch). Existing kennels keep their dogs. Three career save slots per device.
 - **Sales Ring** (weekly): 2 pups (8–13 months), 2 young racers (21–30 months), 1 brood bitch (40–52 months). Price = (120 + (potential − 45) × 14) × kind (pup 1.0, racer 1.7, brood 1.5) × markup 1.45, so buying costs about 45% more than the pup auctions pay. In testing: pups ~300–450, young racers ~600–900.
 - **Entry fees** on graded races (8–30) are a small sink against purses 1.25–2.8× the base; a mid-field finish roughly breaks even.
 - Championship odds were calibrated at Palm Valley 480; at their new venues each favours its distance's specialists (docs/TRACKS.md).

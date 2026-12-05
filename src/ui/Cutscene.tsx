@@ -8,7 +8,7 @@ import type { RaceResult } from '../sim/types';
 export type CutsceneId =
   | 'winner' | 'pack' | 'trainer' | 'breeding' | 'traps' | 'retirement'
   | 'bend' | 'off' | 'duel' | 'photo' | 'skyline' | 'turn'
-  | 'vista' | 'intraps' | 'sunset' | 'crowd' | 'palms' | 'finish';
+  | 'vista' | 'intraps' | 'sunset' | 'crowd' | 'palms' | 'finish' | 'pharaoh' | 'pharaoh2';
 
 /** Race loading art, picked from the race's seed so every race opens on its own shot. */
 export function loadingArt(seed: number, online: boolean): CutsceneId {
@@ -103,7 +103,7 @@ export function raceCutscene(result: RaceResult, trap: number | null, opts: { pu
   const track = t?.name ?? 'Palm Valley Raceway';
   const short = t?.short ?? 'Palm Valley';
   if (opts.title && me.position === 1) {
-    return { id: 'winner', kicker: 'CHAMPION', title: `${me.name.toUpperCase()} WINS ${opts.title.replace(/^(?!The )/, 'THE ').toUpperCase()}!`, duration: 5600,
+    return { id: /Pharaoh/.test(opts.title) ? (result.seed % 2 ? 'pharaoh2' : 'pharaoh') : 'winner', kicker: /Pharaoh/.test(opts.title) ? 'CHAMPION OF CHAMPIONS' : 'CHAMPION', title: `${me.name.toUpperCase()} WINS ${opts.title.replace(/^(?!The )/, 'THE ').toUpperCase()}!`, duration: 5600,
       lines: [`${winner.time.toFixed(2)}s in the final. A title for the record books.`, ...(purse ? [purse] : [])] };
   }
   if (result.photoFinish && me.position <= 2) {

@@ -76,7 +76,6 @@ function StarterCard({ d, picked, onPick }: { d: KennelDog; picked: boolean; onP
   const st = gameData.styles[d.runningStyle];
   return (
     <button className={`starter-card ${picked ? 'on' : ''}`} onClick={onPick} aria-pressed={picked}>
-      <DogViewer looks={[d.look]} height={150} />
       <div className="starter-head">
         <b>{d.sex === 'dog' ? '♂' : '♀'} {d.name}</b>
         <span><CoatSwatch look={d.look} size={14} /> {d.look.name}</span>
@@ -101,7 +100,7 @@ export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: ()
         <button className="btn-ghost" onClick={step === 'dog' ? () => setStep('owner') : onBack}>◀ {step === 'dog' ? 'BACK' : 'MENU'}</button>
         <div className="header-title">
           <div className="kicker">NEW OWNER · STEP {step === 'owner' ? 1 : 2} OF 2</div>
-          <h1>{step === 'owner' ? 'WELCOME, OWNER' : 'CHOOSE YOUR FIRST DOG'}</h1>
+          <h1>{step === 'owner' ? 'WELCOME, OWNER' : 'PICK OF THE LITTER'}</h1>
         </div>
         <span className="credits">{k.credits.toLocaleString()} cr</span>
       </header>
@@ -116,7 +115,8 @@ export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: ()
           </>
         ) : (
           <>
-            <p className="setup-lead">Three young dogs are for sale, and you can afford one. Choose well: this is where your dynasty starts. More dogs come up in the Sales Ring every Monday.</p>
+            <p className="setup-lead">A local breeder has a litter of {offer.length}, {Math.round(offer[0]?.ageMonths ?? 18)} months old and nearly ready to race{(() => { const sire = offer[0]?.sireId ? k.registry[offer[0].sireId] : null; const dam = offer[0]?.damId ? k.registry[offer[0].damId] : null; return sire && dam ? `, by ${sire.name} out of ${dam.name}` : ''; })()}. You get the pick of the litter. Choose well: this is where your dynasty starts. More dogs come up in the Sales Ring every Monday.</p>
+            <DogViewer looks={offer.map((d) => d.look)} focus={Math.max(0, offer.findIndex((d) => d.id === pick))} height={180} />
             <div className="starter-grid">
               {offer.map((d) => <StarterCard key={d.id} d={d} picked={pick === d.id} onPick={() => setPick(d.id)} />)}
             </div>

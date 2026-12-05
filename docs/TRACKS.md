@@ -6,9 +6,10 @@ Added 5 Dec 2026 (CD: "make sure there are different length races", "you have no
 
 | Raceway | Shape | Lap | Surface | Look | Distances (sprint · standard · stayers · marathon) |
 |---|---|---|---|---|---|
-| Palm Valley | straights 85m, bends r40 | 421m | normal | desert sunset, palms, the pyramid mountains | 270 · **480** · 690 · 900 |
+| Palm Valley (Egyptian desert, near Giza) | straights 85m, bends r40 | 421m | normal | desert sunset, palms, the pyramids | 270 · **480** · 690 · 900 |
 | Emerald Park | long straights 100m, bends r37 | 433m | normal | bright day, green hills, oak trees | 265 · 480 · 700 · 915 |
 | Neon Sands | tight bullring, 78m, r33 | 363m | fast | night, neon pylons, city skyline | 240 · 420 · 600 · 785 |
+| The Pharaoh's Oval, Giza | Palm Valley's shape | 421m | normal | night, the pyramids lit gold, stars | 270 · 480 · 690 · 900 (the Pharaoh's Cup runs 480) |
 | Crown Park | big circuit, 95m, r45, wider | 473m | slow | dusk, pine woods, clock towers, red-brick stands | 290 · 525 · 760 · 1000 |
 
 **Why these distances.** A race starts wherever it must to finish on the line, so its length decides where the traps sit. Every distance here starts on a straight about 70m from the first bend, like Palm Valley's 480 always has. Lengths that start in a bend are unfair: at Palm Valley a 350m race starts mid-bend and trap 1 won 42% of 600 races while trap 8 never won; 660m left only 41m to the first bend. The test checks every distance starts on a straight 60–80m from the bend.

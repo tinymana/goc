@@ -109,7 +109,7 @@ export function signOut(): void {
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let syncing = false;
 export async function pushKennel(): Promise<void> {
-  if (!session) return;
+  if (!session || kennel.activeSlot() !== 1) return;
   syncing = true;
   try {
     await api('saveKennel', { state: kennel.getState() });
@@ -129,7 +129,8 @@ export function adoptCloudKennel(k: CloudKennel): void {
 
 // Save changes to the cloud a moment after they happen, while signed in.
 kennel.subscribe(() => {
-  if (!session || syncing) return;
+  // Only career slot 1 is kept online (the other two careers live on this device).
+  if (!session || syncing || kennel.activeSlot() !== 1) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => void pushKennel().catch(() => {}), 2500);
 });

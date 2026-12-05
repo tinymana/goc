@@ -3,7 +3,7 @@
   "tracks": {
     "palmValley": {
       "name": "Palm Valley Raceway",
-      "location": "California desert",
+      "location": "Egyptian desert, near Giza",
       "straight": 85,
       "radius": 40,
       "width": 9,
@@ -23,7 +23,7 @@
         "900": 54.4
       },
       "short": "Palm Valley",
-      "blurb": "Desert sunsets, palm trees and Harold the hare. Home of the Derby.",
+      "blurb": "The home of the Palm Valley Racing Club: Egyptian-owned, British-rooted, pyramids on the horizon. Home of the Derby.",
       "theme": "desert"
     },
     "emeraldPark": {
@@ -100,6 +100,31 @@
         "1000": 61.1
       },
       "blurb": "The grand old circuit: wide, sweeping bends and a long run home."
+    },
+    "pharaohsOval": {
+      "name": "The Pharaoh's Oval, Giza",
+      "location": "Giza, beneath the pyramids",
+      "straight": 85,
+      "radius": 40,
+      "width": 9,
+      "finishOffset": 72,
+      "surface": "normal",
+      "lighting": "night",
+      "distances": [
+        270,
+        480,
+        690,
+        900
+      ],
+      "record": {
+        "270": 15.6,
+        "480": 27.8,
+        "690": 40.6,
+        "900": 54.4
+      },
+      "short": "Pharaoh's Oval",
+      "blurb": "Racing at night beneath the illuminated pyramids. Home of the Pharaoh's Cup.",
+      "theme": "giza"
     }
   }
 }

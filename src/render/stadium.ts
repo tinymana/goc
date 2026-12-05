@@ -488,6 +488,24 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
       cone.translate(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
       backParts.push(colored(cone, i % 2 ? bc1 : bc2));
     }
+  } else if (T.backdrop === 'pyramids') {
+    // The pyramids of Giza behind the back straight, lit gold for the Pharaoh's Cup (drawn unlit so they glow).
+    const pyr: THREE.BufferGeometry[] = [];
+    [[-160, -380, 150], [40, -430, 175], [210, -400, 120], [330, -470, 70], [-330, -450, 60]].forEach(([x, z, h], i) => {
+      const p4 = new THREE.ConeGeometry(h * 0.95, h, 4);
+      p4.rotateY(Math.PI / 4 + i * 0.07);
+      p4.translate(x, h / 2 - 2, z);
+      pyr.push(colored(p4, i % 2 ? bc1 : bc2));
+    });
+    group.add(new THREE.Mesh(mergeGeometries(pyr)!, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2;
+      const r = 520 + (i % 3) * 60;
+      const dune = new THREE.SphereGeometry(90 + ((i * 29) % 50), 8, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+      dune.scale(1.8, 0.18, 1);
+      dune.translate(Math.cos(a) * r, -3, Math.sin(a) * r);
+      backParts.push(colored(dune, i % 2 ? '#3a2c26' : '#46342a'));
+    }
   } else if (T.backdrop === 'hills') {
     for (let i = 0; i < 18; i++) {
       const a = (i / 18) * Math.PI * 2 + (i % 2) * 0.1;

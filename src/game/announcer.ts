@@ -78,13 +78,17 @@ export class Announcer {
   }
 
   /** The raceway's own version of a category (intro_neonSands…), if it has one Barry can say. */
-  private local(base: 'intro' | 'lull'): Category | null {
+  private localSometimes(base: 'slowBreak' | 'lateCharge', chance: number): Category | null {
+    const c = this.local(base);
+    return c && Math.random() < chance ? c : null;
+  }
+  private local(base: 'intro' | 'lull' | 'slowBreak' | 'lateCharge'): Category | null {
     const id = this.setup?.trackId;
     if (!id || id === 'palmValley') return null;
     const cat = `${base}_${id}` as Category;
     const lines = A.lines[cat] as string[] | undefined;
     if (!lines?.length) return null;
-    if (this.recorded && !lines.some((_, i) => this.clipFor(cat, i, null))) return null;
+    if (this.recorded && !lines.some((l, i) => this.clipFor(cat, i, l.includes('{a}') ? 1 : null))) return null;
     return cat;
   }
 
@@ -188,7 +192,7 @@ export class Announcer {
         this.push(this.make('trapsOpen', 3, t, {}, {}, 'hot'));
         break;
       case 'fastBreak': this.push(this.make('fastBreak', 2, t, { a: e.trap }), `break-${e.trap}`); break;
-      case 'slowBreak': this.push(this.make('slowBreak', mine ? 2 : 1, t, { a: e.trap }), `break-${e.trap}`); break;
+      case 'slowBreak': this.push(this.make(this.localSometimes('slowBreak', 0.6) ?? 'slowBreak', mine ? 2 : 1, t, { a: e.trap }), `break-${e.trap}`); break;
       case 'firstBend': this.push(this.make('firstBend', 1, t, { a: e.trap }), 'bend1'); break;
       case 'leaderChange': this.push(this.make('leaderChange', 2, t, { a: e.trap }, {}, 'hot'), 'lead', 2.5); break;
       case 'bump': this.push(this.make('bump', 1, t, { a: e.trap, b: e.other ?? e.trap }), 'bump', 6); break;
@@ -200,7 +204,7 @@ export class Announcer {
         break;
       case 'overtake': this.push(this.make('overtake', 1, t, { a: e.trap }), 'over', 4); break;
       case 'homeStraight': this.push(this.make('homeStraight', 3, t, { a: e.trap }, {}, 'hot'), 'home', 30); break;
-      case 'lateCharge': this.push(this.make('lateCharge', 2, t, { a: e.trap }, {}, 'hot'), `late-${e.trap}`, 6); break;
+      case 'lateCharge': this.push(this.make(this.localSometimes('lateCharge', 0.4) ?? 'lateCharge', 2, t, { a: e.trap }, {}, 'hot'), `late-${e.trap}`, 6); break;
       case 'burst': if (mine) this.push(this.make('playerBurst', 2, t, { a: e.trap }, {}, 'player'), 'burst', 10); break;
       case 'ignored': if (mine) this.push(this.make('ignored', 1, t, { a: e.trap }), 'ignored', 8); break;
       case 'photoFinish':

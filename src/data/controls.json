@@ -1,5 +1,5 @@
 {
-  "_doc": "Owner encouragement controls. Durations/cooldowns in seconds. Gains are effort deltas before bond/personality/confidence scaling. heat = diminishing returns: each use adds 1 heat, each press during cooldown adds mashHeat, heat decays heatDecayPerSecond. Gain is multiplied by heatFalloff^heat.",
+  "_doc": "Owner encouragement controls. Durations/cooldowns in seconds. Gains are effort deltas before bond/personality/confidence scaling. heat = diminishing returns: each use adds 1 heat, each press during cooldown adds mashHeat, heat decays heatDecayPerSecond. Gain is multiplied by heatFalloff^heat. encourage.rhythm (CD request, Dec 5: 'like Derby Owners Club, a front runner spends its stamina early'): pressed inside the running style's rhythm window (runningStyles.json), ENCOURAGE gives inGain x the gain for inDrain x the stamina; outside it, outGain for outDrain.",
   "encourage": {
     "duration": 2.0,
     "cooldown": 4.0,
@@ -9,7 +9,13 @@
     "blockedGainMult": 0.5,
     "heatFalloff": 0.62,
     "mashHeat": 0.35,
-    "heatDecayPerSecond": 0.18
+    "heatDecayPerSecond": 0.18,
+    "rhythm": {
+      "inGain": 1.5,
+      "inDrain": 0.5,
+      "outGain": 0.75,
+      "outDrain": 1.15
+    }
   },
   "settle": {
     "duration": 3.0,

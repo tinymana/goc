@@ -138,6 +138,11 @@ export interface StyleData {
   drainMult: number;
   reactionBonus: number;
   attributeBias: Partial<Attributes>;
+  /** Fraction of the race where ENCOURAGE suits this style (controls.encourage.rhythm). */
+  rhythm: [number, number];
+  rhythmTip: string;
+  /** Scales the in-rhythm boost for this style (evens early and late styles). */
+  rhythmGain: number;
 }
 
 export interface PersonalityData {
@@ -148,7 +153,7 @@ export interface PersonalityData {
 }
 
 export interface ControlsData {
-  encourage: { duration: number; cooldown: number; gain: number; accelBoost: number; drainMult: number; blockedGainMult: number; heatFalloff: number; mashHeat: number; heatDecayPerSecond: number };
+  encourage: { duration: number; cooldown: number; gain: number; accelBoost: number; drainMult: number; blockedGainMult: number; heatFalloff: number; mashHeat: number; heatDecayPerSecond: number; rhythm: { inGain: number; inDrain: number; outGain: number; outDrain: number } };
   settle: { duration: number; cooldown: number; effortCap: number; drainMult: number; lateWastePoint: number };
   burst: { windowMetres: number; minEnergy: number; maxDuration: number; gain: number; drainMult: number };
   bond: Range;

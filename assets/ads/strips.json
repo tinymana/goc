@@ -74,12 +74,20 @@
       "#5a1020",
       "#ffd56a",
       "#e8e2d0"
+    ],
+    "goc:giza": [
+      "THE PHARAOH'S CUP",
+      "GIZA",
+      "#0e1e48",
+      "#ffd56a",
+      "#e8c06a"
     ]
   },
   "trackStrips": {
     "_doc": "Other raceways reuse strip A with their own name board in place of Palm Valley's: public/ads/strip-a-<key>.webp",
     "emerald": "goc:emerald",
     "neon": "goc:neon",
-    "crown": "goc:crown"
+    "crown": "goc:crown",
+    "giza": "goc:giza"
   }
 }

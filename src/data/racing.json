@@ -36,6 +36,11 @@
         "id": "derby", "track": "palmValley", "distanceIndex": 1, "week": 4, "name": "The Palm Valley Derby", "short": "Derby", "icon": "🏆",
         "blurb": "The big one, at Palm Valley. For Grade 2 and Grade 1 dogs.",
         "grades": ["g2", "g1"], "fee": 250, "quality": [61, 63, 65], "roundPurseMult": [2.5, 3.2], "prize": { "1": 3000, "2": 1000, "3": 500 }
+      },
+      {
+        "id": "pharaohsCup", "track": "pharaohsOval", "distanceIndex": 1, "week": 5, "name": "The Pharaoh's Cup", "short": "Pharaoh's Cup", "icon": "𓂀",
+        "blurb": "The ultimate championship, beneath the illuminated pyramids of Giza. For Grade 1 dogs and title holders.",
+        "grades": ["g1"], "titleHolders": true, "fee": 500, "quality": [66, 68, 70], "roundPurseMult": [4, 5], "prize": { "1": 10000, "2": 3000, "3": 1500 }
       }
     ]
   },
@@ -45,6 +50,6 @@
     "_doc": "Which race length each running style wins most often (npm run sim:batch at each distance, Palm Valley, Dec 5 2026: explosive starters win 49% of 270m sprints, endurance specialists 39% at 690m). Shown as a hint; the sim decides.",
     "explosiveStarter": 0, "frontRunner": 0, "earlyPace": 0, "railSpecialist": 1, "balanced": 1, "wideRunner": 1, "lateCloser": 2, "enduranceSpecialist": 3
   },
-  "calendar": { "_doc": "Day 1 is Monday of week 1, season 1. Seasons are seasonWeeks weeks long.", "seasonWeeks": 4, "dayNames": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
+  "calendar": { "_doc": "Day 1 is Monday of week 1, season 1. Seasons are seasonWeeks weeks long: four championship weeks, then the Pharaoh's Cup week as the finale.", "seasonWeeks": 5, "dayNames": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
   "entryFees": { "_doc": "Paid for each graded race (kennel races). Maiden races are free.", "maiden": 0, "g4": 8, "g3": 12, "g2": 20, "g1": 30 }
 }
