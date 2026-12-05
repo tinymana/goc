@@ -163,7 +163,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
       <header className="arcade-header">
         <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
         <div className="header-title">
-          <div className="kicker">📺 RACE CHANNEL · RACE {slot % 1000} · PALM VALLEY 480M</div>
+          <div className="kicker">📺 RACE CHANNEL · RACE {slot % 1000} · GIZA ROYAL 480M</div>
           <h1>{result ? 'RESULT' : phase === 'betting' ? `OFF IN ${clock(times.raceStart - now)}` : phase === 'closing' ? 'BETTING CLOSED' : 'LIVE NOW'}</h1>
         </div>
         <span className="credits">{k.credits.toLocaleString()} cr</span>

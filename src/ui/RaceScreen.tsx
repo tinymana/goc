@@ -2,7 +2,7 @@ import { AudioPanel } from './AudioPanel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
 import { RaceSession, COUNTDOWN_SECONDS } from '../game/RaceSession';
-import { CutsceneArt, loadingArt } from './Cutscene';
+import { CutsceneArt, loadingArt, racewayArt } from './Cutscene';
 import { Announcer, type BarryContext, type Call } from '../game/announcer';
 import { hush, prefetch, recordings, say, voiceOn } from '../audio/voice';
 import type { ControlStatus } from '../sim/race';
@@ -271,9 +271,9 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
       </div>
       {loading && (
         <div className="loading cs-loading">
-          <CutsceneArt id={loadingArt(setup.seed, online)} drift="left" />
+          <CutsceneArt id={loadingArt(setup.seed, online)} src={online ? null : racewayArt(setup.trackId, setup.seed)} drift="left" />
           <div className="cutscene-shade" />
-          <div className="cs-loading-text"><div className="kicker">{online ? 'ONLINE RACE · PALM VALLEY RACEWAY' : 'PALM VALLEY RACEWAY · 480M'}</div><b>{online ? 'THE OWNERS ARE IN THE STANDS…' : 'THE DOGS ARE GOING INTO THE TRAPS…'}</b></div>
+          <div className="cs-loading-text"><div className="kicker">{online ? `ONLINE RACE · ${trackName(setup.trackId)}` : `${trackName(setup.trackId)} · ${setup.distance}M`}</div><b>{online ? 'THE OWNERS ARE IN THE STANDS…' : 'THE DOGS ARE GOING INTO THE TRAPS…'}</b></div>
         </div>
       )}
       {onlineLabel && <div className="online-tag">{onlineLabel}</div>}
@@ -426,4 +426,8 @@ function Minimap({ order, session, playerTrap, g }: { order: HudState['order']; 
       })}
     </svg>
   );
+}
+
+function trackName(id: string | undefined): string {
+  return ((gameData.tracks[id ?? 'palmValley'] as { name?: string } | undefined)?.name ?? 'Giza Royal Raceway').toUpperCase();
 }

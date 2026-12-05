@@ -1,9 +1,9 @@
 {
-  "_doc": "Track geometry measured along the inside rail. lap = 2*straight + 2*PI*radius. finishOffset = metres from the start of the home straight to the finish line. Each track's distances start on a straight about 70m from the first bend (sprint, standard, stayers, marathon); found with the geometry, then checked for trap fairness with npm run sim:batch (docs/TRACKS.md). theme drives the 3D view (render/stadium.ts).",
+  "_doc": "Track geometry measured along the inside rail. lap = 2*straight + 2*PI*radius. finishOffset = metres from the start of the home straight to the finish line. Each track's distances start on a straight about 70m from the first bend (sprint, standard, stayers, marathon); found with the geometry, then checked for trap fairness with npm run sim:batch (docs/TRACKS.md). theme drives the 3D view (render/stadium.ts). Ids are internal and never shown (palmValley is Giza Royal Raceway, home of the Palm Valley club; emeraldPark is Luxor, neonSands Cairo, crownPark Alexandria, pharaohsOval the Pharaoh's Crown Stadium); renamed Dec 5 2026 so saves keep working. art: the CD's paintings in public/raceways (<id>-<n>.webp), used on the race card and race loading.",
   "tracks": {
     "palmValley": {
-      "name": "Palm Valley Raceway",
-      "location": "Egyptian desert, near Giza",
+      "name": "Giza Royal Raceway",
+      "location": "Giza, beneath the pyramids",
       "straight": 85,
       "radius": 40,
       "width": 9,
@@ -22,39 +22,15 @@
         "690": 40.6,
         "900": 54.4
       },
-      "short": "Palm Valley",
-      "blurb": "The home of the Palm Valley Racing Club: Egyptian-owned, British-rooted, pyramids on the horizon. Home of the Derby.",
-      "theme": "desert"
-    },
-    "emeraldPark": {
-      "name": "Emerald Park",
-      "short": "Emerald Park",
-      "location": "Irish countryside",
-      "straight": 100,
-      "radius": 37,
-      "width": 9,
-      "finishOffset": 80,
-      "surface": "normal",
-      "lighting": "day",
-      "theme": "park",
-      "distances": [
-        265,
-        480,
-        700,
-        915
-      ],
-      "record": {
-        "265": 15.55,
-        "480": 28.05,
-        "700": 41.7,
-        "915": 55.85
-      },
-      "blurb": "Long straights, green hills and a crowd that knows its dogs."
+      "short": "Giza Royal",
+      "blurb": "Home of the Palm Valley Racing Club: Egyptian-owned, British-rooted, the pyramids over the back straight. Home of the Derby.",
+      "theme": "desert",
+      "art": 0
     },
     "neonSands": {
-      "name": "Neon Sands",
-      "short": "Neon Sands",
-      "location": "Desert city lights",
+      "name": "Cairo Metropolitan",
+      "short": "Cairo",
+      "location": "Cairo, among the skyscrapers",
       "straight": 78,
       "radius": 33,
       "width": 9,
@@ -74,19 +50,46 @@
         "600": 36.6,
         "785": 48.7
       },
-      "blurb": "A tight little bullring under the neon. Bends come fast."
+      "blurb": "A tight modern bullring in the heart of the city. Bends come fast under the lights.",
+      "art": 1
+    },
+    "emeraldPark": {
+      "name": "Luxor Heritage Park",
+      "short": "Luxor",
+      "location": "Luxor, among the ancient temples",
+      "straight": 100,
+      "radius": 37,
+      "width": 9,
+      "finishOffset": 80,
+      "surface": "normal",
+      "lighting": "sunset",
+      "theme": "luxor",
+      "distances": [
+        265,
+        480,
+        700,
+        915
+      ],
+      "record": {
+        "265": 15.55,
+        "480": 28.05,
+        "700": 41.7,
+        "915": 55.85
+      },
+      "blurb": "Long straights between temple columns and seated pharaohs, under a golden sunset.",
+      "art": 3
     },
     "crownPark": {
-      "name": "Crown Park",
-      "short": "Crown Park",
-      "location": "Old English parkland",
+      "name": "Alexandria Grand",
+      "short": "Alexandria",
+      "location": "Alexandria, on the Mediterranean",
       "straight": 95,
       "radius": 45,
       "width": 9.5,
       "finishOffset": 78,
       "surface": "slow",
-      "lighting": "dusk",
-      "theme": "classic",
+      "lighting": "day",
+      "theme": "alexandria",
       "distances": [
         290,
         525,
@@ -99,11 +102,90 @@
         "760": 45.15,
         "1000": 61.1
       },
-      "blurb": "The grand old circuit: wide, sweeping bends and a long run home."
+      "blurb": "The grand old seafront circuit: wide, sweeping bends, sea breeze and a long run home.",
+      "art": 3
+    },
+    "aswan": {
+      "name": "Aswan Desert Circuit",
+      "short": "Aswan",
+      "location": "Aswan, on the Nile",
+      "straight": 110,
+      "radius": 42,
+      "width": 9.5,
+      "finishOffset": 90,
+      "surface": "slow",
+      "lighting": "day",
+      "theme": "nile",
+      "distances": [
+        290,
+        535,
+        775,
+        1020
+      ],
+      "record": {
+        "290": 16.45,
+        "535": 30.95,
+        "775": 45.95,
+        "1020": 62.0
+      },
+      "blurb": "A remote desert circuit by the Nile: deep sand, long straights and races built for stayers.",
+      "art": 1
+    },
+    "suez": {
+      "name": "Suez International",
+      "short": "Suez",
+      "location": "Suez, on the canal",
+      "straight": 90,
+      "radius": 36,
+      "width": 9,
+      "finishOffset": 74,
+      "surface": "normal",
+      "lighting": "sunset",
+      "theme": "port",
+      "distances": [
+        260,
+        460,
+        665,
+        865
+      ],
+      "record": {
+        "260": 15.3,
+        "460": 27.05,
+        "665": 39.6,
+        "865": 52.55
+      },
+      "blurb": "An industrial waterfront track where the container ships glide past the back straight.",
+      "art": 1
+    },
+    "sharm": {
+      "name": "Sharm El Sheikh Diamond Club",
+      "short": "Sharm",
+      "location": "Sharm El Sheikh, on the Red Sea",
+      "straight": 88,
+      "radius": 39,
+      "width": 9,
+      "finishOffset": 72,
+      "surface": "fast",
+      "lighting": "dusk",
+      "theme": "resort",
+      "distances": [
+        265,
+        475,
+        685,
+        895
+      ],
+      "record": {
+        "265": 15.25,
+        "475": 27.45,
+        "685": 40.05,
+        "895": 53.7
+      },
+      "blurb": "Luxury resort racing on a fast track by the turquoise Red Sea. Bring your sunglasses.",
+      "art": 0
     },
     "pharaohsOval": {
-      "name": "The Pharaoh's Oval, Giza",
-      "location": "Giza, beneath the pyramids",
+      "name": "Pharaoh's Crown Stadium",
+      "location": "Giza, beneath the illuminated pyramids",
       "straight": 85,
       "radius": 40,
       "width": 9,
@@ -122,9 +204,10 @@
         "690": 40.6,
         "900": 54.4
       },
-      "short": "Pharaoh's Oval",
-      "blurb": "Racing at night beneath the illuminated pyramids. Home of the Pharaoh's Cup.",
-      "theme": "giza"
+      "short": "Pharaoh's Crown",
+      "blurb": "The world's most extravagant raceway, lit gold beneath the pyramids at night. Home of the Pharaoh's Cup.",
+      "theme": "giza",
+      "art": 1
     }
   }
 }

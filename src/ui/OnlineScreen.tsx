@@ -392,7 +392,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
         <header className="arcade-header">
           <button className="btn-ghost" onClick={() => void leaveRoom()}>◀ LEAVE</button>
           <div className="header-title">
-            <div className="kicker">{r?.kind === 'private' ? 'PRIVATE ROOM' : 'PUBLIC RACE'} · PALM VALLEY · 480M</div>
+            <div className="kicker">{r?.kind === 'private' ? 'PRIVATE ROOM' : 'PUBLIC RACE'} · GIZA ROYAL · 480M</div>
             <h1>{r?.kind === 'private' ? <>PIN <span className="pin-big">{r.pin}</span></> : left !== null && left > 0 ? `OFF IN ${secs(left)}` : 'STARTING…'}</h1>
           </div>
           <span />
