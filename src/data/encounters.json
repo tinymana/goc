@@ -1,5 +1,5 @@
 {
-  "_doc": "Paddock encounters (game/encounters.ts, docs/ENCOUNTERS.md), after Vegas Stakes: people who turn up at the kennel. One may appear each new day (dailyChance; minDaysBetween apart), picked by weight from those that fit (the Prince only comes for a star dog). Each has 2-3 choices with seeded outcomes. Faces index the portrait atlas (faces.json); 'rough' and 'any' draw from pools. Family friendly: the admirer is a PG romance (dinners, flowers, heartbreak), thieves bring dogs back safe, wagers are small and in credits. Values are first guesses for the CD.",
+  "_doc": "Paddock encounters (game/encounters.ts, docs/ENCOUNTERS.md), after Vegas Stakes: people who turn up at the kennel. One may appear each new day (dailyChance; minDaysBetween apart), picked by weight from those that fit (the Prince only comes for a star dog). Each has 2-3 choices with seeded outcomes. The con artist is always Zizi Zaki (CD's pick), with a rotating stock of fake royal treasures. Faces index the portrait atlas (faces.json); 'rough' and 'any' draw from pools. Family friendly: the admirer is a PG romance (dinners, flowers, heartbreak), thieves bring dogs back safe, wagers are small and in credits. Values are first guesses for the CD.",
   "dailyChance": 0.32,
   "minDaysBetween": 2,
   "encounters": {
@@ -20,9 +20,36 @@
     },
     "scammer": {
       "weight": 12,
-      "face": "rough",
+      "face": 263,
+      "name": "Zizi Zaki",
       "cost": 150,
-      "realChance": 0.15
+      "realChance": 0.15,
+      "products": [
+        {
+          "item": "Pharaoh's Elixir",
+          "pitch": "Psst! Owner! Zizi Zaki, at your service. Pharaoh's Elixir: ancient recipe, found in a tomb, very hush-hush. One sip and your {dog} will fly.",
+          "fake": "The \"Pharaoh's Elixir\" is cold tea in a fancy bottle.",
+          "real": "Amazingly, the elixir is real (mostly honey and mint)."
+        },
+        {
+          "item": "Cleopatra's Collar",
+          "pitch": "Darling! Zizi Zaki. I have here the actual racing collar of Cleopatra's own greyhound. Pure gold. Well, gold-coloured. Your {dog} deserves it.",
+          "fake": "\"Cleopatra's Collar\" leaves a green ring round your dog's neck. It's painted brass.",
+          "real": "Somehow the old collar really suits the dog: proud as a pharaoh."
+        },
+        {
+          "item": "a map to Ra's kennel",
+          "pitch": "Owner! Zizi Zaki. Shh. A map. To the secret kennel of Ra himself, where the golden hounds sleep. Pups of legend! Only one copy. Well, two.",
+          "fake": "The \"map\" leads to a car park in Giza. There's a falafel stand. That's it.",
+          "real": "The map leads to a quiet oasis. Your dog loved the trip."
+        },
+        {
+          "item": "Nile Speed Sand",
+          "pitch": "Zizi Zaki, champion of champions! Sand from the very bottom of the Nile. Rub it on your {dog}'s paws, and whoosh!",
+          "fake": "\"Nile Speed Sand\" is from the car park behind the grandstand.",
+          "real": "It's just sand, but the paw massage did your dog a world of good."
+        }
+      ]
     },
     "thief": {
       "weight": 7,
