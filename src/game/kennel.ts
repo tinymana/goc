@@ -17,6 +17,7 @@ import {
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
 import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
 import { induct } from './hall';
+import { provenBonus } from './bloodlines';
 import { rivalsOf, type Honour, type Rival } from './rivals';
 import { capacityOf, conditionBonusOf, hasStaff, keepMaxOf, recoveryMultOf, trainingMultOf, type FacilityId, type StaffId } from './facilities';
 import type { Attributes, Greyhound, PersonalityId, RunningStyleId, SurfaceId } from '../sim/types';
@@ -505,7 +506,8 @@ export function breedingForm(s: KennelState, d: KennelDog): BreedingForm {
 }
 export function litterBoost(s: KennelState, sireId: string, damId: string): number {
   const sire = findDog(s, sireId)!, dam = findDog(s, damId)!;
-  return (breedingForm(s, sire).form + breedingForm(s, dam).form) / 2;
+  // Proven parents (game/bloodlines.ts) lift the litter.
+  return clamp((breedingForm(s, sire).form + breedingForm(s, dam).form) / 2 + provenBonus(s, sireId, damId), 0, 1);
 }
 /** Fee to use a stud-book sire (your own dogs are free). */
 export function studFee(d: KennelDog): number {
