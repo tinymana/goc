@@ -8,13 +8,13 @@ The CD moved the world to a fictional modern Egypt (docs/WORLD.md) and named eig
 
 | Raceway (id) | Shape | Lap | Surface | Look | Distances (sprint · standard · stayers · marathon) | Art |
 |---|---|---|---|---|---|---|
-| **Giza Royal Raceway** (palmValley), home of the Palm Valley club | straights 85m, bends r40 | 421m | normal | desert sunset, sunlit pyramids | 270 · **480** · 690 · 900 | wanted |
-| **Cairo Metropolitan** (neonSands) | tight bullring, 78m, r33 | 363m | fast | night, neon pylons, skyscrapers | 240 · 420 · 600 · 785 | 1 |
+| **Giza Royal Raceway** (palmValley), home of the Palm Valley club | straights 85m, bends r40 | 421m | normal | desert sunset, sunlit pyramids | 270 · **480** · 690 · 900 | 1 |
+| **Cairo Metropolitan** (neonSands) | tight bullring, 78m, r33 | 363m | fast | night, neon pylons, skyscrapers | 240 · 420 · 600 · 785 | 2 |
 | **Luxor Heritage Park** (emeraldPark) | long straights 100m, r37 | 433m | normal | pink-gold sunset, pylons, seated colossi, obelisks, colonnade | 265 · 480 · 700 · 915 | 3 |
 | **Alexandria Grand** (crownPark) | big circuit, 95m, r45, wider | 473m | slow | bright day, the bay, the citadel, the Corniche, yachts | 290 · 525 · 760 · 1000 | 3 |
-| **Aswan Desert Circuit** (aswan, new) | big desert circuit, 110m, r42, wider | 484m | slow | hot day, the Nile, feluccas, a small temple, dunes | 290 · 535 · 775 · 1020 | 1 |
-| **Suez International** (suez, new) | 90m, r36 | 406m | normal | sunset, the quay, gantry cranes, a container ship | 260 · 460 · 665 · 865 | 1 |
-| **Sharm El Sheikh Diamond Club** (sharm, new) | 88m, r39 | 421m | fast | dusk, turquoise Red Sea, white resort hotels, Sinai ridges, yachts | 265 · 475 · 685 · 895 | wanted |
+| **Aswan Desert Circuit** (aswan, new) | big desert circuit, 110m, r42, wider | 484m | slow | hot day, the Nile, feluccas, a small temple, dunes | 290 · 535 · 775 · 1020 | 2 |
+| **Suez International** (suez, new) | 90m, r36 | 406m | normal | sunset, the quay, gantry cranes, a container ship | 260 · 460 · 665 · 865 | 2 |
+| **Sharm El Sheikh Diamond Club** (sharm, new) | 88m, r39 | 421m | fast | dusk, turquoise Red Sea, white resort hotels, Sinai ridges, yachts | 265 · 475 · 685 · 895 | 1 |
 | **Pharaoh's Crown Stadium** (pharaohsOval) | Giza Royal's shape | 421m | normal | night, the pyramids lit gold, stars | 270 · 480 · 690 · 900 (the Pharaoh's Cup runs 480) | 1 |
 
 New raceways (300 races each, quality 55): every trap won 6–18% at all 12 distances, the same spread as the original tracks. Records were set just under the fastest time in those runs.
@@ -45,4 +45,4 @@ So choosing the right race for your dog is part of the game: the race card marks
 
 ## Barry
 
-Palm Valley is now the name of the home club, which races at Giza Royal Raceway, so his Palm Valley stories and race calls stay. Away from Giza Royal he skips race calls that name Palm Valley. Every raceway has its own welcome (two lines) and a local remark for quiet moments (`intro_<id>`, `lull_<id>`, rewritten for the Egyptian names on Dec 5; the old Emerald, Neon and Crown clips were removed). Until they're recorded he uses his usual intros there. Recorder: `npx tsx scripts/announcerRecorder.ts --skip-recorded`.
+Palm Valley is now the name of the home club, which races at Giza Royal Raceway, so his Palm Valley stories and race calls stay. Away from Giza Royal he skips race calls that name Palm Valley. Every raceway has its own welcome (two lines) and a local remark for quiet moments (`intro_<id>`, `lull_<id>`, rewritten for the Egyptian names on Dec 5; the old Emerald, Neon and Crown clips were removed). All recorded Dec 5 except the Luxor, Cairo and Alexandria lines (retakes pending: the recorder skipped them because the old takes were still in the CD's folder; `--only` now records over old takes). Until then he uses his usual intros there. Recorder: `npx tsx scripts/announcerRecorder.ts --skip-recorded`.

@@ -73,8 +73,7 @@ Each supplied mesh gets a fit table in `src/data/greyhoundModels.json` (joint po
 
 | Asset | Status |
 |---|---|
-| `public/raceways/*.webp`: the CD's raceway paintings (Aswan 1, Cairo 1, Alexandria 3, Luxor 3, Suez 1, Pharaoh's Crown 1; logo corner cropped from three) | CD art, final |
-| Giza Royal Raceway and Sharm El Sheikh paintings | **Wanted** (the race card shows a plain banner until then) |
+| `public/raceways/*.webp`: the CD's raceway paintings (Giza Royal 1, Cairo 2, Luxor 3, Alexandria 3, Aswan 2, Suez 2, Sharm 1, Pharaoh's Crown 1; logo corner cropped from three) | CD art, final |
 | `src/render/scenery.ts` 3D backdrops (temples, citadel, Nile, port, resort) and sunlit pyramids | Placeholder (procedural low-poly) |
 | `public/ads/strip-a-{luxor,cairo,alex,aswan,suez,sharm,giza}.webp` raceway name boards | Placeholder (drawn by scripts/adStrips.py) |
 | `assets/characters/barry/barry-reference.png` | CD art: Barry's locked reference look (docs/BARRY_LOOK.md) |
