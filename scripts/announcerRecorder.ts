@@ -1,7 +1,7 @@
 /**
  * Writes a one-file recorder for the track announcer (zsh + curl only, nothing to install) that
  * the creative director runs on a Mac: it asks for the ElevenLabs API key, records every clip in
- * the plan (src/data/announcer.json "voice") in Rusty's British voice (the CD's pick; it asks) on Eleven v4 into
+ * the plan (src/data/announcer.json "voice") in Barry's British voice (the CD's pick; it asks) on Eleven v4 into
  * goc-announcer-voices/ next to the script, skips clips it already has, and zips the folder.
  *
  *   npx tsx scripts/announcerRecorder.ts --dry                      # count clips and credits
@@ -44,7 +44,7 @@ echo ""
 VFILE="$OUT/.voice"
 if [[ -s "$VFILE" ]]; then VOICE=$(cat "$VFILE"); echo "Using the same voice as last time ($VOICE)."
 else
-  echo "Voice ID? Press Enter for Rusty's voice ($VOICE), or paste a different one:"
+  echo "Voice ID? Press Enter for Barry's voice ($VOICE), or paste a different one:"
   read -r V; [[ -n "$V" ]] && VOICE="$V"; echo "$VOICE" > "$VFILE"
 fi
 DONE=0; FAIL=0; STREAK=0; TOTAL=${clips.length}

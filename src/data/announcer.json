@@ -1,6 +1,6 @@
 {
-  "_doc": "The track announcer's script. Rusty Barker (placeholder name, pending CD approval), the voice of Palm Valley, with a British voice (classic greyhound commentary). {a} and {b} are dogs, called by trap number or jacket colour (never by name, so each spoken line is recorded once per number). {1} {2} {3} {last} are running-order places; {gap} is lengths. Lines are listed best first: the first `voice.voiced[category]` lines of each category are recorded (and they never use {b} or {gap}). Family-friendly, and never about betting.",
-  "name": "Rusty Barker",
+  "_doc": "The track announcer's script. Barry (named by the CD, Dec 5), the voice of Palm Valley, with a British voice (classic greyhound commentary). {a} and {b} are dogs, called by trap number or jacket colour (never by name, so each spoken line is recorded once per number). {1} {2} {3} {last} are running-order places; {gap} is lengths. Lines are listed best first: the first `voice.voiced[category]` lines of each category are recorded (and they never use {b} or {gap}). Family-friendly, and never about betting.",
+  "name": "Barry",
   "title": "The Voice of Palm Valley",
   "numbers": ["", "one", "two", "three", "four", "five", "six", "seven", "eight"],
   "colours": ["", "Red", "Blue", "White", "Black", "Orange", "Yellow", "Green", "Pink"],
@@ -29,9 +29,9 @@
   },
   "lines": {
     "intro": [
-      "Good evening, Palm Valley! Rusty Barker here, and I have had four coffees. Let's go to the dogs!",
-      "Welcome to Palm Valley Raceway! Rusty Barker with you, and nothing gets me going like eight greyhounds and a hare!",
-      "Evening, everybody! Rusty Barker here. I've got my lucky socks on. They don't match, and that's the luck!",
+      "Good evening, Palm Valley! Barry here, and I have had four coffees. Let's go to the dogs!",
+      "Welcome to Palm Valley Raceway! Barry with you, and nothing gets me going like eight greyhounds and a hare!",
+      "Evening, everybody! Barry here. I've got my lucky socks on. They don't match, and that's the luck!",
       "Palm Valley, are you ready? The dogs are ready. Harold the hare is ready. I've lost my hot dog, but I'm ready!",
       "Welcome along! Eight dogs, one hare, and one announcer who has absolutely no inside voice.",
       "Good evening! Perfect conditions, the lights are on, and somebody's left a pie in the booth. Not mine. Probably mine.",

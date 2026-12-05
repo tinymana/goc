@@ -660,7 +660,7 @@ tr.me .owner-tag { color: inherit; opacity: 0.75; }
   .runner-name strong { font-size: 0.82rem; }
   .profile { padding: 0.7rem; gap: 0.45rem; }
   .profile h2 { font-size: 1.05rem; }
-  /* Rusty's caption sits left of the camera button. */
+  /* Barry's caption sits left of the camera button. */
   .captions { width: min(520px, 54vw); left: 45%; }
   .arcade-header { padding-top: calc(0.4rem + var(--safe-t)); padding-bottom: 0.4rem; }
   .header-title h1 { font-size: 1.15rem; }

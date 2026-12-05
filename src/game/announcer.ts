@@ -1,4 +1,4 @@
-// Rusty Barker, the track announcer. Turns race events and the running order into calls:
+// Barry, the track announcer. Turns race events and the running order into calls:
 // one at a time, the important ones first, and stale chatter dropped. Dogs are called by
 // trap number or jacket colour (so recorded voice lines stay a finite set), and each call
 // also carries display segments so the caption shows the dog's jacket chip.

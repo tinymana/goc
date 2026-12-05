@@ -53,7 +53,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
   }, [setup, externalSession]);
   const [hud, setHud] = useState<HudState | null>(null);
   const [caption, setCaption] = useState<Call | null>(null);
-  // Rusty Barker calls the race: one line at a time, voiced when the voice is on.
+  // Barry calls the race: one line at a time, voiced when the voice is on.
   const announcer = useMemo(() => new Announcer(setup, simOnly && !externalSession ? null : playerTrap, recordings()), [setup, playerTrap, simOnly, externalSession]);
   useEffect(() => {
     // Warm up the openers so the first calls are instant.
