@@ -960,3 +960,14 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .face-pick.on { border-color: var(--gold); box-shadow: 0 0 10px rgba(255,200,60,0.6); }
 .bids li { justify-content: flex-start; align-items: center; gap: 0.45rem; }
 .bids li b { margin-left: auto; }
+
+/* Paddock encounters */
+.encounter-card { max-width: 520px; display: flex; flex-direction: column; gap: 0.7rem; }
+.encounter-top { display: flex; gap: 0.9rem; align-items: flex-start; }
+.encounter-top h2 { margin: 0 0 0.3rem; font-size: 1.15rem; }
+.encounter-text { margin: 0; font-size: 0.9rem; line-height: 1.45; font-style: italic; }
+.encounter-text.outcome { font-style: normal; padding: 0.6rem 0.8rem; border-radius: 10px; background: rgba(255,200,60,0.12); border: 1px solid rgba(255,200,60,0.35); }
+.encounter-choices { display: flex; flex-direction: column; gap: 0.45rem; }
+.encounter-card.kind-prince { border-color: #ffd34a; box-shadow: 0 0 30px rgba(255,200,60,0.35); }
+.encounter-card.kind-thief, .encounter-card.kind-scammer { border-color: #ff7a6a; }
+@media (max-width: 420px) { .encounter-top { flex-direction: column; align-items: center; text-align: center; } }
