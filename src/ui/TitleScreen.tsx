@@ -50,7 +50,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
         <div className={`press-start ${ready ? 'on' : ''}`}>PRESS START</div>
         <div className="title-footer">
           <span>© 2026 TINY MANA STUDIOS</span>
-          <span className="phase-tag">PHASE 1 · RACING PROTOTYPE</span>
+          <span className="phase-tag">EARLY PROTOTYPE · MULTIPLAYER LIVE</span>
         </div>
       </div>
     </div>

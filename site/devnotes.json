@@ -2,6 +2,33 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.7",
+      "date": "2026-12-05",
+      "title": "Rusty Barker, the Race Channel, rare coats and music",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Meet Rusty Barker, the voice of Palm Valley. He calls every race by trap number and colour, loses his hot dog, gets texts from his mum, and has a long-running feud with Harold the hare."
+        },
+        {
+          "tag": "new",
+          "text": "Music! Ten themes across the menus, kennel, lobby and race nights."
+        },
+        {
+          "tag": "new",
+          "text": "The Race Channel: a race every 90 seconds, around the clock, the same for every player. Bet your credits on Win, Place or Forecast, then watch it live."
+        },
+        {
+          "tag": "new",
+          "text": "Rare coats, Derby Owners Club style: Merle, Dalmatian, Tiger, Panda, Zebra, Leopard, Snow Leopard, Silver, then the legendary Golden, Ghost and Galaxy, and the ultra rare Tie-Dye and Mini Horse. Champions in form, and families that carry the gene, throw them more often."
+        },
+        {
+          "tag": "improved",
+          "text": "Phones and tablets: tidier layouts in portrait and landscape, bigger touch targets, and sound that starts on your first tap."
+        }
+      ]
+    },
+    {
       "version": "0.6",
       "date": "2026-12-05",
       "title": "Pick of the litter, pup auctions and cutscenes",

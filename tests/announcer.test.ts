@@ -67,7 +67,7 @@ describe('the announcer', () => {
   it('the recording plan fits the ElevenLabs budget, one clip per number for lines that name a dog', () => {
     const clips = allClips();
     const credits = clips.reduce((t, c) => t + recordingText(c).length, 0);
-    expect(credits).toBeLessThan(21000);
+    expect(credits).toBeLessThan(30000); // CD has 40k credits; leave room for retakes
     expect(new Set(clips.map((c) => c.id)).size).toBe(clips.length);
     expect(clips.filter((c) => c.id.startsWith('winner-0-')).length).toBe(8);
     for (const c of clips) expect(c.text).not.toMatch(/\{|\}/);

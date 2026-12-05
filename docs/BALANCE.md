@@ -65,6 +65,11 @@ npm run sim:controls -- 600          # how much owner input matters
 - Earn: pup auctions. A first litter from the foundation dogs sold about 300–380 a pup in testing (3 pups ≈ 1,000).
 - Watch: auctions could out-earn racing. Dams are limited to 3 litters with 14 days' rest, and the kennel holds 12. If breeding-to-sell dominates, lower `auction.basePrice` or add a sale commission.
 
+## Race Channel
+- Odds model checked against 3,000 races: predicted vs actual win rates agree in every band (e.g. 30–40% predicted → 35.6% won); favourites win 49.8%.
+- Margins: win and place 18%, forecast 25%. Backing every dog returns about 85% of stakes over time (tested: between 70% and 98% over 400 races).
+- Stakes 10–250 per bet (max 500), never more than your credits.
+
 ## Watch list
 - Favourite strength (42%): consider form range 0.04 or slightly narrower attribute spread for graded fields.
 - Mashing is very punishing (0.3%). Fine for skill, but watch new players in play-tests.

@@ -60,6 +60,12 @@ Up to 8 owners race their own kennel dogs together; empty traps get CPU dogs at 
 - **Rankings.** Every official race writes one `race_results` row per runner. `rankings` (no sign-in needed) returns owners by wins, dogs by wins, and the 10 fastest Palm Valley 480m times, all-time or this week; humans' dogs only.
 - **Testing.** `tests/net.test.ts` races three owners and a spectator over an in-memory hub (identical hashes, impersonation rejected, host drop at tick 600, an owner reloading mid-race, the host reloading). `?screen=online&net=mock` runs the whole UI against an in-browser stand-in server.
 
+## Race Channel (src/game/channel.ts)
+A CPU race every 90 seconds, worked out from the wall clock: slot = floor(now / 90 s), seed = hash(slot). Every phone builds the same field and, because the race is all CPU with no inputs, the same result, so the channel needs no server. The live view's session holds to the wall clock (it catches up after the 3D view loads). Bets live in the kennel save and settle from `runRace` of their slot, so a bet on a race you didn't watch still pays. Odds: p ∝ e^(0.3 × rating) (calibrated on 3,000 races; the favourite wins about half), Harville for place and forecast, then the house margin.
+
+## Audio
+`audio/sfx.ts` owns the AudioContext (unlocked on the first tap, `main.tsx`) with separate gain for music and the announcer. `audio/music.ts` streams the CD's themes per screen context (`data/music.json`) through WebAudio (iOS ignores `<audio>.volume`) with crossfades and ducking. `audio/voice.ts` speaks the announcer: recorded clips when `public/voice/announcer/manifest.json` exists, else the device's text-to-speech. See ANNOUNCER.md.
+
 ## Rendering
 - One `WebGLRenderer`, ACES tone mapping, hemisphere + two directional lights, no shadow maps (blob shadows instead) for mobile.
 - **Greyhound:** the Meshy GLB (static mesh) is decimated offline to ~11k triangles with 1024px WebP textures (36MB → 543KB). At load, an 18-bone skeleton is fitted using the model's entry in `src/data/greyhoundModels.json` (joints, weight regions, jacket bounds, pose corrections such as straightening the sculpted head turn). Skin weights are computed per vertex by body region (legs, tail, head and neck, spine blend), and eight clones share geometry via `SkeletonUtils.clone`. The jacket is generated from the dog's own torso triangles, offset along normals and skinned with the same weights, so it bends with the spine. Coat colour is a material tint over a texture normalised to grey at load.

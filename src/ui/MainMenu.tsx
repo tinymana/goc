@@ -5,7 +5,7 @@ import { voiceAvailable, say } from '../audio/voice';
 import { nowPlaying } from '../audio/music';
 import A from '../data/announcer.json';
 
-export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings';
+export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel';
 
 const TILES: { id: MenuTarget | 'calendar' | 'market' | 'hall' | 'options'; label: string; icon: string; soon?: string }[] = [
   { id: 'race', label: 'RACE NOW', icon: '🏁' },
@@ -15,6 +15,7 @@ const TILES: { id: MenuTarget | 'calendar' | 'market' | 'hall' | 'options'; labe
   { id: 'calendar', label: 'RACE CALENDAR', icon: '📅', soon: 'Phase 4' },
   { id: 'market', label: 'MARKETPLACE', icon: '🛒', soon: 'Phase 2' },
   { id: 'online', label: 'MULTIPLAYER', icon: '👥' },
+  { id: 'channel', label: 'RACE CHANNEL', icon: '📺' },
   { id: 'rankings', label: 'RANKINGS', icon: '🏆' },
   { id: 'hall', label: 'HALL OF FAME', icon: '⭐', soon: 'Phase 3' },
   { id: 'options', label: 'OPTIONS', icon: '⚙️' },

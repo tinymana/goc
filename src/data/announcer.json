@@ -11,10 +11,7 @@
     "model": "eleven_v4",
     "clipMentions": ["the {num}", "number {num}", "the {colour}"],
     "voiced": {
-      "intro": 7, "traps": 4, "trapsOpen": 5, "fastBreak": 3, "slowBreak": 3, "firstBend": 2, "leaderChange": 4,
-      "bump": 2, "checked": 1, "wide": 2, "overtake": 2, "clear": 2, "backStraight": 3, "homeStraight": 3,
-      "lateCharge": 3, "playerBurst": 2, "ignored": 2, "photoFinish": 4, "winner": 4, "winnerPhoto": 2, "winnerEasy": 2,
-      "record": 2, "upset": 2, "playerWin": 3, "playerPlace": 2, "lull": 6, "after": 4
+      "intro": 7, "traps": 4, "trapsOpen": 5, "fastBreak": 5, "slowBreak": 5, "firstBend": 4, "leaderChange": 6, "bump": 2, "checked": 3, "wide": 3, "overtake": 4, "clear": 2, "backStraight": 3, "homeStraight": 4, "lateCharge": 5, "playerBurst": 3, "ignored": 3, "photoFinish": 4, "winner": 5, "winnerPhoto": 3, "winnerEasy": 3, "record": 2, "upset": 2, "playerWin": 3, "playerPlace": 2, "lull": 6, "after": 4
     },
     "tags": {
       "intro": "[warm, booming]", "traps": "[building excitement]", "trapsOpen": "[shouting]", "fastBreak": "[excited]",

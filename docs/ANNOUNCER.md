@@ -17,17 +17,17 @@
 - **Now:** the device's own text-to-speech (Web Speech API), free and offline. Quality varies by device (Apple devices sound best). Options → Announcer voice turns it off.
 - **Recorded:** once his clips are imported, he plays them and stays quiet on any line he hasn't recorded.
 
-### Recording the announcer (ElevenLabs, about 19,000 credits)
+### Recording the announcer (ElevenLabs, about 28,300 credits)
 
-The plan records the first N lines of each category (`voice.voiced`), each once per trap number when it names a dog, plus the running-order pieces ("the five leads," / "from the two," / "and the one third."). Each line is preceded by the category's audio tag (`voice.tags`, e.g. `[shouting]`), which Eleven v4 uses for delivery.
+The plan records the first N lines of each category (`voice.voiced`; now every line that names at most one dog), each once per trap number when it names a dog, plus the running-order pieces ("the five leads," / "from the two," / "and the one third."). Each line is preceded by the category's audio tag (`voice.tags`, e.g. `[shouting]`), which Eleven v4 uses for delivery.
 
 ```bash
-npx tsx scripts/announcerRecorder.ts --dry                        # 364 clips, ~19,000 credits
+npx tsx scripts/announcerRecorder.ts --dry                        # 532 clips, ~28,300 credits
 npx tsx scripts/announcerRecorder.ts > record-announcer.command   # send to the CD's Mac, double-click
 node scripts/importAnnouncer.mjs goc-announcer-voices.zip         # trims, levels, 64 kbps mono -> public/voice/announcer + manifest
 npx tsx scripts/announcerRecorder.ts --only winner-0-3,winner-1-5 > retake.command   # retakes
 ```
 
-Budget: 30,000 credits available (CD, Dec 5). The full plan is ~19,000, leaving ~11,000 for retakes and new lines. A test keeps the plan under 21,000.
+Budget: 40,000 credits available (CD, Dec 5). Every line that can be recorded is in the plan (~28,300), leaving ~11,700 for retakes and new lines. A test keeps the plan under 30,000.
 
 To add a line: add it to the category in `announcer.json` (a voiced line must not use `{b}`, `{gap}` or places), raise that category's `voiced` count if it should be recorded, and record just the new clips with `--only`.
