@@ -3,7 +3,7 @@ import { capacityOf } from '../game/facilities';
 import gameData from '../data';
 import {
   KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, agingRead, bloomLevel, breedingForm, buyExotic, ceilingFactor, effAge, feed,
-  feedExotic, findDog, giveTreat, giveWater, kennel, pet, raceBlock, raiseToRacingAge, rating, retire, setDogName, stageName, useKennel,
+  feedExotic, findDog, giveTreat, giveWater, kennel, pet, raceBlock, raiseToRacingAge, rating, retire, stageName, useKennel,
   type ExoticId, type FoodId, type KennelDog, type KennelState,
 } from '../game/kennel';
 import { Cutscene } from './Cutscene';
@@ -11,6 +11,7 @@ import { Crest } from './Crest';
 import { Face } from './Face';
 import { EncounterCard } from './EncounterCard';
 import { StandingBadge } from './StandingBadge';
+import { NamingScroll } from './NamingScroll';
 import { OwnerForm, type OwnerDraft } from './SetupScreen';
 import { SeasonRecord } from './CalendarScreen';
 import { advanceDay } from '../game/career';
@@ -160,13 +161,8 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
           <div className="detail-top">
             <DogViewer looks={[dog.look]} height={240} className="detail-viewer" />
             <div className="detail-id">
-              {renaming ? (
-                <form onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get('n') as string; kennel.update((s) => setDogName(s, dog.id, v)); setRenaming(false); }}>
-                  <input name="n" defaultValue={dog.name} maxLength={22} autoFocus className="name-input" />
-                </form>
-              ) : (
-                <h2 onClick={() => setRenaming(true)} title="Rename">{dog.name} <small>✎</small></h2>
-              )}
+              <h2 onClick={() => setRenaming(true)} title="Choose a new name from the royal naming scroll">{dog.name} <small>📜</small></h2>
+              {renaming && <NamingScroll dogId={dog.id} current={dog.name} onClose={() => setRenaming(false)} />}
               <div className="chips">
                 <span className="chip-i">{dog.sex === 'dog' ? 'Dog' : 'Bitch'}</span>
                 <span className="chip-i">{ageLabel(dog.ageMonths)} · {stageName(effAge(dog))}</span>

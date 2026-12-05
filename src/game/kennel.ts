@@ -139,7 +139,7 @@ export interface KennelState {
   trackRecords?: Record<string, import('./records').TrackRecord>;
 }
 
-export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string; /** Portrait from the CD's atlas (ui/Face.tsx). */ face?: number }
+export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string; /** Portrait from the CD's atlas (ui/Face.tsx). */ face?: number; /** Kennel prefix for homebred pups, from names.json prefixes (so Barry can say it). */ prefix?: string }
 export interface MarketLot { id: string; kind: 'pup' | 'racer' | 'brood'; label: string; price: number; dog: KennelDog; sold?: boolean }
 export interface SeasonStats { season: number; starts: number; wins: number; places: number; earned: number; titles: string[]; promotions: number }
 
@@ -230,7 +230,10 @@ export function newDog(rng: Rng, s: KennelState, o: { genome: Genome; sex: 'dog'
   const personalities = Object.keys(gameData.personalities) as PersonalityId[];
   const distances = [280, 350, 480, 550, 660, 720, 900];
   const prefIdx = clamp(Math.round(2 + (potentials.stamina - potentials.acceleration) / 12), 0, 6);
-  const name = o.name ?? (rng.chance(0.4) ? `${s.name.split(' ')[0]} ${rng.pick(gameData.names.words)}` : generateName(rng, gameData, usedNames(s)));
+  // Homebred pups often carry the kennel's prefix ("Mistral Comet"); every name comes from the
+  // name lists, so Barry and the Prince can say it.
+  const pre = o.origin === 'bred' ? kennelPrefix(s) : null;
+  const name = o.name ?? (pre && rng.chance(0.5) ? `${pre} ${rng.pick(gameData.names.words)}` : generateName(rng, gameData, usedNames(s)));
   return {
     id: `gh_${rng.int(0, 0xffffff).toString(16).padStart(6, '0')}${rng.int(0, 0xffffff).toString(16).padStart(6, '0')}`,
     name,
@@ -871,6 +874,27 @@ export function retire(s: KennelState, id: string, route: 'retired' | 'rehomed')
   return hall;
 }
 const seasonNo = (day: number) => Math.floor((Math.max(1, Math.floor(day)) - 1) / (RACING.calendar.seasonWeeks * 7)) + 1;
+
+/** The kennel's prefix: the owner's choice, or the kennel name's first word if it's on the list. */
+export function kennelPrefix(s: KennelState): string | null {
+  if (s.owner?.prefix) return s.owner.prefix;
+  const first = s.name.split(' ')[0];
+  return gameData.names.prefixes.includes(first) ? first : null;
+}
+
+/** The royal naming scroll: n names to choose from (half with the kennel prefix, when there is one),
+ *  none already in use. `draw` picks a fresh scroll. Every name is one Barry can say. */
+export function namingScroll(s: KennelState, dogId: string, draw: number, n = 4): string[] {
+  const rng = new Rng(hashSeed(s.seed, `scroll-${dogId}-${draw}`));
+  const used = usedNames(s);
+  const pre = kennelPrefix(s);
+  const out: string[] = [];
+  for (let i = 0; out.length < n && i < 60; i++) {
+    const name = pre && i % 2 === 0 ? `${pre} ${rng.pick(gameData.names.words)}` : generateName(rng, gameData, new Set(used));
+    if (!used.has(name) && !out.includes(name)) out.push(name);
+  }
+  return out;
+}
 
 export function setDogName(s: KennelState, id: string, name: string): void {
   const d = findDog(s, id)!;

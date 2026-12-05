@@ -45,6 +45,15 @@ export function OwnerForm({ draft, onChange }: { draft: OwnerDraft; onChange: (d
         <input value={draft.kennelName} maxLength={24} placeholder="e.g. Moonrise Kennels" onChange={(e) => onChange({ ...draft, kennelName: e.target.value })} />
         <small>Pups you breed often carry its first word.</small>
       </label>
+      <div className="field">
+        <span>KENNEL PREFIX</span>
+        <div className="prefix-picks" role="radiogroup" aria-label="Kennel prefix">
+          {gameData.names.prefixes.map((p) => (
+            <button key={p} role="radio" aria-checked={o.prefix === p} className={`prefix-pick ${o.prefix === p ? 'on' : ''}`} onClick={() => set({ prefix: p })}>{p}</button>
+          ))}
+        </div>
+        <small>Your homebred pups carry it, like real greyhound kennels{o.prefix ? `: ${o.prefix} Comet, ${o.prefix} Biscuit…` : '.'}</small>
+      </div>
       <label className="field">
         <span>HOME COUNTRY</span>
         <select value={o.nation} onChange={(e) => set({ nation: e.target.value })}>
@@ -79,7 +88,7 @@ export function OwnerForm({ draft, onChange }: { draft: OwnerDraft; onChange: (d
 export function defaultDraft(name: string): OwnerDraft {
   const online = currentOwner();
   return {
-    owner: { name: online?.name ?? '', nation: online?.nationality ?? 'GB', colours: ['#1e63d6', '#ffd23f'], crest: 'paw' },
+    owner: { name: online?.name ?? '', nation: online?.nationality ?? 'GB', colours: ['#1e63d6', '#ffd23f'], crest: 'paw', prefix: gameData.names.prefixes[Math.floor(Math.random() * gameData.names.prefixes.length)] },
     kennelName: name,
   };
 }
