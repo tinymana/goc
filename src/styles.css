@@ -722,3 +722,17 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .menu-top { flex: none; }
 @media (min-width: 561px) and (max-height: 900px) { .menu-tile { aspect-ratio: 1.45; } }
 
+
+/* Volume controls (Options, and the speaker button during a race) */
+.audio-panel { display: flex; flex-direction: column; gap: 0.55rem; width: 100%; }
+.audio-row { display: grid; grid-template-columns: 2.4rem minmax(5.5rem, 8rem) 1fr 2.8rem; align-items: center; gap: 0.5rem; }
+.audio-row.off .audio-label, .audio-row.off .audio-pct { opacity: 0.5; }
+.mute-btn { width: 2.4rem; height: 2.4rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); font-size: 1.1rem; display: grid; place-items: center; }
+.mute-btn[aria-pressed="true"] { border-color: rgba(255,120,120,0.6); background: rgba(255,80,80,0.15); }
+.audio-label { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.audio-label b { font-family: var(--display); font-size: 0.72rem; letter-spacing: 0.04em; }
+.audio-label small { font-size: 0.6rem; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audio-row input[type="range"] { width: 100%; accent-color: var(--gold); height: 1.6rem; }
+.audio-pct { font-size: 0.68rem; text-align: right; color: rgba(255,255,255,0.75); font-variant-numeric: tabular-nums; }
+.audio-panel.compact .audio-row { grid-template-columns: 2.2rem 4.8rem 1fr 2.4rem; }
+.sound-pop { position: absolute; top: calc(3.4rem + var(--safe-t, 0px)); right: calc(0.6rem + var(--safe-r, 0px)); z-index: 40; width: min(360px, calc(100vw - 1.2rem)); padding: 0.8rem; border-radius: 14px; background: rgba(10,14,40,0.95); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-end; }

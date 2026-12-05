@@ -139,7 +139,7 @@ export function say(text: string, excite = 0.4, clips?: string[]): Promise<void>
   u.lang = chosen?.lang ?? 'en-GB';
   u.rate = 1.05 + excite * 0.35;
   u.pitch = 1.0 + excite * 0.25;
-  u.volume = 1;
+  u.volume = Math.min(1, audioSettings().voiceVol * audioSettings().masterVol / 0.8);
   speaking = true;
   duckMusic(true);
   return new Promise((resolve) => {

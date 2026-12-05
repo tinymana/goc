@@ -21,6 +21,10 @@
         {
           "tag": "fixed",
           "text": "The main menu scrolls on iPads and short windows, and its tiles are a little smaller so they fit."
+        },
+        {
+          "tag": "new",
+          "text": "Volume sliders in Options for all sound, music, effects and Barry, each with its own mute button. Tap the speaker button during a race to change them without leaving."
         }
       ]
     },
