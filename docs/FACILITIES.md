@@ -37,4 +37,4 @@ Welfare rules stay as they are. No upgrade lets a dog race or train more tired t
 
 ## Barry
 
-`upgradeBuilt` (2 lines) and `staffHired` (2 lines): 4 clips.
+`upgradeBuilt` (2 lines) and `staffHired` (2 lines): 4 clips, recorded Dec 5.
