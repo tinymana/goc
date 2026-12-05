@@ -122,7 +122,7 @@ export class RaceSession {
     const order = this.sim.currentOrder();
     const a = order[0], b = order[1];
     const remaining = this.setup.distance - a.s;
-    if (this.slowMoArmed && !a.finished && remaining < 7 && remaining > 0 && a.s - b.s < 0.9) {
+    if (this.slowMoArmed && !a.finished && remaining < 7 && remaining > 0 && a.s - b.s < 1.8) {
       this.slowMo = true;
       this.timeScale = 0.3;
     } else if (this.slowMo && (a.finished && b.finished)) {

@@ -787,7 +787,7 @@ export class RaceSim {
       this.finalized = true;
       const fin = this.currentOrder();
       const margin = fin[1].finishTime - fin[0].finishTime;
-      if (margin < 0.025) this.emit('photoFinish', fin[0].trap, fin[1].trap, margin);
+      if (margin < this.data.physics.photoFinishSeconds) this.emit('photoFinish', fin[0].trap, fin[1].trap, margin);
       const ratingRank = [...this.runners].sort((a, b) => b.rating - a.rating || a.trap - b.trap).findIndex((r) => r.trap === fin[0].trap);
       if (ratingRank >= 4) this.emit('upset', fin[0].trap, undefined, ratingRank + 1);
       const rec = this.data.tracks[this.setup.trackId].record[String(dist)];
@@ -845,7 +845,7 @@ export class RaceSim {
       distance: this.setup.distance,
       order: rows,
       winningTime: winner.finishTime,
-      photoFinish: rows.length > 1 && rows[1].behind < 0.025,
+      photoFinish: rows.length > 1 && rows[1].behind < P.photoFinishSeconds,
       leadChanges: this.leadChanges,
       events: [...this.events],
       inputLog: [...this.inputLog],

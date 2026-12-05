@@ -84,7 +84,7 @@ export class RaceRenderer {
     shadowGeo.rotateX(-Math.PI / 2);
     for (const e of [...setup.entries].sort((a, b) => a.trap - b.trap)) {
       const jacket = data.jackets[e.trap - 1];
-      const rig = createGreyhound(jacket, e.dog.coat);
+      const rig = createGreyhound(jacket, e.dog.coat, e.dog.look);
       this.scene.add(rig.root);
       const shadow = new THREE.Mesh(shadowGeo, shadowMat);
       shadow.renderOrder = 1;

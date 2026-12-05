@@ -57,7 +57,7 @@ for (let i = 0; i < races; i++) {
 const pct = (n: number) => `${((100 * n) / races).toFixed(1)}%`;
 console.log(`\n=== ${races} races · ${distance}m · quality ${quality} ===`);
 console.log(`Winning time  avg ${(totalWin / races).toFixed(2)}s  min ${minWin.toFixed(2)}  max ${maxWin.toFixed(2)}`);
-console.log(`Photo finishes (<0.025s) ${pct(photo)} · close (<2 lengths) ${pct(close)} · avg lead changes ${(leadChanges / races).toFixed(2)}`);
+console.log(`Photo finishes (<0.1s) ${pct(photo)} · close (<2 lengths) ${pct(close)} · avg lead changes ${(leadChanges / races).toFixed(2)}`);
 console.log(`First-bend leader wins ${pct(wireToWire)} · avg last-place margin ${(lastPlaceSpread / races).toFixed(2)}s`);
 console.log(`Per race: checks ${(checked / races).toFixed(2)} · bumps ${(bumps / races).toFixed(2)} · ran wide ${(wide / races).toFixed(2)} · late charges ${(lateCharges / races).toFixed(2)} · CPU bursts ${(burstsUsed / races).toFixed(2)}`);
 console.log(`Upsets (winner rated 5th+ by rating) ${pct(upsets)}`);

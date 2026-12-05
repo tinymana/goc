@@ -21,3 +21,6 @@ Format: date · decision · why · status. "Proposed" items need creative-direct
 | 15 | 2026-12-04 | Default greyhound is the CD-supplied **Realistic** Meshy model; Ornate kept as `?model=ornate`; rig fits moved to `greyhoundModels.json` | Better anatomy for "anatomically believable greyhounds"; data-driven fits make future models a data change | Done |
 | 16 | 2026-12-04 | Public website at `/` (game at `/play/`) with a `devnotes.json` feed, matching the studio's other game sites | CD request | Done |
 | 17 | 2026-12-04 | Breeding (Phase 3) and training mini-games (Phase 2) pulled forward, with a minimal local kennel save to support them | CD request; both need persistent dogs | In progress |
+| 18 | 2026-12-04 | Photo-finish replay and the PHOTO badge trigger at < 0.1s (was 0.025s / 0.05s); slow-mo at < 1.8m | CD request: close races should get a photo | Done |
+| 19 | 2026-12-04 | Race captions moved to a single lower-third strip with a queue and de-duplication | CD feedback: captions covered the race | Done |
+| 20 | 2026-12-04 | Coats are genetic (E, K, B, D, S, T loci + polygenes) and painted by a shader | CD request for robust colour and pattern breeding | Done |

@@ -44,6 +44,9 @@ export interface Greyhound {
   preferredSurface: SurfaceId;
   attributes: Attributes;
   hidden: HiddenAttributes;
+  /** Coat as expressed from genes (render uses this when present). */
+  look?: import('./genetics').CoatLook;
+  genome?: import('./genetics').Genome;
 }
 
 export type Controller = 'player' | 'cpu' | 'none';
@@ -124,7 +127,7 @@ export interface PhysicsData {
   wideDrift: { threshold: number; gain: number };
   bendAnticipation: number; formRange: number; kick: { from: number; need: number; gain: number }; bumpSpeedLoss: number; checkedThreshold: number;
   postFinishDecel: number; maxEffort: number; finishBufferSeconds: number;
-  secondsPerLength: number; trapSpacing: number; trapFirstOffset: number;
+  secondsPerLength: number; photoFinishSeconds: number; trapSpacing: number; trapFirstOffset: number;
 }
 
 export interface StyleData {

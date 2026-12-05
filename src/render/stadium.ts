@@ -268,9 +268,22 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
   disc.rotation.x = Math.PI / 2;
   disc.position.set(p.x, 4.4, p.z);
   group.add(disc);
-  const judge = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 2.4), new THREE.MeshLambertMaterial({ color: '#2a3a7a' }));
-  toWorld(g, g.finishS, -5, p);
-  judge.position.set(p.x, 1.6, p.z);
+  // Judges' box on the infield, set back from the rail: white walls, window band, red roof, on legs.
+  const judge = new THREE.Group();
+  const jWall = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 1.8), new THREE.MeshLambertMaterial({ color: '#eef0f6' }));
+  jWall.position.y = 2.6;
+  const jWin = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.6, 1.84), new THREE.MeshBasicMaterial({ color: '#1b2a4a' }));
+  jWin.position.y = 2.85;
+  const jRoof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 2.2), new THREE.MeshLambertMaterial({ color: '#d42a3a' }));
+  jRoof.position.y = 3.5;
+  judge.add(jWall, jWin, jRoof);
+  for (const [lx, lz] of [[-0.9, -0.7], [0.9, -0.7], [-0.9, 0.7], [0.9, 0.7]]) {
+    const legM = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 6), new THREE.MeshLambertMaterial({ color: '#9aa0b0' }));
+    legM.position.set(lx, 0.9, lz);
+    judge.add(legM);
+  }
+  toWorld(g, g.finishS, -9, p);
+  judge.position.set(p.x, 0, p.z);
   group.add(judge);
 
   // ---- grandstand along the home straight

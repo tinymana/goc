@@ -1,0 +1,55 @@
+{
+  "_doc": "Kennel, feeding, training and aging rules. One kennel day = monthsPerDay months of a dog's life. Curves are [ageMonths, factor] points, linearly interpolated.",
+  "kennelName": "Riverside Kennel",
+  "monthsPerDay": 0.5,
+  "capacity": 12,
+  "foundation": { "dogs": 2, "bitches": 2, "quality": [56, 64], "ageMonths": [24, 34], "developed": 0.8 },
+  "studBook": { "count": 6, "quality": [68, 78], "ageMonths": [46, 70], "developed": 0.92 },
+  "aging": {
+    "gainCurve": [[0, 0.45], [12, 0.85], [20, 1.0], [40, 1.0], [54, 0.55], [66, 0.2], [78, 0.0]],
+    "ceilingCurve": [[0, 1.0], [48, 1.0], [62, 0.92], [80, 0.8]],
+    "stages": [[0, "Puppy"], [12, "Young Prospect"], [20, "Developing Racer"], [30, "Prime Racer"], [54, "Veteran"]],
+    "trainMinMonths": 6,
+    "puppyExercises": ["recall", "swim"],
+    "raceMinMonths": 20,
+    "retireAdviceMonths": 66
+  },
+  "welfare": {
+    "maxFatigueToTrain": 80,
+    "maxFatigueToRace": 60,
+    "minConditionToRace": 50,
+    "restFatigueRecover": 45,
+    "fedConditionGain": 6,
+    "unfedConditionLoss": 10,
+    "waterConditionGain": 3,
+    "noWaterConditionLoss": 4,
+    "raceFatigue": 35,
+    "raceConditionLoss": 6
+  },
+  "mood": { "base": 60, "dailyDrift": 0.35, "petGain": 6, "trainingFactor": [0.8, 1.12] },
+  "tasteEffects": {
+    "2": { "label": "Loves it", "portion": 1.25, "mood": 15, "bond": 2 },
+    "1": { "label": "Likes it", "portion": 1.1, "mood": 8, "bond": 1 },
+    "0": { "label": "Eats it", "portion": 1.0, "mood": 0, "bond": 0 },
+    "-1": { "label": "Picks at it", "portion": 0.6, "mood": -8, "bond": 0 },
+    "-2": { "label": "Won't touch it", "portion": 0.25, "mood": -15, "bond": -1 }
+  },
+  "foods": [
+    { "id": "kennelMix", "name": "Kennel Mix", "flavor": "chicken", "blurb": "Balanced everyday kibble.", "condition": 6, "fatigue": 0, "focus": null, "focusMult": 1.0, "sessions": 0, "nutrition": 0.7 },
+    { "id": "sprintMix", "name": "Chicken & Rice Sprint Mix", "flavor": "chicken", "blurb": "Lean protein for speed work.", "condition": 5, "fatigue": 0, "focus": "speed", "focusMult": 1.25, "sessions": 3, "nutrition": 0.8 },
+    { "id": "powerBowl", "name": "Beef & Barley Power Bowl", "flavor": "beef", "blurb": "Dense energy for explosive starts.", "condition": 5, "fatigue": 0, "focus": "power", "focusMult": 1.25, "sessions": 3, "nutrition": 0.8 },
+    { "id": "staminaFeast", "name": "Salmon & Sweet Potato", "flavor": "fish", "blurb": "Slow-release fuel for staying power.", "condition": 6, "fatigue": -8, "focus": "stamina", "focusMult": 1.25, "sessions": 3, "nutrition": 0.9 },
+    { "id": "mindMeal", "name": "Lamb & Greens", "flavor": "lamb", "blurb": "Calm, focused training days.", "condition": 5, "fatigue": 0, "focus": "mind", "focusMult": 1.25, "sessions": 3, "nutrition": 0.8 },
+    { "id": "recoveryStew", "name": "Turkey & Pumpkin Recovery", "flavor": "turkey", "blurb": "Gentle on the stomach after hard days.", "condition": 10, "fatigue": -20, "focus": null, "focusMult": 1.0, "sessions": 0, "nutrition": 0.85 }
+  ],
+  "treat": { "id": "liverBiscuit", "name": "Liver Biscuit", "flavor": "liver", "perDay": 2, "bond": 1, "mood": 4 },
+  "grades": { "S": 1.0, "A": 0.8, "B": 0.6, "C": 0.4, "D": 0.2 },
+  "exercises": {
+    "trap": { "name": "Starting Traps", "blurb": "React to the trap opening.", "gains": { "trapReaction": 3, "acceleration": 1.2 }, "fatigue": 15, "focus": ["power", "speed"], "bond": 0, "condition": 0 },
+    "sprint": { "name": "Sprint Track", "blurb": "Hit every stride on the beat.", "gains": { "topSpeed": 2.6, "acceleration": 1.0 }, "fatigue": 20, "focus": ["speed", "power"], "bond": 0, "condition": 0 },
+    "corner": { "name": "Bend Work", "blurb": "Stop the needle on the apex.", "gains": { "cornering": 3, "agility": 1.4 }, "fatigue": 15, "focus": ["speed"], "bond": 0, "condition": 0 },
+    "endurance": { "name": "Endurance Run", "blurb": "Hold the pace in the band.", "gains": { "stamina": 3, "consistency": 0.8 }, "fatigue": 25, "focus": ["stamina"], "bond": 0, "condition": 0 },
+    "recall": { "name": "Recall Training", "blurb": "Repeat the whistle calls.", "gains": { "focus": 2.4, "raceIntelligence": 1.2, "confidence": 0.8 }, "fatigue": 8, "focus": ["mind"], "bond": 3, "condition": 0 },
+    "swim": { "name": "Hydro & Recovery", "blurb": "Easy, steady strokes. Don't rush.", "gains": { "recovery": 1.6, "stamina": 0.6 }, "fatigue": -25, "focus": ["stamina"], "bond": 1, "condition": 5 }
+  }
+}

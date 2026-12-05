@@ -2,6 +2,7 @@
 // generation of pedigreed dogs with the genetics engine; CPU fields keep using this.
 
 import { Rng } from './rng';
+import { expressCoat, randomGenome } from './genetics';
 import {
   ATTRIBUTE_KEYS, type Attributes, type CoatColor, type GameData, type Greyhound,
   type HiddenAttributes, type PersonalityId, type RaceEntry, type RaceSetup, type RunningStyleId, type SurfaceId,
@@ -72,21 +73,28 @@ export function generateGreyhound(rng: Rng, data: GameData, opts: GenerateOption
     maturityRate: Math.round(clamp(50 + rng.gauss() * 18, 1, 100)),
   };
 
-  const color = weighted(rng, COAT_WEIGHTS);
-  const pattern = color === 'brindle' ? 'brindle' : rng.chance(0.18) ? 'parti' : rng.chance(0.1) ? 'ticked' : 'solid';
+  // Legacy coat draws, kept only so the attribute stream (and race balance) is unchanged.
+  const legacyColor = weighted(rng, COAT_WEIGHTS);
+  if (legacyColor !== 'brindle') void (rng.chance(0.18) || rng.chance(0.1));
   const sex = rng.chance(0.5) ? 'dog' : 'bitch';
   const weightKg = Math.round((sex === 'dog' ? 32 : 28) + rng.gauss() * 2);
   const build = attributes.acceleration > attributes.stamina + 8 ? 'powerful' : attributes.stamina > attributes.acceleration + 8 ? 'lean' : 'standard';
   const distances = [280, 350, 480, 550, 660, 720, 900];
   const prefIdx = clamp(Math.round(2 + (attributes.stamina - attributes.acceleration) / 12 + rng.gauss() * 0.7), 0, 6);
   const surfaces: SurfaceId[] = ['fast', 'normal', 'slow', 'heavy'];
+  // Coat comes from a real genome. A forked stream keeps the attribute draws above unchanged.
+  const grng = rng.fork('genome');
+  const genome = randomGenome(grng, quality);
+  const look = expressCoat(genome, grng.int(0, 0x7fffffff));
 
   return {
     id: `gh_${rng.int(0, 0xffffff).toString(16).padStart(6, '0')}${rng.int(0, 0xffffff).toString(16).padStart(6, '0')}`,
     name: generateName(rng, data, used),
     sex,
     ageMonths: rng.int(20, 40),
-    coat: { color, pattern },
+    coat: { color: look.color, pattern: look.pattern },
+    look,
+    genome,
     physique: { weightKg, build },
     personality,
     runningStyle,

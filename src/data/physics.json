@@ -59,5 +59,6 @@
     "from": 0.7,
     "need": 1.0,
     "gain": 0.6
-  }
+  },
+  "photoFinishSeconds": 0.1
 }

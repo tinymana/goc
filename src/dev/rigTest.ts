@@ -3,6 +3,11 @@ import * as THREE from 'three';
 import gameData from '../data';
 import { createGreyhound, DEFAULT_MODEL, loadGreyhoundTemplate, poseGallop } from '../render/greyhoundModel';
 const q = new URLSearchParams(location.search);
+if (q.get('coats')) {
+  const { coatSheet } = await import('./coatSheet');
+  await coatSheet(q);
+  throw new Error('coat sheet done'); // stop the pose sheet below
+}
 const r = new THREE.WebGLRenderer({ antialias: true });
 r.setSize(innerWidth, innerHeight);
 r.outputColorSpace = THREE.SRGBColorSpace;

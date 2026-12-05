@@ -1,5 +1,5 @@
 {
-  "_doc": "Runtime rig fits for each supplied greyhound mesh. Model space: +z nose, +y up, +x = dog's left. joints are bone positions measured from the mesh (scripts in docs/ASSET_MANIFEST.md). restRotation corrects the sculpted pose (e.g. a turned head) after binding. regions drive skin weights; jacket bounds the torso cut. tint: 'multiply' tints the texture as-is (white base); 'desaturate' first normalises the texture to grey so any coat colour can be applied. tailRun = extra tail rotation (radians about x) at full gallop.",
+  "_doc": "Runtime rig fits for each supplied greyhound mesh. Model space: +z nose, +y up, +x = dog's left. joints are bone positions measured from the mesh (scripts in docs/ASSET_MANIFEST.md). restRotation corrects the sculpted pose (e.g. a turned head) after binding. regions drive skin weights; jacket bounds the torso cut. tint: 'multiply' tints the texture as-is (white base); 'desaturate' first normalises the texture to grey so any coat colour can be applied. tailRun = extra tail rotation (radians about x) at full gallop. coatRegions: where the coat shader places masks, chest/feet/tail white and the parti-coloured head (model units).",
   "default": "realistic",
   "models": {
     "realistic": {
@@ -190,7 +190,16 @@
           0.36
         ]
       },
-      "tailRun": 0.1
+      "tailRun": 0.1,
+      "coatRegions": {
+        "headY": 0.36,
+        "headZ": 0.52,
+        "noseZ": 0.95,
+        "feetY": -0.678,
+        "chestZ": 0.35,
+        "chestY": 0.2,
+        "tailZ": -0.72
+      }
     },
     "ornate": {
       "name": "Ornate Greyhound (Meshy)",
@@ -375,7 +384,16 @@
           0.38
         ]
       },
-      "tailRun": 0.75
+      "tailRun": 0.75,
+      "coatRegions": {
+        "headY": 0.42,
+        "headZ": 0.38,
+        "noseZ": 0.95,
+        "feetY": -0.745,
+        "chestZ": 0.1,
+        "chestY": 0.12,
+        "tailZ": -0.88
+      }
     }
   }
 }

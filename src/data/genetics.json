@@ -1,0 +1,213 @@
+{
+  "_doc": "Genetics tables. Coat loci follow real canine colour genetics as expressed in greyhounds. Frequencies are for foundation/CPU dogs. Performance traits are polygenic: `loci` loci per trait, alleles are integers in [-alleleMax, alleleMax], value = 50 + sum(alleles) * pointsPerAllele. See docs/BREEDING.md.",
+  "coat": {
+    "loci": {
+      "E": {
+        "alleles": [
+          "Em",
+          "E",
+          "e"
+        ],
+        "dominance": [
+          "Em",
+          "E",
+          "e"
+        ],
+        "freq": {
+          "Em": 0.1,
+          "E": 0.55,
+          "e": 0.35
+        }
+      },
+      "K": {
+        "alleles": [
+          "KB",
+          "kbr",
+          "ky"
+        ],
+        "dominance": [
+          "KB",
+          "kbr",
+          "ky"
+        ],
+        "freq": {
+          "KB": 0.34,
+          "kbr": 0.5,
+          "ky": 0.16
+        }
+      },
+      "B": {
+        "alleles": [
+          "B",
+          "b"
+        ],
+        "dominance": [
+          "B",
+          "b"
+        ],
+        "freq": {
+          "B": 0.9,
+          "b": 0.1
+        }
+      },
+      "D": {
+        "alleles": [
+          "D",
+          "d"
+        ],
+        "dominance": [
+          "D",
+          "d"
+        ],
+        "freq": {
+          "D": 0.68,
+          "d": 0.32
+        }
+      },
+      "S": {
+        "alleles": [
+          "S",
+          "si",
+          "sp",
+          "sw"
+        ],
+        "dominance": [
+          "S",
+          "si",
+          "sp",
+          "sw"
+        ],
+        "freq": {
+          "S": 0.52,
+          "si": 0.16,
+          "sp": 0.26,
+          "sw": 0.06
+        }
+      },
+      "T": {
+        "alleles": [
+          "T",
+          "t"
+        ],
+        "dominance": [
+          "T",
+          "t"
+        ],
+        "freq": {
+          "T": 0.15,
+          "t": 0.85
+        }
+      }
+    },
+    "whiteBySpotting": {
+      "S/S": 0.0,
+      "S/si": 0.06,
+      "S/sp": 0.1,
+      "S/sw": 0.14,
+      "si/si": 0.22,
+      "si/sp": 0.3,
+      "si/sw": 0.38,
+      "sp/sp": 0.58,
+      "sp/sw": 0.72,
+      "sw/sw": 0.88
+    },
+    "polygenes": {
+      "intensity": {
+        "loci": 4,
+        "_doc": "pheomelanin depth: cream/light fawn (low) to deep red (high)"
+      },
+      "brindleDensity": {
+        "loci": 3,
+        "_doc": "how much of a brindle is covered by dark stripes"
+      },
+      "whiteModifier": {
+        "loci": 3,
+        "_doc": "nudges white spotting up or down"
+      }
+    },
+    "colors": {
+      "black": "#1b1b1f",
+      "liver": "#5a3322",
+      "blue": "#5d6673",
+      "isabella": "#9a8a80",
+      "red": "#a4552b",
+      "fawn": "#d3a46a",
+      "cream": "#e8d2ad",
+      "blueFawn": "#b39a85",
+      "white": "#f2f0ea"
+    }
+  },
+  "performance": {
+    "loci": 10,
+    "alleleMax": 2,
+    "pointsPerAllele": 2.0,
+    "mutationRate": 0.005,
+    "sportChance": 0.03,
+    "sportSize": 10,
+    "birthNoise": 4,
+    "traits": [
+      "topSpeed",
+      "acceleration",
+      "trapReaction",
+      "stamina",
+      "cornering",
+      "agility",
+      "raceIntelligence",
+      "consistency",
+      "confidence",
+      "focus",
+      "recovery",
+      "competitiveTemperament",
+      "trafficTolerance",
+      "latePotential",
+      "trackAdaptability",
+      "maturityRate"
+    ]
+  },
+  "breeding": {
+    "minAgeMonths": 20,
+    "maxDamAgeMonths": 96,
+    "maxLittersPerDam": 3,
+    "damCooldownDays": 14,
+    "maxCoversPerSirePerDay": 2,
+    "minCondition": 60,
+    "coiWarn": 0.0625,
+    "coiBlock": 0.125,
+    "litterSize": {
+      "2": 35,
+      "3": 40,
+      "4": 20,
+      "5": 5
+    },
+    "inbreedingPenaltyPerCoi": 40,
+    "personalityInherit": {
+      "sire": 0.35,
+      "dam": 0.35,
+      "random": 0.3
+    },
+    "styleInherit": 0.35,
+    "pupAgeMonths": 2,
+    "pupStartFraction": 0.35,
+    "matureFraction": {
+      "base": 0.62,
+      "range": 0.14
+    },
+    "damNutritionBonus": 0.06
+  },
+  "taste": {
+    "_doc": "Food preference genes: two alleles per flavour, each like (+1), neutral (0) or dislike (-1). Preference = sum: +2 loves, +1 likes, 0 neutral, -1 dislikes, -2 hates. Inherited like every other locus.",
+    "flavors": [
+      "chicken",
+      "beef",
+      "fish",
+      "lamb",
+      "turkey",
+      "liver"
+    ],
+    "freq": {
+      "1": 0.3,
+      "0": 0.5,
+      "-1": 0.2
+    }
+  }
+}

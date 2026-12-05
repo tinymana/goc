@@ -44,7 +44,10 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
     return s;
   }, [setup]);
   const [hud, setHud] = useState<HudState | null>(null);
-  const [captions, setCaptions] = useState<Caption[]>([]);
+  const [caption, setCaption] = useState<Caption | null>(null);
+  const captionQueue = useRef<Caption[]>([]);
+  const captionTimer = useRef(0);
+  const recentText = useRef(new Map<string, number>());
   const [camera, setCamera] = useState<CameraMode>('broadcast');
   const [shot, setShot] = useState('');
   const [paused, setPaused] = useState(() => new URLSearchParams(location.search).get('hold') === '1');
@@ -117,7 +120,28 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
         sfx.playTrapsOpen();
       }
       const c = captionFor(e, setup, playerTrap);
-      if (c) setCaptions((prev) => [...prev.slice(-2), c]);
+      // Drop repeats of the same line within a few seconds.
+      if (c && (s.sim.time - (recentText.current.get(c.text) ?? -99)) > 5) {
+        recentText.current.set(c.text, s.sim.time);
+        const q = captionQueue.current;
+        q.push(c);
+        // Keep the strip current: if it backs up, drop older routine lines first.
+        while (q.length > 2) {
+          const i = q.findIndex((x) => x.tone !== 'hot');
+          q.splice(i >= 0 ? i : 0, 1);
+        }
+      }
+    }
+    // One caption on screen at a time, ~2.2 s each (quicker when more are waiting).
+    captionTimer.current -= dt;
+    if (captionTimer.current <= 0) {
+      const next = captionQueue.current.shift() ?? null;
+      if (next) {
+        setCaption(next);
+        captionTimer.current = captionQueue.current.length ? 1.4 : 2.2;
+      } else if (captionTimer.current < -0.6) {
+        setCaption(null);
+      }
     }
     // Finish flow: photo-finish replay when it is close, otherwise straight to results.
     if (s.phase === 'finished' && !finishHandled.current && s.result) {
@@ -125,7 +149,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
       const res = s.result;
       const mine = res.order.find((o) => o.trap === playerTrap)!;
       sfx.playFanfare(mine.position === 1);
-      if (res.order[1].behind < 0.05) {
+      if (res.photoFinish) {
         const tw = res.order[0].time;
         s.startReplay(tw - 1.4, tw + 0.5, 0.18, tw);
         setPhoto('rolling');
@@ -223,9 +247,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
           </ol>
 
           <div className="captions" aria-live="polite">
-            {captions.map((c) => (
-              <div key={c.id} className={`caption ${c.tone}`}>{c.text}</div>
-            ))}
+            {caption && <div key={caption.id} className={`caption ${caption.tone}`}>{caption.text}</div>}
           </div>
 
           {hud.phase === 'countdown' && hud.countdown > 0 && (

@@ -12,6 +12,8 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { CoatColor, CoatPattern, JacketData } from '../sim/types';
 
 import modelData from '../data/greyhoundModels.json';
+import type { CoatLook } from '../sim/genetics';
+import { applyCoat, type CoatRegions } from './coatShader';
 
 type V3 = [number, number, number];
 
@@ -33,6 +35,7 @@ export interface ModelSpec {
     body: [number, number];
   };
   jacket: { z: [number, number]; y: [number, number] };
+  coatRegions: CoatRegions;
 }
 
 export const MODELS = modelData.models as unknown as Record<string, ModelSpec>;
@@ -353,7 +356,7 @@ export async function loadGreyhoundTemplate(modelId: string, baseUrl: string): P
   templates.set(id, active);
 }
 
-export function createGreyhound(jacket: JacketData, coat: { color: CoatColor; pattern: CoatPattern }): GreyhoundRig {
+export function createGreyhound(jacket: JacketData | null, coat: { color: CoatColor; pattern: CoatPattern }, look?: CoatLook): GreyhoundRig {
   if (!active) throw new Error('Greyhound template not loaded');
   const { spec } = active;
   const group = SkeletonUtils.clone(active.group) as THREE.Group;
@@ -363,11 +366,16 @@ export function createGreyhound(jacket: JacketData, coat: { color: CoatColor; pa
   });
   const [body, jacketMesh] = meshes;
   const bodyMat = (body.material as THREE.MeshStandardMaterial).clone();
-  bodyMat.color.set(coat.pattern === 'parti' ? '#ffffff' : COAT_TINT[coat.color]);
+  if (look && spec.tint === 'desaturate') applyCoat(bodyMat, look, spec.coatRegions);
+  else bodyMat.color.set(coat.pattern === 'parti' ? '#ffffff' : COAT_TINT[coat.color]);
   body.material = bodyMat;
-  const jm = (jacketMesh.material as THREE.MeshStandardMaterial).clone();
-  jm.map = jacketTexture(jacket);
-  jacketMesh.material = jm;
+  if (jacket) {
+    const jm = (jacketMesh.material as THREE.MeshStandardMaterial).clone();
+    jm.map = jacketTexture(jacket);
+    jacketMesh.material = jm;
+  } else {
+    jacketMesh.visible = false; // kennel and breeding views show the bare coat
+  }
   const bones: Record<string, THREE.Bone> = {};
   group.traverse((o) => {
     if ((o as THREE.Bone).isBone) bones[o.name] = o as THREE.Bone;
