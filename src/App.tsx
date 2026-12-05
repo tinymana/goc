@@ -78,16 +78,20 @@ export default function App() {
   const [outcome, setOutcome] = useState<RaceOutcome | null>(null);
   const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
   const finishedKey = useRef<number | null>(null);
+  const [raceKey, setRaceKey] = useState(0);
+  const [kennelDogId, setKennelDogId] = useState<string | null>(null);
   // Music by screen (the online screen picks its own: lobby, race, results).
   useEffect(() => {
     const ctx: Partial<Record<Screen, MusicContext>> = {
       title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results', setup: 'kennel', calendar: 'kennel', market: 'kennel', careers: 'menu',
     };
-    const m = ctx[screen];
+    let m = ctx[screen];
+    // The Pharaoh's Cup gets its own music on its race card and under its races.
+    const cup = kennelDogId ? findDog(kennel.getState(), kennelDogId)?.champ?.id === 'pharaohsCup' : false;
+    if (cup && m === 'card') m = 'pharaoh';
+    if (cup && m === 'race') m = 'pharaohRace';
     if (m) playMusic(m);
-  }, [screen]);
-  const [raceKey, setRaceKey] = useState(0);
-  const [kennelDogId, setKennelDogId] = useState<string | null>(null);
+  }, [screen, kennelDogId]);
   const [focusDog, setFocusDog] = useState<string | null>(null);
 
   const kf = useMemo(() => (kennelDogId ? kennelField(fieldSeed, kennelDogId, simOnly, venue) : null), [fieldSeed, kennelDogId, simOnly, screen, venue]);
