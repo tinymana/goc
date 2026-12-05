@@ -41,5 +41,5 @@ The CD picked an ElevenLabs voice for each recurring character (`src/data/npcVoi
 
 Extra voiced moments: the Prince replies to your answer ("I do not haggle", "The limousine is waiting"), and Zizi protests when the stewards catch her.
 
-Record with `npx tsx scripts/npcRecorder.ts > record-npcs.command` (116 clips, about 2,900 credits). Import with `node scripts/importAnnouncer.mjs <zip> --voice npc`. The visitors stay silent until their clips exist.
+Record with `npx tsx scripts/npcRecorder.ts > record-npcs.command` (116 clips, about 2,900 credits). Import with `node scripts/importAnnouncer.mjs <zip> --voice npc`. All 116 were recorded and imported on Dec 5 2026 (`public/voice/npc`, 2 MB).
 
