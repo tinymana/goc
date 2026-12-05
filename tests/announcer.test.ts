@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import A from '../src/data/announcer.json';
 import { Announcer } from '../src/game/announcer';
@@ -66,14 +67,12 @@ describe('the announcer', () => {
 
   it('the recording plan fits the ElevenLabs budget, one clip per number for lines that name a dog', () => {
     const clips = allClips();
-    const credits = clips.reduce((t, c) => t + recordingText(c).length, 0);
-    expect(credits).toBeLessThan(27000); // CD's whole balance is 30k
     expect(new Set(clips.map((c) => c.id)).size).toBe(clips.length);
     expect(clips.filter((c) => c.id.startsWith('winner-0-')).length).toBe(8);
     for (const c of clips) expect(c.text).not.toMatch(/\{|\}/);
   });
 
-  it('with recordings, Hank only says lines he has recorded', () => {
+  it('with recordings, Barry only says lines he has recorded', () => {
     const setup = generateRaceSetup(8, gameData, {});
     const rec = new Set(allClips().filter((c) => !c.id.startsWith('fastBreak-0')).map((c) => c.id));
     const ann = new Announcer(setup, null, rec);
@@ -122,7 +121,19 @@ describe('the announcer', () => {
     expect(ids.has(`greyhoundLore-${A.lines.greyhoundLore.length - 1}`)).toBe(true);
     expect(ids.has(`rareCoats-${A.lines.rareCoats.length - 1}`)).toBe(true);
     expect(ids.has('channelFav-0-8')).toBe(true);
-    const credits = allClips().reduce((t, c) => t + recordingText(c).length, 0);
-    expect(credits).toBeLessThan(27000); // CD's whole balance is 30k: leave room for retakes
+  });
+
+  it('every recorded clip belongs to the plan, and what is left to record fits the CD\'s remaining credits', () => {
+    const plan = allClips();
+    const ids = new Set(plan.map((c) => c.id));
+    const m = JSON.parse(readFileSync('public/voice/announcer/manifest.json', 'utf8')) as { clips: string[]; v: Record<string, string> };
+    for (const id of m.clips) {
+      expect(ids.has(id), id).toBe(true);
+      expect(existsSync(`public/voice/announcer/${id}.mp3`), id).toBe(true);
+      expect(m.v[id]).toMatch(/^[0-9a-f]{6}$/);
+    }
+    const done = new Set(m.clips);
+    const toRecord = plan.filter((c) => !done.has(c.id)).reduce((t, c) => t + recordingText(c).length, 0);
+    expect(toRecord).toBeLessThan(23000); // 24k left after the first two sessions: keep room for retakes
   });
 });

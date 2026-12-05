@@ -25,17 +25,17 @@
 - **Now:** the device's own text-to-speech (Web Speech API), free and offline. Quality varies by device (Apple devices sound best). Options → Announcer voice turns it off.
 - **Recorded:** once his clips are imported, he plays them and stays quiet on any line he hasn't recorded.
 
-### Recording the announcer (ElevenLabs, about 28,300 credits)
+### Recording the announcer (ElevenLabs)
 
 The plan records the first N lines of each category (`voice.voiced`; now every line that names at most one dog), each once per trap number when it names a dog, plus the running-order pieces ("the five leads," / "from the two," / "and the one third."). Each line is preceded by the category's audio tag (`voice.tags`, e.g. `[shouting]`), which Eleven v4 uses for delivery.
 
 ```bash
-npx tsx scripts/announcerRecorder.ts --dry                        # 408 clips, ~26,000 credits
-npx tsx scripts/announcerRecorder.ts > record-announcer.command   # send to the CD's Mac, double-click
-node scripts/importAnnouncer.mjs goc-announcer-voices.zip         # trims, levels, 64 kbps mono -> public/voice/announcer + manifest
+npx tsx scripts/announcerRecorder.ts --dry                        # the plan: clips and credits
+npx tsx scripts/announcerRecorder.ts --skip-recorded > record-announcer.command   # only clips not yet in the game; send to the CD's Mac, double-click
+node scripts/importAnnouncer.mjs <folder|zip>                     # trims, levels, 64 kbps mono -> public/voice/announcer + manifest (with a hash per clip, so retakes reach phones)
 npx tsx scripts/announcerRecorder.ts --only winner-0-3,winner-1-5 > retake.command   # retakes
 ```
 
-Budget: the CD's whole balance is 30,000 credits (Dec 5). The plan trims race calls to the best 1–3 lines per moment (×8 numbers) and spends the rest on stories, the parade and situational calls: 408 clips, ~26,000 credits, leaving ~4,000 for retakes. A test keeps it under 27,000.
+**Recorded (Dec 5, 2026):** two sessions on the CD's Mac, 640 clips (38,623 characters), all imported: every race call ×8 numbers, the parade, the stories, the situational calls and the Race Channel. 19 MB of 64 kbps mono. The CD had 24,000 credits left afterwards. A test checks every recorded clip belongs to the plan and that whatever is still unrecorded fits the remaining credits (under 23,000, room for retakes).
 
 To add a line: add it to the category in `announcer.json` (a voiced line must not use `{b}`, `{gap}` or places), raise that category's `voiced` count if it should be recorded, and record just the new clips with `--only`.

@@ -17,7 +17,7 @@ Everything the game needs as an authored asset, with what is shipping now. "Plac
 | Cutscene art (18 images) | **Supplied by CD** | `public/cutscenes/<id>.webp` (1600px) and `<id>-sm.webp` (800px, phones); sources `assets/cutscenes/source/*.jpg` | winner, finish (win), duel (close win), photo (photo finish), breeding, trainer (welcome), retirement; race loading rotates traps, intraps, off, bend, turn, sunset, palms, skyline, duel, pack, crowd. `vista` is spare (title screen candidate). |
 | Sound effects, ambience | Placeholder WebAudio synthesis | `audio/sfx.ts` | |
 | Music | **Supplied by CD** (10 themes, "Intro Menu 1–9" and "1 (II)") | `public/music/theme-*.mp3` (112 kbps, -16 LUFS; originals kept by the CD) | Playlists per screen in `src/data/music.json` |
-| Announcer voice | Device text-to-speech (placeholder) → the announcer's ElevenLabs clips (ARENA 50's stadium PA voice) | `public/voice/announcer/*.mp3` + `manifest.json` (after recording) | docs/ANNOUNCER.md |
+| Announcer voice | **Final:** Barry Barker, 640 ElevenLabs Eleven v4 clips (CD's voice `a7I9d1Ry5iJrFlEm3pZG`, recorded Dec 5 2026); device text-to-speech only for lines not yet recorded | `public/voice/announcer/*.mp3` + `manifest.json` | docs/ANNOUNCER.md |
 | Coat patterns | Procedural shader (brindle, white spotting, mask, ticking) | `render/coatShader.ts` | Replace or augment with authored coat masks per pattern (1024², R=white, G=brindle, B=mask) |
 | Menu tile icons, food icons, mini-game art | Placeholder emoji | `ui/MainMenu.tsx`, `ui/KennelScreen.tsx`, `ui/MiniGames.tsx` | Replace with `ui/menu_icons.svg`, food bowl art, trap/track/pool illustrations |
 

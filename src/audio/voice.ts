@@ -40,16 +40,18 @@ if (synth) {
 let recorded: Set<string> | null = null;
 let manifestTried = false;
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
-const clipUrl = (id: string) => `${import.meta.env.BASE_URL}voice/announcer/${id}.mp3`;
+let versions: Record<string, string> = {};
+const clipUrl = (id: string) => `${import.meta.env.BASE_URL}voice/announcer/${id}.mp3${versions[id] ? `?v=${versions[id]}` : ''}`;
 
 export async function loadRecordings(): Promise<Set<string> | null> {
   if (manifestTried) return recorded;
   manifestTried = true;
   try {
-    const r = await fetch(`${import.meta.env.BASE_URL}voice/announcer/manifest.json`);
+    const r = await fetch(`${import.meta.env.BASE_URL}voice/announcer/manifest.json`, { cache: 'no-cache' });
     if (r.ok) {
-      const m = (await r.json()) as { clips: string[] };
+      const m = (await r.json()) as { clips: string[]; v?: Record<string, string> };
       if (m.clips?.length) recorded = new Set(m.clips);
+      versions = m.v ?? {};
     }
   } catch {
     /* no recordings yet */

@@ -2,6 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.7.2",
+      "date": "2026-12-05",
+      "title": "Barry's real voice",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Barry Barker now speaks with his own voice: 640 recorded lines, from the traps flying open to the photo finish, every runner called by number. Switch on Announcer Voice in Options."
+        },
+        {
+          "tag": "improved",
+          "text": "His parade, stories, rare-coat sightings and the Race Channel are all recorded too, so the commentary sounds the same on every phone."
+        }
+      ]
+    },
+    {
       "version": "0.7.1",
       "date": "2026-12-05",
       "title": "Barry's stories",
