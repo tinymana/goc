@@ -6,8 +6,8 @@
   "colours": ["", "Red", "Blue", "White", "Black", "Orange", "Yellow", "Green", "Pink"],
   "mentions": ["the {num}", "the {num}", "number {num}", "the {colour}", "the {colour}, the {num},"],
   "voice": {
-    "_doc": "Recording plan for ElevenLabs (scripts/announcerRecorder.ts). A British voice: default ElevenLabs 'George'; the recorder asks, so any Voice Library voice can be used. Audio tags direct Eleven v4's delivery and count as characters.",
-    "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+    "_doc": "Recording plan for ElevenLabs (scripts/announcerRecorder.ts). A British voice chosen by the CD (Dec 5); the recorder asks, so another voice ID can be pasted for a take. Audio tags direct Eleven v4's delivery and count as characters.",
+    "voiceId": "a7I9d1Ry5iJrFlEm3pZG",
     "model": "eleven_v4",
     "clipMentions": ["the {num}", "number {num}", "the {colour}"],
     "voiced": {
