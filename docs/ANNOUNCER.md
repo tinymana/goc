@@ -1,6 +1,6 @@
 # The track announcer
 
-**Barry** (placeholder name, pending CD approval), the voice of Palm Valley, with a **British voice**, the sound of classic greyhound commentary (CD, Dec 5 2026). Voice `a7I9d1Ry5iJrFlEm3pZG` (the CD's pick, Dec 5), Eleven v4. The recorder asks for a voice ID (Enter keeps this one) and remembers the choice for retakes.
+**Barry Barker** (named by the CD, Dec 5), the voice of Palm Valley, with a **British voice**, the sound of classic greyhound commentary (CD, Dec 5 2026). Voice `a7I9d1Ry5iJrFlEm3pZG` (the CD's pick, Dec 5), Eleven v4. The recorder asks for a voice ID (Enter keeps this one) and remembers the choice for retakes.
 
 **Personality:** loud, warm, over-caffeinated, superstitious (lucky socks that don't match), forever losing his hot dog, a mum (Maureen) who texts him mid-race, and a feud with Harold the mechanical hare ("never been caught, very smug about it"). Family-friendly; he never talks about betting odds or money.
 
