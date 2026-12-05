@@ -4,7 +4,7 @@ import { calendarOf } from '../game/racing';
 import { Crest } from './Crest';
 import { AudioPanel } from './AudioPanel';
 
-export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers' | 'hall' | 'facilities';
+export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers' | 'hall' | 'facilities' | 'rivals';
 
 const TILES: { id: MenuTarget | 'options'; label: string; icon: string; soon?: string }[] = [
   { id: 'race', label: 'RACE NOW', icon: '🏁' },
@@ -18,7 +18,7 @@ const TILES: { id: MenuTarget | 'options'; label: string; icon: string; soon?: s
   { id: 'rankings', label: 'RANKINGS', icon: '🏆' },
   { id: 'facilities', label: 'UPGRADES & STAFF', icon: '🏗️' },
   { id: 'hall', label: 'HALL OF FAME', icon: '⭐' },
-  { id: 'options', label: 'OPTIONS', icon: '⚙️' },
+  { id: 'rivals', label: 'RIVALS', icon: '🥊' },
 ];
 
 export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onTitle: () => void }) {
@@ -28,6 +28,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
     <div className="screen menu-screen">
       <header className="menu-top">
         <img className="menu-logo" src={`${import.meta.env.BASE_URL}brand/logo.webp`} alt="Greyhound Owners Club" onClick={onTitle} />
+        <button className="menu-gear" aria-label="Options" title="Options" onClick={() => setOptions(true)}>⚙️</button>
         <div className="kennel-badge" role="button" tabIndex={0} title="Careers" onClick={() => onGo('careers')}>
           {k.owner ? <Crest owner={k.owner} size={34} /> : <span className="badge-emblem">🐾</span>}
           <div>

@@ -21,6 +21,8 @@ Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 ~~grades Maiden → Grade 1 with promotion and relegation~~ ✅ · ~~championships~~ ✅ (Puppy Cup, Silver Collar, Veterans' Stakes, Derby; docs/RACING.md) · ~~voiced commentary~~ ✅ (Barry Barker) ·
 ~~Three distinct tracks (Emerald Park, Neon Sands, Crown Park)~~ ✅ · ~~distances~~ ✅ (four per track; 350/660 didn't fit the geometry, docs/TRACKS.md) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.
 
+Also done Dec 5: ~~rival owners~~ ✅ (docs/RIVALS.md) · ~~championships at the new raceways~~ ✅ · ~~mythic coats~~ ✅.
+
 ## Phase 5 — Online Multiplayer *(first slice pulled forward, 5 Dec 2026, CD request)*
 ~~Supabase auth and persistence~~ ✅ (initials + flag + 4-digit PIN; kennel saved online) · ~~eight-player rooms (public matchmaking, private join codes)~~ ✅ · ~~CPU fill~~ ✅ · ~~server-authoritative sim (same `RaceSim`)~~ ✅ (the stewards replay every race) · ~~spectator mode~~ ✅ · ~~reconnect handling~~ ✅ (host hand-over, rejoin after reload) · ~~leaderboards~~ ✅ (owners, dogs, fastest times) · idempotent rewards (with the economy) · server-owned kennels (see DECISIONS #29).
 

@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gameData from '../data';
 import type { Call } from '../game/announcer';
 import { BarryBubble, barry } from './BarryBubble';
+import { kennel } from '../game/kennel';
+import { rivalOfEntry } from '../game/rivals';
+import { Crest } from './Crest';
 import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
 import { TrapChip } from './format';
@@ -43,9 +46,13 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
   const pers = gameData.personalities[mine.dog.personality];
   // Barry's parade: he introduces whichever runner you're looking at.
   const [call, setCall] = useState<Call | null>(null);
+  const firstLook = useRef<number | null>(null);
   useEffect(() => {
     const t = performance.now() / 1000;
-    setCall(barry().parade(playerTrap, mine.dog.runningStyle, t));
+    const k = kennel.getState();
+    const rivalsHere = setup.entries.some((e) => rivalOfEntry(k, e.dog.id));
+    setCall(rivalsHere && firstLook.current !== setup.seed ? barry().line('rivalInField', t) : barry().parade(playerTrap, mine.dog.runningStyle, t));
+    firstLook.current = setup.seed;
   }, [playerTrap, setup.seed]);
   return (
     <div className="screen card-screen">
@@ -92,7 +99,12 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
                   {e.dog.look && <CoatSwatch look={e.dog.look} size={22} />}
                   <div className="runner-name">
                     <strong>{e.dog.name}</strong>
-                    <span>{st.name} · {gameData.personalities[e.dog.personality].name}</span>
+                    {(() => {
+                      const rv = rivalOfEntry(kennel.getState(), e.dog.id);
+                      return rv
+                        ? <span className="rival-tag"><Crest owner={rv.rival} size={12} /> RIVAL · {rv.rival.kennel}{rv.dog.vsYou.ahead + rv.dog.vsYou.behind ? ` · you ${rv.dog.vsYou.behind}-${rv.dog.vsYou.ahead}` : ''}</span>
+                        : <span>{st.name} · {gameData.personalities[e.dog.personality].name}</span>;
+                    })()}
                   </div>
                   <Stars rating={overallRating(a)} />
                 </div>

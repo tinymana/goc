@@ -9,6 +9,7 @@ import K from '../data/kennel.json';
 import gameData from '../data';
 import { generateRaceSetup } from '../sim/generate';
 import type { RaceSetup } from '../sim/types';
+import { injectRivals } from './rivals';
 import { effAge, findDog, rating, recordRace, toGreyhound, type KennelDog, type KennelState } from './kennel';
 
 export type GradeId = 'maiden' | 'g4' | 'g3' | 'g2' | 'g1';
@@ -129,6 +130,7 @@ export function kennelField(seed: number, s: KennelState, dogId: string, simOnly
   }
   best.dog = dog;
   best.controller = simOnly ? 'cpu' : 'player';
+  injectRivals(s, setup, best.trap, race);
   return { setup, trap: best.trap, race };
 }
 

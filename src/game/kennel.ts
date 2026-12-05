@@ -17,6 +17,7 @@ import {
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
 import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
 import { induct } from './hall';
+import { rivalsOf, type Honour, type Rival } from './rivals';
 import { capacityOf, conditionBonusOf, hasStaff, keepMaxOf, recoveryMultOf, trainingMultOf, type FacilityId, type StaffId } from './facilities';
 import type { Attributes, Greyhound, PersonalityId, RunningStyleId, SurfaceId } from '../sim/types';
 
@@ -119,6 +120,9 @@ export interface KennelState {
   facilities?: Partial<Record<FacilityId, number>>;
   /** Staff on the payroll. */
   staff?: StaffId[];
+  /** Rival owners (game/rivals.ts) and who won each championship each season. */
+  rivals?: Rival[];
+  honours?: Honour[];
 }
 
 export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string }
@@ -277,6 +281,7 @@ export function createKennel(seed = randomSeed()): KennelState {
     s.studs.push(d);
     register(s, d);
   }
+  rivalsOf(s);
   return s;
 }
 
@@ -309,6 +314,7 @@ export function createStarterKennel(seed = randomSeed()): KennelState {
     offer.push(d);
   }
   s.starterOffer = offer;
+  rivalsOf(s);
   return s;
 }
 
@@ -356,6 +362,7 @@ export function migrateKennel(s: KennelState): KennelState {
   }
   // Legends who retired before the Hall of Fame existed go straight in.
   for (const d of s.dogs) induct(d, s.day, seasonNo(s.day));
+  rivalsOf(s);
   return s;
 }
 
