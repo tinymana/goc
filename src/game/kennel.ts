@@ -131,6 +131,8 @@ export interface KennelState {
   honours?: Honour[];
   /** Paddock encounters (game/encounters.ts). */
   encounters?: EncounterState;
+  /** Track records broken in this career (game/records.ts), by "track:distance". */
+  trackRecords?: Record<string, import('./records').TrackRecord>;
 }
 
 export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string; /** Portrait from the CD's atlas (ui/Face.tsx). */ face?: number }

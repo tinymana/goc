@@ -806,7 +806,7 @@ export class RaceSim {
       if (margin < this.data.physics.photoFinishSeconds) this.emit('photoFinish', fin[0].trap, fin[1].trap, margin);
       const ratingRank = [...this.runners].sort((a, b) => b.rating - a.rating || a.trap - b.trap).findIndex((r) => r.trap === fin[0].trap);
       if (ratingRank >= 4) this.emit('upset', fin[0].trap, undefined, ratingRank + 1);
-      const rec = this.data.tracks[this.setup.trackId].record[String(dist)];
+      const rec = this.setup.record ?? this.data.tracks[this.setup.trackId].record[String(dist)];
       if (rec && fin[0].finishTime < rec) this.emit('record', fin[0].trap, undefined, fin[0].finishTime);
     }
   }
