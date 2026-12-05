@@ -1,5 +1,5 @@
 {
-  "_doc": "The CD's themes (public/music/theme-*.mp3, loudness-matched at -16 LUFS). Each screen context plays its playlist in order, moving to the next track when one ends. Swap ids between lists to taste. 'volume' is that context's music level (the race keeps the music under the crowd and the announcer).",
+  "_doc": "The CD's themes (public/music/theme-*.mp3, loudness-matched at -16 LUFS). Each screen context plays its playlist in order, moving to the next track when one ends. Swap ids between lists to taste. 'volume' is that context's music level (the race keeps the music under the crowd and the announcer). 'pharaoh' plays on Pharaoh's Cup race cards and 'pharaohRace' under its races (same playlist, race level) until its own score arrives (docs/MUSIC.md).",
   "tracks": {
     "1": "Intro Menu 1", "1-2": "Intro Menu 1 (II)", "2": "Intro Menu 2", "3": "Intro Menu 3", "4": "Intro Menu 4",
     "5": "Intro Menu 5", "6": "Intro Menu 6", "7": "Intro Menu 7", "8": "Intro Menu 8", "9": "Intro Menu 9"
@@ -11,7 +11,9 @@
     "online":  { "playlist": ["6", "4", "9"], "volume": 0.75 },
     "card":    { "playlist": ["5", "9", "8"], "volume": 0.8 },
     "race":    { "playlist": ["8", "5", "9"], "volume": 0.32 },
-    "results": { "playlist": ["4", "1-2", "6"], "volume": 0.75 }
+    "results": { "playlist": ["4", "1-2", "6"], "volume": 0.75 },
+    "pharaoh": { "playlist": ["1", "9"], "volume": 0.85 },
+    "pharaohRace": { "playlist": ["1", "9"], "volume": 0.32 }
   },
   "crossfadeSeconds": 1.4,
   "duckUnderVoice": 0.45
