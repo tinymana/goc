@@ -452,3 +452,68 @@ kbd { font-family: var(--display); font-size: 0.7em; padding: 0.1em 0.45em; bord
   .menu-logo { width: 86vw; }
   .parents { grid-template-columns: 1fr; }
 }
+
+/* ---------------------------------------------------------------- online (multiplayer) */
+.online-screen { overflow-y: auto; }
+.online-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; padding: 1rem calc(1rem + var(--safe-r, 0px)) calc(1rem + var(--safe-b, 0px)) calc(1rem + var(--safe-l, 0px)); align-items: start; }
+.online-body.center { display: flex; justify-content: center; }
+.online-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 0.75rem; padding: 1.1rem; border-radius: 16px; background: linear-gradient(180deg, rgba(24,32,80,0.95), rgba(10,14,40,0.95)); border: 1px solid rgba(255,255,255,0.16); }
+.online-card h2 { margin: 0; font-family: var(--display); font-style: italic; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
+.seg button { padding: 0.6rem; font-family: var(--display); font-style: italic; font-size: 0.8rem; background: rgba(10,14,40,0.8); color: rgba(255,255,255,0.6); border: 0; }
+.seg button.on { background: linear-gradient(180deg, #2a7fd0, #154a8a); color: #fff; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; }
+.field > span { font-family: var(--display); font-size: 0.65rem; letter-spacing: 0.12em; color: var(--cyan); }
+.field input, .field select { font: inherit; font-size: 1rem; padding: 0.65rem 0.75rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(5,8,28,0.9); color: #fff; }
+.pinpad { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.pin-dots { display: flex; gap: 0.6rem; }
+.pin-dots span { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5); }
+.pin-dots span.on { background: var(--gold); border-color: var(--gold); }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 3.6rem); gap: 0.4rem; }
+.pin-keys button { height: 2.9rem; border-radius: 10px; font-family: var(--display); font-size: 1.15rem; background: linear-gradient(180deg, #2a3366, #141a44); border: 1px solid rgba(255,255,255,0.2); color: #fff; }
+.pin-keys button:active { transform: scale(0.95); }
+.lobby-main { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+.dog-strip.inline { padding: 0; flex-wrap: wrap; }
+.dog-chip small { color: var(--gold); font-style: normal; }
+.lobby-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.lobby-actions .btn-start.big { grid-column: 1 / -1; font-size: 1.25rem; padding: 1rem; }
+.join-pin { display: flex; gap: 0.8rem; align-items: center; padding: 0.8rem; border-radius: 14px; background: rgba(10,14,40,0.75); border: 1px solid rgba(255,255,255,0.14); }
+.join-pin .pin-keys { grid-template-columns: repeat(3, 2.8rem); }
+.join-pin .pin-keys button { height: 2.3rem; font-size: 0.95rem; }
+.join-btns { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+.lobby-side { display: flex; flex-direction: column; gap: 0.6rem; }
+.lobby-side h3 { margin: 0.2rem 0 0; font-family: var(--display); font-style: italic; font-size: 0.9rem; }
+.pub-room { padding: 0.7rem 0.8rem; border-radius: 12px; background: linear-gradient(180deg, rgba(24,32,80,0.9), rgba(10,14,40,0.9)); border: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 0.35rem; }
+.pub-top { display: flex; justify-content: space-between; font-family: var(--display); font-style: italic; font-size: 0.8rem; }
+.pub-top b { color: var(--gold); }
+.pub-owners { font-size: 0.75rem; color: rgba(255,255,255,0.75); }
+.pub-btns { display: flex; gap: 0.4rem; justify-content: flex-end; }
+.seats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.seat { display: flex; align-items: center; gap: 0.6rem; min-height: 3.4rem; padding: 0.5rem 0.7rem; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.22); background: rgba(10,14,40,0.55); }
+.seat.taken { border-style: solid; background: linear-gradient(180deg, rgba(24,32,80,0.95), rgba(10,14,40,0.95)); }
+.seat.me { border-color: var(--cyan); box-shadow: 0 0 12px rgba(70,200,255,0.35); }
+.seat-flag { font-size: 1.5rem; }
+.seat-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.seat-main b { font-family: var(--display); font-style: italic; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-main span { font-size: 0.72rem; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; overflow: hidden; }
+.seat-empty { font-family: var(--display); font-size: 0.62rem; letter-spacing: 0.1em; color: rgba(255,255,255,0.35); }
+.dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: rgba(255,255,255,0.2); flex: none; }
+.dot.on { background: #4be36a; box-shadow: 0 0 6px #4be36a; }
+.room-side { display: flex; flex-direction: column; gap: 0.7rem; }
+.pin-big { color: var(--gold); -webkit-text-fill-color: var(--gold); letter-spacing: 0.12em; }
+.online-tag { position: absolute; top: calc(0.6rem + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; font-family: var(--display); font-size: 0.6rem; letter-spacing: 0.14em; padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(0,0,0,0.55); border: 1px solid rgba(75,227,106,0.6); color: #8ff0a4; }
+.badge.ok { background: #1f9a43; }
+.badge.pending { background: rgba(255,255,255,0.18); }
+.owner-tag { color: var(--cyan); font-weight: 400; }
+@media (max-width: 760px) {
+  .online-body { grid-template-columns: 1fr; }
+  .lobby-actions { grid-template-columns: 1fr; }
+  .seats { grid-template-columns: 1fr; }
+  .seat { min-height: 2.8rem; }
+}
+.private-box { display: flex; flex-direction: column; gap: 0.6rem; justify-content: space-between; padding: 0.9rem; border-radius: 14px; background: rgba(10,14,40,0.75); border: 1px solid rgba(255,255,255,0.14); }
+.private-box h3 { margin: 0; font-family: var(--display); font-style: italic; font-size: 0.9rem; }
+tr.me .owner-tag { color: inherit; opacity: 0.75; }
+@media (max-width: 760px) {
+  .online-tag { left: auto; right: 0.6rem; transform: none; top: calc(5.4rem + var(--safe-t, 0px)); font-size: 0.5rem; }
+}

@@ -2,6 +2,33 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.5",
+      "date": "2026-12-05",
+      "title": "Multiplayer: race up to 8 owners",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Multiplayer is open from the main menu. Create an owner with a name, your flag and a 4-digit PIN; your kennel is saved online and follows you to any device."
+        },
+        {
+          "tag": "new",
+          "text": "Quick Race: jump into the next public race with your own dog. It goes off 40 seconds after the first owner arrives, and empty traps get CPU dogs so you never wait for a full field."
+        },
+        {
+          "tag": "new",
+          "text": "Private rooms: open a room, share its 4-digit PIN, and up to 8 friends race their dogs against each other."
+        },
+        {
+          "tag": "new",
+          "text": "Watch any race as a spectator, even one already running."
+        },
+        {
+          "tag": "new",
+          "text": "Every online race is checked by the stewards: the server reruns it from everyone's button presses, and your dog's record only counts the official result."
+        }
+      ]
+    },
+    {
       "version": "0.4",
       "date": "2026-12-04",
       "title": "Your kennel: breed, feed, train",

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "GREYHOUND OWNERS CLUB \u2014 Tiny Mana Studios. Phase 1 racing prototype.",
+  "description": "GREYHOUND OWNERS CLUB — Tiny Mana Studios. Phase 1 racing prototype.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/assembleSite.mjs",
@@ -16,6 +16,7 @@
     "server:bundle": "node scripts/bundleServer.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

@@ -16,6 +16,10 @@ interface Props {
   simOnly: boolean;
   onFinished: (r: RaceResult) => void;
   onQuit: () => void;
+  /** Online race: the session is driven by the room's clock (no pausing). */
+  externalSession?: RaceSession;
+  spectating?: boolean;
+  onlineLabel?: string;
 }
 
 interface HudState {
@@ -31,8 +35,10 @@ interface HudState {
 
 const CAMERA_CYCLE: CameraMode[] = ['broadcast', 'side', 'elevated', 'trackside', 'player', 'leader'];
 
-export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: Props) {
+export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, externalSession, spectating, onlineLabel }: Props) {
+  const online = !!externalSession;
   const session = useMemo(() => {
+    if (externalSession) return externalSession;
     const s = new RaceSession(setup, gameData);
     // Dev hook: ?ff=seconds fast-forwards the race (for screenshots and tests).
     const ff = Number(new URLSearchParams(location.search).get('ff') ?? 0);
@@ -42,7 +48,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
       for (let t = 0; t < ff; t += 0.05) s.advance(0.05);
     }
     return s;
-  }, [setup]);
+  }, [setup, externalSession]);
   const [hud, setHud] = useState<HudState | null>(null);
   const [caption, setCaption] = useState<Caption | null>(null);
   const captionQueue = useRef<Caption[]>([]);
@@ -88,7 +94,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
       else if (['x', 'k', 'arrowdown'].includes(k)) press('settle');
       else if (['c', 'l', ' ', 'arrowup'].includes(k)) { e.preventDefault(); press('burst'); }
       else if (k === 'v') setCamera((c) => CAMERA_CYCLE[(CAMERA_CYCLE.indexOf(c) + 1) % CAMERA_CYCLE.length]);
-      else if (k === 'p' || k === 'escape') {
+      else if ((k === 'p' || k === 'escape') && !online) {
         setPaused((p) => !p);
         setMenuOpen((m) => !m);
       }
@@ -217,6 +223,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
         />
       </div>
       {loading && <div className="loading">LOADING PALM VALLEY…</div>}
+      {onlineLabel && <div className="online-tag">{onlineLabel}</div>}
 
       {hud && (
         <>
@@ -282,7 +289,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
                 />
               </div>
             ) : (
-              <div className="sim-only-tag">SIMULATION ONLY</div>
+              <div className="sim-only-tag">{spectating ? 'SPECTATING' : 'SIMULATION ONLY'}</div>
             )}
           </div>
         </>
@@ -292,7 +299,11 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit }: P
         <button className="btn-ghost small" onClick={() => setCamera((c) => CAMERA_CYCLE[(CAMERA_CYCLE.indexOf(c) + 1) % CAMERA_CYCLE.length])}>
           🎥 {CAMERA_LABELS[camera]}{camera === 'broadcast' && shot ? ` · ${shot}` : ''}
         </button>
-        <button className="btn-ghost small" onClick={() => { setPaused((p) => !p); setMenuOpen((m) => !m); }}>{paused ? '▶' : '❚❚'}</button>
+        {online ? (
+          <button className="btn-ghost small" onClick={() => { if (confirm('Leave this race? Your dog runs on without you.')) onQuit(); }}>✕</button>
+        ) : (
+          <button className="btn-ghost small" onClick={() => { setPaused((p) => !p); setMenuOpen((m) => !m); }}>{paused ? '▶' : '❚❚'}</button>
+        )}
       </div>
       {paused && menuOpen && !freezeOnly && (
         <div className="pause">

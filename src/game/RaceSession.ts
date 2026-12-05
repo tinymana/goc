@@ -17,8 +17,8 @@ export class RaceSession {
   readonly playerTrap: number | null;
   phase: SessionPhase = 'countdown';
   countdown = 0;
-  private acc = 0;
-  private history: Float32Array[] = [];
+  protected acc = 0;
+  protected history: Float32Array[] = [];
   private interp: Float32Array;
   timeScale = 1;
   result: RaceResult | null = null;
@@ -39,7 +39,7 @@ export class RaceSession {
     this.history.push(this.capture());
   }
 
-  private capture(): Float32Array {
+  protected capture(): Float32Array {
     const out = new Float32Array(this.sim.runners.length * SNAP_STRIDE);
     this.sim.runners.forEach((r, i) => {
       const o = i * SNAP_STRIDE;
@@ -51,6 +51,13 @@ export class RaceSession {
     });
     return out;
   }
+
+  /** Highest tick the sim may reach now (null = no limit; online races override). */
+  protected tickLimit(): number | null {
+    return null;
+  }
+  /** Called just before each tick is simulated (online races apply confirmed inputs here). */
+  protected beforeStep(_tick: number): void {}
 
   input(action: RaceAction): void {
     if (this.phase !== 'racing' || !this.playerTrap) return;
@@ -87,11 +94,17 @@ export class RaceSession {
       this.updateSlowMo();
       this.acc += dt * this.timeScale;
       const step = this.sim.dt;
-      while (this.acc >= step && !this.sim.isComplete()) {
+      // Online races (NetRaceSession): never run past the tick the race's clock has confirmed,
+      // and catch up quickly when behind.
+      const limit = this.tickLimit();
+      if (limit !== null && limit - this.sim.tick > 18) this.acc += step * Math.min(6, (limit - this.sim.tick - 18) / 6);
+      while (this.acc >= step && !this.sim.isComplete() && (limit === null || this.sim.tick < limit)) {
+        this.beforeStep(this.sim.tick);
         this.sim.step();
         this.history.push(this.capture());
         this.acc -= step;
       }
+      if (limit !== null && this.sim.tick >= limit) this.acc = Math.min(this.acc, step);
       if (this.sim.isComplete()) this.acc = Math.min(this.acc, step);
       if (this.phase === 'racing' && this.sim.allFinished()) {
         this.phase = 'finished';

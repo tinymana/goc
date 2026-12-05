@@ -14,15 +14,21 @@ interface Props {
   cardLabel: string;
   canRematch: boolean;
   kennelNote: string | null;
+  /** Online race: owners by trap, and whether the stewards' replay matched this phone (null = checking). */
+  online?: boolean;
+  owners?: { ownerId: string; ownerName: string; trap: number }[];
+  verified?: boolean | null;
 }
 
-export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote }: Props) {
-  const mine = result.order.find((o) => o.trap === playerTrap)!;
+export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote, online, owners, verified }: Props) {
+  const ownerOf = (trap: number) => owners?.find((o) => o.trap === trap)?.ownerName;
+  const mine = result.order.find((o) => o.trap === playerTrap) ?? result.order[0];
   const winner = result.order[0];
   const winnerEntry = setup.entries.find((e) => e.trap === winner.trap)!;
   const record = result.events.some((e) => e.kind === 'record');
   const upset = result.events.some((e) => e.kind === 'upset');
-  const headline = mine.position === 1 ? 'YOU WIN!' : mine.position <= 3 ? `${ordinal(mine.position)} PLACE` : `${ordinal(mine.position)}`;
+  const watching = online && !owners?.some((o) => o.trap === playerTrap);
+  const headline = watching ? `${ownerOf(result.order[0].trap) ?? 'CPU'} WINS` : mine.position === 1 ? 'YOU WIN!' : mine.position <= 3 ? `${ordinal(mine.position)} PLACE` : `${ordinal(mine.position)}`;
   return (
     <div className="screen results-screen">
       <div className={`results-hero ${mine.position === 1 ? 'win' : ''}`}>
@@ -38,6 +44,9 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
           {upset && <span className="badge">UPSET</span>}
           {record && <span className="badge gold">TRACK RECORD</span>}
           {result.leadChanges > 1 && <span className="badge">{result.leadChanges} LEAD CHANGES</span>}
+          {online && verified === true && <span className="badge ok">✓ VERIFIED BY THE STEWARDS</span>}
+          {online && verified === null && <span className="badge pending">CHECKING WITH THE STEWARDS…</span>}
+          {online && verified === false && <span className="badge gold">OFFICIAL RESULT FROM THE STEWARDS</span>}
         </div>
       </div>
       <table className="results-table">
@@ -49,7 +58,7 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
             <tr key={r.trap} className={r.trap === playerTrap ? 'me' : ''}>
               <td>{ordinal(r.position)}</td>
               <td><TrapChip trap={r.trap} /></td>
-              <td>{r.name}</td>
+              <td>{r.name}{ownerOf(r.trap) && <small className="owner-tag"> · {ownerOf(r.trap)}</small>}</td>
               <td>{r.time.toFixed(2)}</td>
               <td>{r.position === 1 ? '—' : marginLabel(r.lengths)}</td>
               <td className="hide-sm">{(r.topSpeed * 3.6).toFixed(1)} km/h</td>
@@ -59,10 +68,10 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
       </table>
       {kennelNote && <p className="fine kennel-note">{kennelNote}</p>}
       <div className="results-actions">
-        {canRematch && <button className="btn-start" onClick={onRematch}>RACE AGAIN ▶</button>}
-        {canRematch && <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>}
+        {canRematch && <button className="btn-start" onClick={onRematch}>{online ? 'QUICK RACE AGAIN ▶' : 'RACE AGAIN ▶'}</button>}
+        {canRematch && !online && <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>}
         <button className={canRematch ? 'btn-ghost' : 'btn-start'} onClick={onCard}>{cardLabel}</button>
-        {canRematch && <button className="btn-ghost" onClick={onNewField}>NEW FIELD</button>}
+        {canRematch && !online && <button className="btn-ghost" onClick={onNewField}>NEW FIELD</button>}
         <button className="btn-ghost" onClick={onMenu}>MENU</button>
       </div>
     </div>

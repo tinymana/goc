@@ -49,7 +49,11 @@ export function buildRoomSetup(seed: number, runners: RoomRunner[], data: GameDa
   const dogs: Greyhound[] = [...humans.map((h) => h.dog), ...cpu.entries.slice(0, MAX_OWNERS - humans.length).map((e) => e.dog)];
   const ordered = seedTraps(dogs, data, rng);
   const owner = new Map(humans.map((h) => [h.dog.id, h]));
-  const entries: RaceEntry[] = ordered.map((dog, i) => ({ trap: i + 1, dog, controller: owner.has(dog.id) ? 'player' : 'cpu' }));
+  const entries: RaceEntry[] = ordered.map((dog, i) => {
+    const d = owner.has(dog.id) ? dog : { ...dog };
+    delete d.genome; // genes don't race; keep the field small for every phone
+    return { trap: i + 1, dog: d, controller: owner.has(dog.id) ? 'player' : 'cpu' };
+  });
   const seats = entries.filter((e) => owner.has(e.dog.id)).map((e) => ({ ownerId: owner.get(e.dog.id)!.ownerId, ownerName: owner.get(e.dog.id)!.ownerName, trap: e.trap }));
   return { setup: { seed, trackId, distance, surface: cpu.surface, entries }, seats };
 }

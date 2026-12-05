@@ -1,7 +1,7 @@
 # Architecture
 
 ## Stack
-TypeScript · React 19 (menus/HUD) · Three.js (3D) · Vite · Vitest · static hosting (GitHub Pages workflow included) · PWA (manifest + service worker). Supabase is planned for Phase 5 (the studio's `tiny-mana-studios` org) and is not used yet.
+TypeScript · React 19 (menus/HUD) · Three.js (3D) · Vite · Vitest · static hosting (GitHub Pages workflow included) · PWA (manifest + service worker). Supabase (the studio's shared `tiny-mana-jams` project, schema `goc`) for online owners, kennel saves and multiplayer rooms.
 
 ## Module map
 
@@ -24,6 +24,14 @@ src/
     RaceSession.ts  sim <-> renderer glue: countdown, fixed-step accumulator,
                     snapshot history, interpolation, slow-mo, replays
     captions.ts     event -> broadcast caption
+    kennel.ts       local kennel store (localStorage) and kennel rules
+  net/          Online play (Phase 5 slice)
+    config.ts       Supabase URL + publishable key
+    account.ts      owner sign-up/sign-in, session, `api()` to the edge function, kennel sync
+    transport.ts    Realtime broadcast + presence channel per room; MemoryHub for tests
+    NetRaceSession.ts  lockstep race session (host clock, confirmed inputs, host hand-over)
+    mock.ts         ?net=mock in-browser stand-in server for UI testing
+  server/entry.ts  what the edge function bundles from the sim (buildRoomSetup, runRace…)
   audio/sfx.ts  WebAudio placeholder sound
   ui/           React screens (Title, RaceCard, RaceScreen/HUD, Results)
 scripts/        Headless balance tools (sim:batch, sim:controls)
@@ -39,6 +47,16 @@ docs/           Design docs (this folder)
   - Every runner reads the **previous tick's snapshot** of the others, so update order cannot bias a race.
 - **Inputs:** player inputs are queued and applied at the start of the next tick, then logged as `{tick, trap, action}`. CPU-owner decisions are derived from sim state inside the step and are *not* logged, because replays re-derive them.
 - **Server-authoritative ready:** Phase 5 runs the same `RaceSim` on the server (Node/Deno edge function). Clients send only `{tick, action}`; the server validates, simulates and awards. The client never submits results or balances.
+
+## Multiplayer
+Up to 8 owners race their own kennel dogs together; empty traps get CPU dogs at the humans' average rating.
+
+- **Accounts.** Owner name (unique), nationality and a 4-digit PIN (bcrypt; 5 wrong tries lock the name for 10 minutes). The edge function issues its own session token. The kennel save is pushed online 2.5s after any change and pulled on sign-in, so it follows the owner to any device.
+- **Rooms.** *Quick Race* joins the next public race (or opens one that goes off in 40s). *Private rooms* get a random 4-digit PIN; the host starts them. Anyone can join a room as a spectator, also mid-race.
+- **Server.** One Supabase edge function, `goc` (Deno). It builds the field from the owners' dogs (`buildRoomSetup`: seeded CPU fill, racing-office trap seeding), so every phone gets the identical `RaceSetup`. Deployed as a one-line stub that imports `supabase/functions/goc/index.ts` from a pinned commit on GitHub; the race engine is bundled into `sim.js` by `npm run server:bundle`.
+- **Lockstep race.** Every phone runs the same deterministic sim. The host keeps the race clock; owners send button presses to the host, which stamps each one 6 ticks (~100ms) ahead and broadcasts "confirmed up to tick N, plus these inputs" 20 times a second (and the full list every second, so late spectators catch up). No phone simulates past the confirmed tick. If the host goes silent for 2.5s, the connected owner with the lowest id takes over the clock. A phone only accepts a press for the trap that owner was seated in.
+- **The stewards.** At the finish each phone submits the confirmed input log. The server sanitises it (only human traps, valid actions), replays the race with `runRace` and stores the official result once (`races.room_id` primary key; later submissions get the stored copy). The phone compares hashes and shows *Verified by the stewards*; the kennel record is credited from the official result, once per room.
+- **Testing.** `tests/net.test.ts` races three owners and a spectator over an in-memory hub (identical hashes, impersonation rejected, host drop at tick 600). `?screen=online&net=mock` runs the whole UI against an in-browser stand-in server.
 
 ## Rendering
 - One `WebGLRenderer`, ACES tone mapping, hemisphere + two directional lights, no shadow maps (blob shadows instead) for mobile.
@@ -57,6 +75,8 @@ All balance values live in `src/data/*.json`, and none are hardcoded in logic. T
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Cross-engine float determinism (Safari JSC vs V8) for multiplayer | Desync / disputed results | Sim restricted to IEEE-exact ops; server is authoritative anyway; add a cross-browser hash test in CI (Playwright WebKit) before Phase 5 |
+| Kennels are still client-authoritative | A modified client could upload an inflated dog | The field builder clamps every stat to 1–100 and the server replays every race; move kennel rules server-side with the economy (DECISIONS #29) |
+| Realtime message limits on the shared project | Laggy races if many rooms run at once | 20 msgs/s per race host; watch the tiny-mana-jams usage; split to a dedicated project if it grows |
 | Runtime auto-rig quality on future models | Bad deformation | Joint table is per-model data; Phase 6 should replace it with an authored rig and gallop clip (see ASSET_MANIFEST) |
 | Mobile GPU performance | <30 FPS on low-end phones | Measured budget is low; next step is on-device profiling (iPhone/iPad); fallbacks: lower pixel ratio, fewer crowd instances |
 | Bundle size (~950KB JS, 260KB gzip, mostly Three.js) | Slower first load | Code-split the race view; tree-shake Three imports in Phase 6 |

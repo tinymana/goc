@@ -29,3 +29,9 @@ Format: date · decision · why · status. "Proposed" items need creative-direct
 | 23 | 2026-12-04 | Kennel saved in localStorage until Supabase (Phase 5); one kennel day = half a month | Needed for persistent dogs now | Done |
 | 24 | 2026-12-04 | "Raise to racing age" shortcut for pups until the career calendar exists | Lets breeding be played end to end today | Proposed (temporary) |
 | 25 | 2026-12-04 | Racing a kennel dog draws a CPU field at its rating and seeds it into its style's trap | Fair, readable races before the grading system | Done |
+| 26 | 2026-12-05 | Online multiplayer first slice (Phase 5) pulled forward: PIN rooms, public Quick Race lobby, spectators | CD request: "up to 8 racers can partake in their career with others"; CD chose this slice | Done |
+| 27 | 2026-12-05 | Runs on the studio's shared Supabase project `tiny-mana-jams` in its own `goc` schema, through one edge function | CD choice; no new paid project | Done |
+| 28 | 2026-12-05 | Lockstep races (host clock, inputs stamped ~100ms ahead, host hand-over) with a server replay as the official result | Deterministic sim makes this cheap and fair; the server never trusts a phone's result | Done |
+| 29 | 2026-12-05 | Kennels stay client-authoritative (synced online, stats clamped) until the economy exists | Moving every kennel rule server-side is its own milestone; nothing of value can be won yet | Known risk |
+| 30 | 2026-12-05 | Public races go off on a timer (40s after the first owner); empty traps are CPU dogs at the owners' average rating | Nobody waits for a full field, like the cabinet | Proposed (mechanic) |
+| 31 | 2026-12-05 | Online accounts are owner name + nationality + 4-digit PIN, no email | Quick to start on a phone, like the studio's other jams; PINs are hashed and rate-limited | Proposed |

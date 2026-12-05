@@ -67,6 +67,8 @@ export interface KennelState {
   dogs: KennelDog[];
   studs: KennelDog[];
   registry: Registry;
+  /** Online races already credited to dogs' records (no double rewards). */
+  creditedRooms?: string[];
 }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
@@ -347,8 +349,14 @@ export function raceBlock(d: KennelDog): string | null {
   return null;
 }
 
-export function recordRace(s: KennelState, id: string, position: number, time: number): void {
-  const d = findDog(s, id)!;
+export function recordRace(s: KennelState, id: string, position: number, time: number, roomId?: string): void {
+  if (roomId) {
+    s.creditedRooms ??= [];
+    if (s.creditedRooms.includes(roomId)) return;
+    s.creditedRooms = [...s.creditedRooms.slice(-199), roomId];
+  }
+  const d = findDog(s, id);
+  if (!d) return;
   d.record.starts++;
   if (position === 1) d.record.wins++;
   if (position === 2) d.record.seconds++;
@@ -481,7 +489,14 @@ class KennelStore {
     return out;
   }
   reset(): void {
-    this.update((s) => Object.assign(s, createKennel()));
+    this.replace(createKennel());
+  }
+  /** Swap in a whole kennel (e.g. the owner's cloud copy). */
+  replace(next: KennelState): void {
+    this.update((s) => {
+      for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
+      Object.assign(s, structuredClone(next));
+    });
   }
 }
 
