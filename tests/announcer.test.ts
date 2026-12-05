@@ -151,4 +151,18 @@ describe('the announcer', () => {
       expect(c.clips?.[0]).toMatch(new RegExp(`^${m}-\\d+$`));
     }
   });
+
+  it('welcomes you to each raceway by name (and falls back to his usual intros until those are recorded)', () => {
+    const setup = { ...generateRaceSetup(3, gameData, {}), trackId: 'neonSands' };
+    const a = new Announcer(setup, null, null);
+    a.update(0, 'countdown', 3.6, [], { backStraight: false, homeStraight: false }, 0);
+    expect(a.next(0)!.say).toMatch(/Neon Sands/);
+    const rec = new Set(allClips().filter((c) => !c.id.startsWith('intro_')).map((c) => c.id));
+    const b = new Announcer(setup, null, rec);
+    b.update(0, 'countdown', 3.6, [], { backStraight: false, homeStraight: false }, 0);
+    const say = b.next(0)!.say;
+    expect(A.lines.intro).toContain(say);
+    expect(say).not.toMatch(/Palm Valley/);
+  });
 });
+

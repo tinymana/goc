@@ -37,4 +37,4 @@ So choosing the right race for your dog is part of the game: the race card marks
 
 ## Barry
 
-Barry calls every raceway. Away from Palm Valley he skips race calls that name it ("They're off and running at Palm Valley!"); his Palm Valley stories stay. Lines of his own for the other raceways would need recording.
+Barry calls every raceway. Away from Palm Valley he skips race calls that name it ("They're off and running at Palm Valley!"); his Palm Valley stories stay. Each other raceway has its own welcome (two lines) and a local remark for quiet moments (`intro_<trackId>`, `lull_<trackId>` in announcer.json; 9 clips, ~1,015 credits, written Dec 5). Until they're recorded he uses his usual intros there.
