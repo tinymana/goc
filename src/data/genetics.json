@@ -174,10 +174,10 @@
     "coiWarn": 0.0625,
     "coiBlock": 0.125,
     "litterSize": {
-      "2": 35,
-      "3": 40,
-      "4": 20,
-      "5": 5
+      "3": 25,
+      "4": 35,
+      "5": 28,
+      "6": 12
     },
     "inbreedingPenaltyPerCoi": 40,
     "personalityInherit": {
@@ -192,7 +192,13 @@
       "base": 0.62,
       "range": 0.14
     },
-    "damNutritionBonus": 0.06
+    "damNutritionBonus": 0.06,
+    "form": {
+      "_doc": "Breeding form (0..1, from the parents' race prestige and exotic-food bloom) gives each pup extra genetic draws: the litter keeps the best of up to 1 + maxExtraDraws combinations, so a pup can only ever carry genes its parents actually have. It can also add one pup.",
+      "maxExtraDraws": 3,
+      "extraPupChance": 0.5,
+      "maxLitter": 6
+    }
   },
   "taste": {
     "_doc": "Food preference genes: two alleles per flavour, each like (+1), neutral (0) or dislike (-1). Preference = sum: +2 loves, +1 likes, 0 neutral, -1 dislikes, -2 hates. Inherited like every other locus.",
@@ -209,5 +215,13 @@
       "0": 0.5,
       "-1": 0.2
     }
+  },
+  "longevity": {
+    "_doc": "Longevity polygene, separate from the performance traits (own random stream, so older saves and race fields are unchanged). 50 = average lifespan.",
+    "loci": 8,
+    "alleleMax": 2,
+    "pointsPerAllele": 2.5,
+    "birthNoise": 5,
+    "mutationRate": 0.005
   }
 }

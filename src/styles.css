@@ -534,3 +534,64 @@ tr.me .owner-tag { color: inherit; opacity: 0.75; }
 .rank-table b { font-family: var(--display); font-style: italic; letter-spacing: 0.04em; }
 .rank-dog { display: inline-flex; align-items: center; gap: 0.35rem; }
 @media (max-width: 760px) { .hide-sm { display: none; } }
+
+/* ---------------------------------------------------------------- cutscenes */
+.cutscene { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #000; cursor: pointer; animation: cs-in 0.45s ease-out; -webkit-tap-highlight-color: transparent; }
+@keyframes cs-in { from { opacity: 0; } to { opacity: 1; } }
+.cutscene-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.cutscene-art.drift-in { animation: cs-drift-in 9s ease-out both; }
+.cutscene-art.drift-left { animation: cs-drift-left 9s ease-out both; }
+.cutscene-art.drift-right { animation: cs-drift-right 9s ease-out both; }
+@keyframes cs-drift-in { from { transform: scale(1.14); } to { transform: scale(1.02); } }
+@keyframes cs-drift-left { from { transform: scale(1.12) translateX(3%); } to { transform: scale(1.06) translateX(-2%); } }
+@keyframes cs-drift-right { from { transform: scale(1.12) translateX(-3%); } to { transform: scale(1.06) translateX(2%); } }
+.cutscene-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 30%, transparent 55%, rgba(4,6,24,0.92) 100%); }
+.cutscene-caption { position: absolute; left: 0; right: 0; bottom: calc(2.2rem + var(--safe-b, 0px)); padding: 0 1.4rem; text-align: center; }
+.cutscene-caption .kicker { animation: cs-up 0.6s 0.15s ease-out both; }
+.cutscene-caption h2 { margin: 0.2rem 0 0.4rem; font-family: var(--display); font-style: italic; font-size: clamp(1.6rem, 5.5vw, 3.4rem); line-height: 1.05; background: linear-gradient(180deg, #fff 0%, #ffe9a8 55%, #e0a020 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.6)); animation: cs-up 0.6s 0.25s ease-out both; }
+.cutscene-caption p { margin: 0.15rem auto; max-width: 44rem; font-size: clamp(0.85rem, 2.2vw, 1.05rem); color: rgba(255,255,255,0.9); text-shadow: 0 1px 3px #000; animation: cs-up 0.6s ease-out both; }
+@keyframes cs-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.cutscene-skip { position: absolute; right: calc(1rem + var(--safe-r, 0px)); top: calc(0.9rem + var(--safe-t)); font-family: var(--display); font-size: 0.6rem; letter-spacing: 0.14em; padding: 0.35rem 0.7rem; border-radius: 999px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.25); opacity: 0; transition: opacity 0.4s; }
+.cutscene-skip.on { opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) { .cutscene-art { animation: none !important; } }
+.loading.cs-loading { padding: 0; overflow: hidden; background: #000; }
+.cs-loading-text { position: absolute; left: 0; right: 0; bottom: calc(2.5rem + var(--safe-b, 0px)); text-align: center; display: flex; flex-direction: column; gap: 0.3rem; }
+.cs-loading-text b { font-family: var(--display); font-style: italic; font-size: clamp(1rem, 3vw, 1.6rem); letter-spacing: 0.04em; animation: cs-pulse 1.6s ease-in-out infinite; }
+@keyframes cs-pulse { 50% { opacity: 0.55; } }
+
+/* ---------------------------------------------------------------- credits, breeding form, litters, auction */
+.header-side { display: flex; align-items: center; gap: 0.5rem; }
+.credits { font-family: var(--display); font-style: italic; font-size: 0.85rem; color: var(--gold); padding: 0.35rem 0.7rem; border-radius: 999px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,200,60,0.45); white-space: nowrap; }
+.litter-banner { display: block; width: calc(100% - 2rem); margin: 0.6rem 1rem 0; padding: 0.7rem 1rem; border-radius: 12px; border: 1px solid var(--gold); background: linear-gradient(90deg, rgba(120,80,0,0.7), rgba(40,30,0,0.6)); color: #fff; font-family: var(--display); font-style: italic; text-align: left; animation: cs-pulse 2s ease-in-out infinite; }
+.form-panel { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.4rem; }
+.form-row { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0.1rem 0.5rem; align-items: center; font-size: 0.7rem; }
+.form-row > span { font-family: var(--display); letter-spacing: 0.06em; color: var(--cyan); }
+.form-row small { grid-column: 2; color: rgba(255,255,255,0.6); }
+.form-bar { height: 0.5rem; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.form-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e0a020, #ffe066); }
+.form-bar.bloom i { background: linear-gradient(90deg, #d0408a, #ff9ad5); }
+.pup { position: relative; }
+.pup.keep { border-color: #4be36a !important; box-shadow: 0 0 14px rgba(75,227,106,0.45); }
+.pup-tag { display: block; width: fit-content; margin-bottom: 0.15rem; font-family: var(--display); font-size: 0.55rem; letter-spacing: 0.1em; padding: 0.15rem 0.4rem; border-radius: 6px; background: rgba(255,255,255,0.12); }
+.pup.keep .pup-tag { background: #1f9a43; }
+.auction-card { text-align: center; }
+.auction-card h2 { display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.auction-price { font-family: var(--display); font-style: italic; font-size: clamp(2rem, 8vw, 3.2rem); color: var(--gold); display: flex; flex-direction: column; align-items: center; line-height: 1.1; margin: 0.4rem 0; transition: transform 0.2s; }
+.auction-price small { font-family: var(--body); font-style: normal; font-size: 0.8rem; color: rgba(255,255,255,0.8); }
+.auction-price.sold { transform: scale(1.08); }
+.bids { list-style: none; margin: 0 auto 0.5rem; padding: 0; max-width: 22rem; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.78rem; }
+.bids li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0.6rem; border-radius: 8px; background: rgba(255,255,255,0.06); opacity: 0.7; }
+.bids li.top { opacity: 1; background: rgba(255,200,60,0.18); }
+.sold-stamp { display: inline-block; font-family: var(--display); font-style: italic; font-size: 1.6rem; color: #ff5a5a; border: 3px solid #ff5a5a; padding: 0.1rem 0.9rem; border-radius: 8px; transform: rotate(-8deg); animation: stamp 0.35s cubic-bezier(.2,1.6,.4,1) both; margin-bottom: 0.4rem; }
+@keyframes stamp { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+.exotic-head { margin: 0.9rem 0 0.1rem; font-family: var(--display); font-style: italic; }
+.exotic-head small { color: var(--gold); font-style: normal; margin-left: 0.4rem; }
+.food.exotic { cursor: default; border-color: rgba(255,200,60,0.35); }
+.exotic-btns { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
+.sold-stamp { display: block; width: fit-content; align-self: center; margin: 0 auto 0.5rem; }
+.pup b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .food.exotic { flex-wrap: wrap; }
+  .food.exotic .food-main { flex: 1 1 60%; }
+  .exotic-btns { flex-basis: 100%; }
+}

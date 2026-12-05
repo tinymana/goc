@@ -1,5 +1,6 @@
 // Kennel state and rules: your dogs, the stud book, feeding (with inherited
-// tastes), daily care, aging, training gains, breeding and race records.
+// tastes), daily care, aging (with inherited longevity), training gains,
+// breeding (form, litters to choose from, pup auctions), purses and records.
 // Pure functions over a plain JSON state, plus a small localStorage store.
 // Food supports training goals and condition; it never adds stats directly.
 
@@ -8,8 +9,8 @@ import K from '../data/kennel.json';
 import gameData from '../data';
 import { generateName } from '../sim/generate';
 import {
-  breedLitter, checkEligibility, coefficientOfInbreeding, deriveStyle, developedAttributes, expressCoat, expressPotentials,
-  overallPotential, randomGenome, tasteProfile, type CoatLook, type Eligibility, type Flavor, type Genome, type PerfTrait,
+  breedLitter, checkEligibility, coefficientOfInbreeding, deriveStyle, developedAttributes, ensureLife, expressCoat, expressLongevity,
+  expressPotentials, overallPotential, randomGenome, tasteProfile, type CoatLook, type Eligibility, type Flavor, type Genome, type PerfTrait,
   type Potentials, type Registry,
 } from '../sim/genetics';
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
@@ -20,6 +21,7 @@ export type Trainable = (typeof TRAINABLE)[number];
 export type ExerciseId = keyof typeof K.exercises;
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D';
 export type FoodId = (typeof K.foods)[number]['id'];
+export type ExoticId = (typeof K.exoticFoods)[number]['id'];
 
 export interface KennelDog {
   id: string;
@@ -52,7 +54,17 @@ export interface KennelDog {
   litters: number;
   lastLitterDay: number | null;
   covers: { day: number; n: number };
-  record: { starts: number; wins: number; seconds: number; thirds: number; bestTime: number | null };
+  record: { starts: number; wins: number; seconds: number; thirds: number; bestTime: number | null; onlineWins?: number; earnings?: number };
+  /** Inherited longevity, 1..100 (50 = average). Hidden until the dog reaches veteran age. */
+  longevity: number;
+  /** Months this dog's decline is moved later (+) or earlier (-): genes, birth luck, and how it ages. */
+  lifeShift: number;
+  /** The once-in-a-life "ages gracefully / showing its years" roll has happened. */
+  agedRoll?: 'graceful' | 'wear' | 'none';
+  /** In bloom from an exotic meal: level 0..1 on `day`, fading over K.bloom.days. */
+  bloom?: { day: number; level: number; food: string } | null;
+  /** Championship titles (Phase 4 adds the championships). */
+  titles?: string[];
   trainingLog: { day: number; exercise: ExerciseId; grade: Grade; gains: Partial<Record<Trainable, number>> }[];
   status: 'active' | 'retired' | 'rehomed';
   origin: 'foundation' | 'bred' | 'stud';
@@ -69,7 +81,26 @@ export interface KennelState {
   registry: Registry;
   /** Online races already credited to dogs' records (no double rewards). */
   creditedRooms?: string[];
+  /** Fictional currency ("credits" is a placeholder name). */
+  credits: number;
+  /** Exotic foods in stock. */
+  pantry: Partial<Record<ExoticId, number>>;
+  /** A litter waiting for you to choose which pups to keep. */
+  litter: PendingLitter | null;
+  /** Recent pup sales, newest first. */
+  sales: SaleRecord[];
 }
+
+export interface PendingLitter {
+  day: number;
+  sireId: string;
+  damId: string;
+  boost: number;
+  keepMax: number;
+  pups: KennelDog[];
+}
+export interface Bid { house: string; nation: string; amount: number }
+export interface SaleRecord { day: number; pupName: string; look: CoatLook; sex: 'dog' | 'bitch'; price: number; buyer: string; nation: string; bids: Bid[] }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
@@ -92,6 +123,24 @@ export function ageGainFactor(ageMonths: number, maturityRate = 50): number {
 }
 /** Fraction of genetic potential still reachable at this age. */
 export const ceilingFactor = (ageMonths: number) => curve(K.aging.ceilingCurve, ageMonths);
+/** The age a dog's body feels: its own clock, after inherited longevity and luck. Same as the
+ *  calendar until 30 months, then the shift phases in over a year. */
+export function effAge(d: Pick<KennelDog, 'ageMonths' | 'lifeShift'>): number {
+  const a = d.ageMonths;
+  if (a <= 30) return a;
+  const phase = Math.min(1, (a - 30) / K.longevity.phaseInMonths);
+  return Math.max(30, a - (d.lifeShift ?? 0) * phase);
+}
+/** Plain-words read on how a dog is ageing, once it's old enough to tell. */
+export function agingRead(d: KennelDog): string | null {
+  if (effAge(d) < (K.aging.stages[K.aging.stages.length - 1][0] as number) && d.ageMonths < 48) return null;
+  const sh = d.lifeShift ?? 0;
+  if (sh >= 6) return 'Ageing beautifully: a long career in this one.';
+  if (sh >= 2) return 'Ageing well.';
+  if (sh <= -6) return 'Feeling the years early.';
+  if (sh <= -2) return 'Starting to slow a little early.';
+  return 'Ageing like most greyhounds.';
+}
 export function stageName(ageMonths: number): string {
   let name = K.aging.stages[0][1] as string;
   for (const [m, n] of K.aging.stages) if (ageMonths >= (m as number)) name = n as string;
@@ -109,8 +158,15 @@ function usedNames(s: KennelState): Set<string> {
   return new Set([...s.dogs, ...s.studs].map((d) => d.name).concat(Object.values(s.registry).map((r) => r.name)));
 }
 
-function newDog(rng: Rng, s: KennelState, o: { genome: Genome; sex: 'dog' | 'bitch'; age: number; developed: number; origin: KennelDog['origin']; sireId?: string | null; damId?: string | null; generation?: number; personality?: PersonalityId; style?: RunningStyleId; potentials?: Potentials; look?: CoatLook; name?: string }): KennelDog {
+function lifeShiftFor(longevity: number, rng: Rng): number {
+  return (longevity - 50) * K.longevity.monthsPerPoint + rng.gauss() * K.longevity.birthLuck;
+}
+
+function newDog(rng: Rng, s: KennelState, o: { genome: Genome; sex: 'dog' | 'bitch'; age: number; developed: number; origin: KennelDog['origin']; sireId?: string | null; damId?: string | null; generation?: number; personality?: PersonalityId; style?: RunningStyleId; potentials?: Potentials; look?: CoatLook; name?: string; longevity?: number }): KennelDog {
   const potentials = o.potentials ?? expressPotentials(o.genome, rng);
+  // Longevity draws come from forks, so they don't move any other random choice.
+  const longevity = o.longevity ?? expressLongevity(o.genome, rng.fork('longevity'));
+  const lifeShift = lifeShiftFor(longevity, rng.fork('life-luck'));
   const stats = {} as Record<Trainable, number>;
   for (const t of TRAINABLE) stats[t] = clamp(potentials[t] * o.developed + rng.gauss() * 2, 1, potentials[t]);
   const personalities = Object.keys(gameData.personalities) as PersonalityId[];
@@ -148,10 +204,14 @@ function newDog(rng: Rng, s: KennelState, o: { genome: Genome; sex: 'dog' | 'bit
     litters: 0,
     lastLitterDay: null,
     covers: { day: -1, n: 0 },
-    record: { starts: 0, wins: 0, seconds: 0, thirds: 0, bestTime: null },
+    record: { starts: 0, wins: 0, seconds: 0, thirds: 0, bestTime: null, onlineWins: 0, earnings: 0 },
     trainingLog: [],
     status: 'active',
     origin: o.origin,
+    longevity,
+    lifeShift,
+    bloom: null,
+    titles: [],
   };
 }
 
@@ -160,7 +220,7 @@ function register(s: KennelState, d: KennelDog): void {
 }
 
 export function createKennel(seed = randomSeed()): KennelState {
-  const s: KennelState = { version: 1, name: K.kennelName, day: 1, seed, counter: 0, dogs: [], studs: [], registry: {} };
+  const s: KennelState = { version: 1, name: K.kennelName, day: 1, seed, counter: 0, dogs: [], studs: [], registry: {}, credits: K.economy.startingCredits, pantry: {}, litter: null, sales: [] };
   const f = K.foundation;
   const sexes: ('dog' | 'bitch')[] = [...Array(f.dogs).fill('dog'), ...Array(f.bitches).fill('bitch')];
   for (const sex of sexes) {
@@ -176,6 +236,27 @@ export function createKennel(seed = randomSeed()): KennelState {
     const d = newDog(rng, s, { genome: randomGenome(rng, q), sex: 'dog', age: rng.int(K.studBook.ageMonths[0], K.studBook.ageMonths[1]), developed: K.studBook.developed, origin: 'stud', name: generateName(rng, gameData, usedNames(s)) });
     s.studs.push(d);
     register(s, d);
+  }
+  return s;
+}
+
+/** Brings a save from an older version up to date (longevity genes, credits, pantry). Idempotent. */
+export function migrateKennel(s: KennelState): KennelState {
+  s.credits ??= K.economy.startingCredits;
+  s.pantry ??= {};
+  s.litter ??= null;
+  s.sales ??= [];
+  for (const d of [...s.dogs, ...s.studs, ...(s.litter?.pups ?? [])]) {
+    if (!d.genome.life || typeof d.longevity !== 'number' || typeof d.lifeShift !== 'number') {
+      ensureLife(d.genome, hashSeed(s.seed, `life-${d.id}`));
+      const r = new Rng(hashSeed(s.seed, `longevity-${d.id}`));
+      d.longevity = expressLongevity(d.genome, r);
+      d.lifeShift = lifeShiftFor(d.longevity, r.fork('luck'));
+    }
+    d.record.onlineWins ??= 0;
+    d.record.earnings ??= 0;
+    d.titles ??= [];
+    d.bloom ??= null;
   }
   return s;
 }
@@ -223,6 +304,74 @@ export function feed(s: KennelState, id: string, foodId: FoodId): CareResult {
   d.nutrition = clamp(d.nutrition * 0.7 + food.nutrition * portion * 0.3, 0, 1);
   if (food.focus) d.diet = { focus: food.focus, mult: 1 + (food.focusMult - 1) * eff.portion, sessionsLeft: food.sessions, name: food.name };
   return { ok: true, message: `${eff.label}! ${d.name} ${pref >= 1 ? 'wolfs down' : pref <= -1 ? 'barely touches' : 'eats'} the ${food.name}.`, tasteLabel: eff.label };
+}
+
+// ------------------------------------------------------------------ exotic foods and bloom
+
+export function buyExotic(s: KennelState, foodId: ExoticId): CareResult {
+  const food = K.exoticFoods.find((f) => f.id === foodId)!;
+  if (s.credits < food.price) return { ok: false, message: `You need ${food.price} credits for ${food.name}.` };
+  s.credits -= food.price;
+  s.pantry[foodId] = (s.pantry[foodId] ?? 0) + 1;
+  return { ok: true, message: `${food.name} is in the pantry.` };
+}
+
+/** Today's meal is an exotic one: good condition, and a bloom for breeding if the dog likes it. */
+export function feedExotic(s: KennelState, id: string, foodId: ExoticId): CareResult {
+  const d = findDog(s, id)!;
+  if (d.fedDay === s.day) return { ok: false, message: `${d.name} has already eaten today.` };
+  if (!s.pantry[foodId]) return { ok: false, message: 'None left in the pantry.' };
+  const food = K.exoticFoods.find((f) => f.id === foodId)!;
+  const pref = tasteProfile(d.genome)[food.flavor as Flavor];
+  const eff = (K.tasteEffects as Record<string, { label: string; portion: number; mood: number; bond: number }>)[String(pref)];
+  s.pantry[foodId] = (s.pantry[foodId] ?? 0) - 1;
+  d.knownTastes[food.flavor as Flavor] = pref;
+  d.fedDay = s.day;
+  const portion = Math.min(1, eff.portion);
+  d.condition = clamp(d.condition + food.condition * eff.portion, 0, 100);
+  d.mood = clamp(d.mood + eff.mood + 4, 0, 100);
+  d.bond = clamp(d.bond + eff.bond + 1, 1, 100);
+  d.nutrition = clamp(d.nutrition * 0.6 + food.nutrition * portion * 0.4, 0, 1);
+  const level = (K.bloom.byTaste as Record<string, number>)[String(pref)] ?? 0;
+  if (level > 0 && level >= bloomLevel(s, d)) d.bloom = { day: s.day, level, food: food.name };
+  const glow = level >= 1 ? ' and is positively glowing' : level >= 0.7 ? ' and is in fine bloom' : level > 0 ? ' and looks a little brighter' : ', but it did nothing for its bloom';
+  return { ok: true, message: `${eff.label}! ${d.name} ${pref >= 1 ? 'devours' : pref <= -1 ? 'barely touches' : 'eats'} the ${food.name}${glow}.`, tasteLabel: eff.label };
+}
+
+/** Current bloom, 0..1, fading to nothing over K.bloom.days. */
+export function bloomLevel(s: KennelState, d: KennelDog): number {
+  if (!d.bloom) return 0;
+  const age = s.day - d.bloom.day;
+  if (age < 0 || age >= K.bloom.days) return 0;
+  return d.bloom.level * (1 - age / K.bloom.days);
+}
+
+// ------------------------------------------------------------------ breeding form
+
+/** Race prestige, 0..1: wins (online ones count double), places and titles. */
+export function prestige(d: KennelDog): number {
+  const F = K.breedingForm;
+  const r = d.record;
+  const own = (r.wins - (r.onlineWins ?? 0)) * F.winPoints + (r.onlineWins ?? 0) * F.onlineWinPoints
+    + (r.seconds + r.thirds) * F.placePoints + (d.titles?.length ?? 0) * F.titlePoints;
+  const p = clamp(own / F.prestigeFor, 0, 1);
+  return d.origin === 'stud' ? Math.max(F.studPrestige, p) : p;
+}
+export interface BreedingForm { prestige: number; bloom: number; form: number }
+export function breedingForm(s: KennelState, d: KennelDog): BreedingForm {
+  const F = K.breedingForm;
+  const p = prestige(d), b = bloomLevel(s, d);
+  return { prestige: p, bloom: b, form: clamp(F.prestigeShare * p + F.bloomShare * b, 0, 1) };
+}
+export function litterBoost(s: KennelState, sireId: string, damId: string): number {
+  const sire = findDog(s, sireId)!, dam = findDog(s, damId)!;
+  return (breedingForm(s, sire).form + breedingForm(s, dam).form) / 2;
+}
+/** Fee to use a stud-book sire (your own dogs are free). */
+export function studFee(d: KennelDog): number {
+  if (d.origin !== 'stud') return 0;
+  const E = K.economy.studFee;
+  return Math.max(E.min, Math.round((E.base + (overallPotential(d.potentials) - 60) * E.perPotentialPoint) / 10) * 10);
 }
 
 export function giveWater(s: KennelState, id: string): CareResult {
@@ -273,17 +422,30 @@ export function endDay(s: KennelState): DaySummary {
     if (fed && d.condition < 95) d.condition = clamp(d.condition + 3, 0, 100);
     d.nutrition = clamp(d.nutrition * (fed ? 1 : 0.85), 0, 1);
     d.mood += (K.mood.base - d.mood) * K.mood.dailyDrift;
-    const before = stageName(d.ageMonths);
+    const before = stageName(effAge(d));
     d.ageMonths += K.monthsPerDay;
-    const after = stageName(d.ageMonths);
+    const after = stageName(effAge(d));
     if (d.origin !== 'stud' && before !== after) notes.push(`${d.name} is now a ${after}.`);
+    // Reaching veteran age by its own clock, a dog shows how it will age: gracefully, or early.
+    if (!d.agedRoll && effAge(d) >= K.longevity.gracefulAt) {
+      const r = nextRng(s, `aged-${d.id}`).next();
+      const L = K.longevity;
+      d.agedRoll = r < L.gracefulChance ? 'graceful' : r < L.gracefulChance + L.wearChance ? 'wear' : 'none';
+      if (d.agedRoll === 'graceful') d.lifeShift += L.eventShift;
+      if (d.agedRoll === 'wear') d.lifeShift -= L.eventShift;
+      if (d.origin !== 'stud' && d.status === 'active') {
+        if (d.agedRoll === 'graceful') notes.push(`${d.name} is ageing gracefully: still as keen as a youngster.`);
+        if (d.agedRoll === 'wear') notes.push(`${d.name} is starting to show their years.`);
+      }
+    }
     if (d.origin !== 'stud' && !fed && d.status === 'active') notes.push(`${d.name} wasn't fed yesterday.`);
     // Past the age ceiling, abilities ease back toward it.
     for (const t of TRAINABLE) {
-      const cap = d.potentials[t] * ceilingFactor(d.ageMonths);
+      const cap = d.potentials[t] * ceilingFactor(effAge(d));
       if (d.stats[t] > cap) d.stats[t] = Math.max(cap, d.stats[t] - 0.4);
     }
-    if (d.ageMonths >= K.aging.retireAdviceMonths && d.status === 'active' && d.origin !== 'stud' && Math.abs(d.ageMonths - K.aging.retireAdviceMonths) < K.monthsPerDay) {
+    const ea = effAge(d);
+    if (ea >= K.aging.retireAdviceMonths && d.status === 'active' && d.origin !== 'stud' && ea - K.aging.retireAdviceMonths < K.monthsPerDay) {
       notes.push(`${d.name} is slowing down. Time to think about a well-earned retirement.`);
     }
   }
@@ -313,7 +475,7 @@ export function applyTraining(s: KennelState, id: string, ex: ExerciseId, score:
   const grade = gradeFor(score);
   const gradeMult = K.grades[grade];
   const pers = gameData.personalities[d.personality];
-  const age = ageGainFactor(d.ageMonths, d.potentials.maturityRate);
+  const age = ageGainFactor(effAge(d), d.potentials.maturityRate);
   const mood = K.mood.trainingFactor[0] + (K.mood.trainingFactor[1] - K.mood.trainingFactor[0]) * (d.mood / 100);
   const tired = 1 - Math.max(0, d.fatigue - 30) / 150;
   const cond = 0.75 + 0.25 * (d.condition / 100);
@@ -321,7 +483,7 @@ export function applyTraining(s: KennelState, id: string, ex: ExerciseId, score:
   const gains: Partial<Record<Trainable, number>> = {};
   const capped: Trainable[] = [];
   for (const [attr, base] of Object.entries(e.gains) as [Trainable, number][]) {
-    const ceiling = d.potentials[attr] * ceilingFactor(d.ageMonths);
+    const ceiling = d.potentials[attr] * ceilingFactor(effAge(d));
     const headroom = clamp((ceiling - d.stats[attr]) / Math.max(8, ceiling * 0.3), 0, 1);
     const g = base * gradeMult * pers.trainingMult * age * mood * tired * cond * diet * headroom;
     if (headroom <= 0.02) capped.push(attr);
@@ -349,16 +511,21 @@ export function raceBlock(d: KennelDog): string | null {
   return null;
 }
 
-export function recordRace(s: KennelState, id: string, position: number, time: number, roomId?: string): void {
+/** Records a race and pays the purse. Returns the credits won (0 if already credited). */
+export function recordRace(s: KennelState, id: string, position: number, time: number, roomId?: string): number {
   if (roomId) {
     s.creditedRooms ??= [];
-    if (s.creditedRooms.includes(roomId)) return;
+    if (s.creditedRooms.includes(roomId)) return 0;
     s.creditedRooms = [...s.creditedRooms.slice(-199), roomId];
   }
   const d = findDog(s, id);
-  if (!d) return;
+  if (!d) return 0;
+  const purse = Math.round(((K.economy.purse as Record<string, number>)[String(position)] ?? K.economy.purse.starter) * (roomId ? K.economy.onlinePurseMult : 1));
+  s.credits = (s.credits ?? 0) + purse;
+  d.record.earnings = (d.record.earnings ?? 0) + purse;
   d.record.starts++;
   if (position === 1) d.record.wins++;
+  if (position === 1 && roomId) d.record.onlineWins = (d.record.onlineWins ?? 0) + 1;
   if (position === 2) d.record.seconds++;
   if (position === 3) d.record.thirds++;
   if (d.record.bestTime === null || time < d.record.bestTime) d.record.bestTime = time;
@@ -366,8 +533,9 @@ export function recordRace(s: KennelState, id: string, position: number, time: n
   d.condition = clamp(d.condition - K.welfare.raceConditionLoss, 0, 100);
   d.bond = clamp(d.bond + (position <= 3 ? 2 : 1), 1, 100);
   // Racing experience sharpens race craft a little.
-  const ceiling = d.potentials.raceIntelligence * ceilingFactor(d.ageMonths);
-  d.stats.raceIntelligence = Math.min(ceiling, d.stats.raceIntelligence + 0.6 * ageGainFactor(d.ageMonths));
+  const ceiling = d.potentials.raceIntelligence * ceilingFactor(effAge(d));
+  d.stats.raceIntelligence = Math.min(ceiling, d.stats.raceIntelligence + 0.6 * ageGainFactor(effAge(d)));
+  return purse;
 }
 
 // ------------------------------------------------------------------ breeding
@@ -382,40 +550,114 @@ export function breedingCheck(s: KennelState, sireId: string, damId: string): El
   if (dam.status === 'rehomed' || sire.status === 'rehomed') e.reasons.push('Rehomed dogs are enjoying retirement.');
   const room = K.capacity - activeDogs(s).length;
   if (room <= 0) e.reasons.push(`The kennel is full (${K.capacity}). Retire or rehome a dog first.`);
+  if (s.litter) e.reasons.push('Choose from your last litter first.');
+  const fee = studFee(sire);
+  if (fee > (s.credits ?? 0)) e.reasons.push(`${sire.name}'s stud fee is ${fee} credits; you have ${s.credits ?? 0}.`);
   e.ok = e.reasons.length === 0;
   return e;
 }
 
-export function breed(s: KennelState, sireId: string, damId: string): KennelDog[] {
+export function breed(s: KennelState, sireId: string, damId: string): PendingLitter {
   const check = breedingCheck(s, sireId, damId);
   if (!check.ok) throw new Error(check.reasons.join(' '));
   const sire = findDog(s, sireId)!, dam = findDog(s, damId)!;
+  const fee = studFee(sire);
+  s.credits -= fee;
   const rng = nextRng(s, 'litter');
   const coi = coefficientOfInbreeding(sireId, damId, s.registry);
-  const pups = breedLitter(
+  const boost = litterBoost(s, sireId, damId);
+  const drafts = breedLitter(
     { genome: sire.genome, personality: sire.personality, runningStyle: sire.runningStyle },
     { genome: dam.genome, personality: dam.personality, runningStyle: dam.runningStyle },
-    gameData, rng, coi, dam.nutrition,
+    gameData, rng, coi, dam.nutrition, boost,
   );
-  const room = K.capacity - activeDogs(s).length;
-  const born: KennelDog[] = [];
-  for (const p of pups.slice(0, Math.max(1, room))) {
+  const pups: KennelDog[] = [];
+  for (const p of drafts) {
     const d = newDog(rng, s, {
       genome: p.genome, sex: p.sex, age: 2, developed: p.startFraction, origin: 'bred', sireId, damId,
       generation: Math.max(sire.generation, dam.generation) + 1, personality: p.personality, style: p.runningStyle,
-      potentials: p.potentials, look: p.look,
+      potentials: p.potentials, look: p.look, longevity: p.longevity,
     });
     d.bond = 55; // raised at home
-    s.dogs.push(d);
-    register(s, d);
-    born.push(d);
+    // Litter-mates need different names.
+    while (pups.some((q) => q.name === d.name)) d.name = generateName(rng, gameData, usedNames(s));
+    pups.push(d);
   }
   dam.litters++;
   dam.lastLitterDay = s.day;
   dam.condition = clamp(dam.condition - 15, 0, 100);
+  // The bloom is spent on this litter.
+  dam.bloom = null;
+  if (sire.origin !== 'stud') sire.bloom = null;
   if (sire.covers.day !== s.day) sire.covers = { day: s.day, n: 0 };
   sire.covers.n++;
-  return born;
+  const room = K.capacity - activeDogs(s).length;
+  s.litter = { day: s.day, sireId, damId, boost, keepMax: Math.max(0, Math.min(K.litter.keepMax, room)), pups };
+  return s.litter;
+}
+
+/** Valuation of a pup by an expert bidder (before each bidder's own opinion). */
+export function pupValue(s: KennelState, pup: KennelDog): number {
+  const A = K.auction;
+  const sire = pup.sireId ? findDog(s, pup.sireId) : null, dam = pup.damId ? findDog(s, pup.damId) : null;
+  const fame = ((sire ? prestige(sire) : 0) + (dam ? prestige(dam) : 0)) / 2;
+  const rare = pup.look.pattern === 'parti' || pup.look.pattern === 'ticked' || ['blue'].includes(pup.look.color) || /Isabella|Liver/.test(pup.look.name) ? A.rareCoatMult : 1;
+  return Math.max(A.minPrice, (A.basePrice + (overallPotential(pup.potentials) - 45) * A.perPotentialPoint) * rare * (1 + A.prestigeBonus * fame));
+}
+
+/** Auctions a pup to CPU kennels (English auction: the runner-up's limit sets the price). */
+export function auctionPup(s: KennelState, pup: KennelDog, rng: Rng): SaleRecord {
+  const A = K.auction;
+  const v = pupValue(s, pup);
+  const n = rng.int(A.bidders[0], A.bidders[1]);
+  const houses = [...A.houses];
+  const bidders = Array.from({ length: n }, () => {
+    const [house, nation] = houses.splice(rng.int(0, houses.length - 1), 1)[0];
+    return { house, nation, limit: v * rng.range(A.valuation[0], A.valuation[1]) };
+  }).sort((a, b) => b.limit - a.limit);
+  const inc = A.increment;
+  const round = (x: number) => Math.max(A.minPrice, Math.round(x / inc) * inc);
+  const final = round(Math.min(bidders[0].limit, (bidders[1]?.limit ?? v * 0.6) + inc));
+  // The bidding as it happened: ascending bids from interested houses until only the winner is left.
+  const bids: Bid[] = [];
+  let price = round(v * 0.4);
+  let last = '';
+  while (price < final && bids.length < 14) {
+    const able = bidders.filter((b) => b.limit >= price && b.house !== last);
+    if (!able.length) break;
+    const b = able[rng.int(0, able.length - 1)];
+    bids.push({ house: b.house, nation: b.nation, amount: price });
+    last = b.house;
+    price = round(price + inc * rng.int(1, 4));
+  }
+  if (!bids.length || bids[bids.length - 1].house !== bidders[0].house || bids[bids.length - 1].amount !== final) {
+    bids.push({ house: bidders[0].house, nation: bidders[0].nation, amount: final });
+  }
+  return { day: s.day, pupName: pup.name, look: pup.look, sex: pup.sex, price: final, buyer: bidders[0].house, nation: bidders[0].nation, bids };
+}
+
+/** Keep the chosen pups (up to keepMax); the rest go to auction. */
+export function finishLitter(s: KennelState, keepIds: string[]): { kept: KennelDog[]; sales: SaleRecord[] } {
+  const L = s.litter;
+  if (!L) return { kept: [], sales: [] };
+  const keep = new Set(keepIds.slice(0, L.keepMax));
+  const kept: KennelDog[] = [];
+  const sales: SaleRecord[] = [];
+  const rng = nextRng(s, 'auction');
+  for (const p of L.pups) {
+    if (keep.has(p.id)) {
+      s.dogs.push(p);
+      register(s, p);
+      kept.push(p);
+    } else {
+      const sale = auctionPup(s, p, rng.fork(p.id));
+      s.credits += sale.price;
+      sales.push(sale);
+    }
+  }
+  s.sales = [...sales, ...s.sales].slice(0, 20);
+  s.litter = null;
+  return { kept, sales };
 }
 
 /** Prototype shortcut until the career calendar exists: bring a pup to racing age. */
@@ -463,7 +705,7 @@ class KennelStore {
       const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
       if (raw) {
         const s = JSON.parse(raw) as KennelState;
-        if (s.version === 1 && Array.isArray(s.dogs)) return s;
+        if (s.version === 1 && Array.isArray(s.dogs)) return migrateKennel(s);
       }
     } catch {
       /* fall through to a new kennel */
@@ -495,7 +737,7 @@ class KennelStore {
   replace(next: KennelState): void {
     this.update((s) => {
       for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
-      Object.assign(s, structuredClone(next));
+      Object.assign(s, migrateKennel(structuredClone(next)));
     });
   }
 }

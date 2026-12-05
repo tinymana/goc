@@ -68,6 +68,17 @@ Registry: Record<id, { id, name, sex, sireId, damId, generation, look }>
 ```
 Random choices in the kennel come from `hash(seed, counter)`, so a save replays deterministically.
 
+### Kennel save additions (5 Dec 2026)
+```
+KennelState += credits: number, pantry: { exoticId: count }, litter: PendingLitter | null, sales: SaleRecord[] (last 20)
+KennelDog   += longevity (1..100), lifeShift (months), agedRoll?, bloom?: { day, level, food }, titles?: string[],
+               record.onlineWins?, record.earnings?
+Genome      += life?: number[]  (longevity alleles)
+PendingLitter { day, sireId, damId, boost, keepMax, pups: KennelDog[] }
+SaleRecord    { day, pupName, look, sex, price, buyer, nation, bids: { house, nation, amount }[] }
+```
+`migrateKennel` fills these in for older saves (longevity genes seeded from the dog's id, so every device agrees).
+
 ## Online schema (implemented, Supabase `tiny-mana-jams`, schema `goc`)
 RLS is on with no policies: only the `goc` edge function (service connection) reads or writes. Migrations: `supabase/migrations/`.
 

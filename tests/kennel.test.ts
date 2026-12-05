@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ageGainFactor, applyTraining, breed, breedingCheck, ceilingFactor, createKennel, endDay, feed, findDog, raceBlock,
-  recordRace, toGreyhound, type KennelState,
+  KENNEL_RULES, ageGainFactor, applyTraining, auctionPup, bloomLevel, breed, breedingCheck, breedingForm, buyExotic, ceilingFactor,
+  createKennel, effAge, endDay, feed, feedExotic, findDog, finishLitter, litterBoost, migrateKennel, raceBlock, recordRace, studFee,
+  toGreyhound, type ExoticId, type KennelState,
 } from '../src/game/kennel';
-import { tasteProfile, FLAVORS } from '../src/sim/genetics';
+import {
+  breedLitter, geneticLongevity, geneticOverall, randomGenome, tasteProfile, FLAVORS, type ParentInfo,
+} from '../src/sim/genetics';
+import { Rng } from '../src/sim/rng';
 import { runRace } from '../src/sim/race';
 import { generateRaceSetup } from '../src/sim/generate';
 import { gameData } from '../src/data/index';
@@ -118,8 +122,19 @@ describe('welfare and breeding', () => {
     const sire = k.dogs.find((d) => d.sex === 'dog')!;
     const dam = k.dogs.find((d) => d.sex === 'bitch')!;
     expect(breedingCheck(k, sire.id, dam.id).ok).toBe(true);
-    const pups = breed(k, sire.id, dam.id);
-    expect(pups.length).toBeGreaterThan(0);
+    const litter = breed(k, sire.id, dam.id);
+    expect(litter.pups.length).toBeGreaterThanOrEqual(3);
+    expect(litter.pups.length).toBeLessThanOrEqual(6);
+    expect(litter.keepMax).toBe(2);
+    // Keep a dog and a bitch if the litter has both; the rest are auctioned.
+    const pick = [litter.pups.find((p) => p.sex === 'dog'), litter.pups.find((p) => p.sex === 'bitch')].filter(Boolean).map((p) => p!.id);
+    const credits = k.credits;
+    const { kept: pups, sales } = finishLitter(k, pick);
+    expect(pups.length).toBe(pick.length);
+    expect(sales.length).toBe(litter.pups.length - pick.length);
+    expect(k.credits).toBe(credits + sales.reduce((t, x) => t + x.price, 0));
+    expect(k.litter).toBeNull();
+    for (const x of sales) expect(k.registry[litter.pups.find((p) => p.name === x.pupName)!.id]).toBeFalsy();
     for (const p of pups) {
       expect(p.sireId).toBe(sire.id);
       expect(p.generation).toBe(1);
@@ -134,5 +149,152 @@ describe('welfare and breeding', () => {
     }
     expect(breedingCheck(k, sire.id, dam.id).ok).toBe(false); // dam needs rest
     expect(findDog(k, dam.id)!.litters).toBe(1);
+  });
+});
+
+const parent = (g = randomGenome(new Rng(1), 60)): ParentInfo => ({ genome: g, personality: 'loyal', runningStyle: 'balanced' });
+
+describe('litters', () => {
+  it('greyhound litters are 3 to 6 pups', () => {
+    const sizes = new Map<number, number>();
+    for (let i = 0; i < 400; i++) {
+      const n = breedLitter(parent(randomGenome(new Rng(i), 60)), parent(randomGenome(new Rng(i + 9000), 60)), gameData, new Rng(i), 0).length;
+      sizes.set(n, (sizes.get(n) ?? 0) + 1);
+    }
+    expect(Math.min(...sizes.keys())).toBe(3);
+    expect(Math.max(...sizes.keys())).toBe(6);
+  });
+
+  it('breeding form gives better pups, but only from genes the parents carry', () => {
+    let plain = 0, boosted = 0, n = 0;
+    let best = 0;
+    for (let i = 0; i < 150; i++) {
+      const sire = parent(randomGenome(new Rng(100 + i), 60)), dam = parent(randomGenome(new Rng(5000 + i), 60));
+      for (const p of breedLitter(sire, dam, gameData, new Rng(i), 0, 0.5, 0)) { plain += geneticOverall(p.genome); n++; }
+      for (const p of breedLitter(sire, dam, gameData, new Rng(i), 0, 0.5, 1)) {
+        boosted += geneticOverall(p.genome);
+        // Every allele a pup has came from one of its parents (bar rare mutation).
+        best = Math.max(best, geneticOverall(p.genome));
+      }
+    }
+    const nB = n; // boost can add a pup, so compare means
+    expect(boosted / nB).toBeGreaterThan(plain / n + 1.5);
+    expect(best).toBeLessThan(85);
+  });
+
+  it('auction prices follow quality, never fall below the floor, and the winner bid last', () => {
+    const k = createKennel(77);
+    const sire = k.dogs.find((d) => d.sex === 'dog')!, dam = k.dogs.find((d) => d.sex === 'bitch')!;
+    const litter = breed(k, sire.id, dam.id);
+    const pups = litter.pups;
+    const prices = (pup: (typeof pups)[number]) => Array.from({ length: 60 }, (_, i) => auctionPup(k, pup, new Rng(i)).price).reduce((a, b) => a + b, 0) / 60;
+    const good = structuredClone(pups[0]), poor = structuredClone(pups[0]);
+    for (const t of Object.keys(good.potentials) as (keyof typeof good.potentials)[]) { good.potentials[t] = 80; poor.potentials[t] = 35; }
+    expect(prices(good)).toBeGreaterThan(prices(poor) * 1.8);
+    for (let i = 0; i < 40; i++) {
+      const sale = auctionPup(k, poor, new Rng(i));
+      expect(sale.price).toBeGreaterThanOrEqual(KENNEL_RULES.auction.minPrice);
+      expect(sale.bids[sale.bids.length - 1]).toMatchObject({ house: sale.buyer, amount: sale.price });
+    }
+  });
+});
+
+describe('breeding form: race prestige plus exotic-food bloom', () => {
+  it('exotic food blooms a dog by how much it likes the flavour, and fades', () => {
+    const k = fresh();
+    const d = k.dogs[0];
+    const tastes = tasteProfile(d.genome);
+    const loved = KENNEL_RULES.exoticFoods.slice().sort((a, b) => tastes[b.flavor as keyof typeof tastes] - tastes[a.flavor as keyof typeof tastes])[0];
+    const credits = k.credits;
+    expect(buyExotic(k, loved.id as ExoticId).ok).toBe(true);
+    expect(k.credits).toBe(credits - loved.price);
+    expect(feedExotic(k, d.id, loved.id as ExoticId).ok).toBe(true);
+    expect(k.pantry[loved.id as ExoticId]).toBe(0);
+    const want = (KENNEL_RULES.bloom.byTaste as Record<string, number>)[String(tastes[loved.flavor as keyof typeof tastes])];
+    expect(bloomLevel(k, d)).toBeCloseTo(want);
+    for (let i = 0; i < KENNEL_RULES.bloom.days; i++) endDay(k);
+    expect(bloomLevel(k, d)).toBe(0);
+  });
+
+  it('a champion in bloom breeds with a strong boost; an unraced, unbloomed pair gets none', () => {
+    const k = fresh();
+    const sire = k.dogs.find((d) => d.sex === 'dog')!, dam = k.dogs.find((d) => d.sex === 'bitch')!;
+    expect(litterBoost(k, sire.id, dam.id)).toBe(0);
+    for (const d of [sire, dam]) {
+      d.record.wins = 8; d.record.onlineWins = 4; d.titles = ['Palm Valley Derby'];
+      d.bloom = { day: k.day, level: 1, food: 'Wagyu Beef Tartare' };
+    }
+    expect(breedingForm(k, sire).form).toBe(1);
+    expect(litterBoost(k, sire.id, dam.id)).toBe(1);
+    const litter = breed(k, sire.id, dam.id);
+    expect(litter.boost).toBe(1);
+    expect(findDog(k, dam.id)!.bloom).toBeNull(); // spent on this litter
+  });
+
+  it('stud-book sires charge a fee; your own dogs are free', () => {
+    const k = fresh();
+    expect(studFee(k.studs[0])).toBeGreaterThanOrEqual(KENNEL_RULES.economy.studFee.min);
+    expect(studFee(k.dogs[0])).toBe(0);
+    const dam = k.dogs.find((d) => d.sex === 'bitch')!;
+    const credits = k.credits;
+    breed(k, k.studs[0].id, dam.id);
+    expect(k.credits).toBe(credits - studFee(k.studs[0]));
+  });
+});
+
+describe('purses', () => {
+  it('pays by finishing position, double online, once per online race', () => {
+    const k = fresh();
+    const d = k.dogs[0];
+    expect(recordRace(k, d.id, 1, 28.4)).toBe(KENNEL_RULES.economy.purse['1']);
+    expect(recordRace(k, d.id, 5, 29.4)).toBe(KENNEL_RULES.economy.purse.starter);
+    expect(recordRace(k, d.id, 1, 28.4, 'room-1')).toBe(KENNEL_RULES.economy.purse['1'] * KENNEL_RULES.economy.onlinePurseMult);
+    expect(recordRace(k, d.id, 1, 28.4, 'room-1')).toBe(0);
+    expect(d.record.onlineWins).toBe(1);
+  });
+});
+
+describe('longevity', () => {
+  it('is inherited: long-lived parents have longer-lived pups', () => {
+    const withLife = (seed: number, v: number) => {
+      const g = randomGenome(new Rng(seed), 60);
+      g.life = g.life!.map(() => v);
+      return parent(g);
+    };
+    const mean = (v: number) => {
+      let t = 0, n = 0;
+      for (let i = 0; i < 60; i++) for (const p of breedLitter(withLife(i, v), withLife(i + 500, v), gameData, new Rng(i), 0)) { t += p.longevity; n++; }
+      return t / n;
+    };
+    expect(mean(1)).toBeGreaterThan(mean(-1) + 20);
+  });
+
+  it('long-lived dogs keep their abilities longer than early agers of the same age', () => {
+    const k = fresh();
+    const d = k.dogs[0];
+    const at = (shift: number) => ceilingFactor(effAge({ ageMonths: 70, lifeShift: shift }));
+    expect(at(10)).toBeGreaterThan(at(-10));
+    expect(effAge({ ageMonths: 25, lifeShift: 10 })).toBe(25); // no effect on youngsters
+    expect(ageGainFactor(effAge({ ageMonths: 60, lifeShift: 10 }))).toBeGreaterThan(ageGainFactor(effAge({ ageMonths: 60, lifeShift: -10 })));
+    expect(typeof d.longevity).toBe('number');
+  });
+
+  it('dogs vary: the same age hits different dogs differently', () => {
+    const k = createKennel(4242);
+    const shifts = [...k.dogs, ...k.studs].map((d) => d.lifeShift);
+    expect(Math.max(...shifts) - Math.min(...shifts)).toBeGreaterThan(3);
+  });
+
+  it('older saves gain longevity genes once, deterministically', () => {
+    const k = fresh();
+    const old = structuredClone(k) as unknown as Record<string, unknown> & KennelState;
+    for (const d of old.dogs) { delete d.genome.life; delete (d as Partial<typeof d>).longevity; delete (d as Partial<typeof d>).lifeShift; }
+    delete (old as Partial<KennelState>).credits;
+    const a = migrateKennel(structuredClone(old)), b = migrateKennel(structuredClone(old));
+    expect(a.dogs.map((d) => d.longevity)).toEqual(b.dogs.map((d) => d.longevity));
+    expect(a.credits).toBe(KENNEL_RULES.economy.startingCredits);
+    for (const d of a.dogs) expect(geneticLongevity(d.genome)).toBeGreaterThan(0);
+    const again = migrateKennel(structuredClone(a));
+    expect(again.dogs.map((d) => d.lifeShift)).toEqual(a.dogs.map((d) => d.lifeShift));
   });
 });

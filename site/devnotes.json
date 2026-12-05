@@ -2,6 +2,41 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.6",
+      "date": "2026-12-05",
+      "title": "Pick of the litter, pup auctions and cutscenes",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Litters of 3 to 6 pups. Choose up to 2 to keep. The rest go to auction, where kennels from around the world bid on them: well-bred pups and rare coats fetch the most."
+        },
+        {
+          "tag": "new",
+          "text": "Breeding form, Derby Owners Club style: race wins (online wins count double) and an exotic meal your dog loves give the litter a better draw of its parents' best genes. A champion pair in bloom triples the chance of a star pup."
+        },
+        {
+          "tag": "new",
+          "text": "The exotic pantry: Wagyu Beef Tartare, Wild Atlantic Salmon, Venison & Liver Pâté and more. Your dog's inherited tastes decide how much they help."
+        },
+        {
+          "tag": "new",
+          "text": "Credits: win purses (double online), sell pups, buy exotic food and pay stud fees for the stud-book sires."
+        },
+        {
+          "tag": "new",
+          "text": "Every dog ages differently. Longevity runs in the family, with a little luck, so some dogs race on long after their litter-mates slow down."
+        },
+        {
+          "tag": "new",
+          "text": "Cutscenes: the winner's podium, photo finishes, close wins, breeding, retirement and a welcome to your kennel. Races now open on a different painted shot each time."
+        },
+        {
+          "tag": "improved",
+          "text": "New sponsor boards around Palm Valley."
+        }
+      ]
+    },
+    {
       "version": "0.5.1",
       "date": "2026-12-05",
       "title": "Initials, rankings and rejoining",

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import gameData from '../data';
 import {
-  KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, ceilingFactor, endDay, feed, findDog, giveTreat, giveWater, kennel,
-  pet, raceBlock, raiseToRacingAge, rating, retire, setDogName, stageName, useKennel, type FoodId, type KennelDog, type KennelState,
+  KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, agingRead, bloomLevel, breedingForm, buyExotic, ceilingFactor, effAge, endDay, feed,
+  feedExotic, findDog, giveTreat, giveWater, kennel, pet, raceBlock, raiseToRacingAge, rating, retire, setDogName, stageName, useKennel,
+  type ExoticId, type FoodId, type KennelDog, type KennelState,
 } from '../game/kennel';
+import { Cutscene } from './Cutscene';
 import type { Flavor } from '../sim/genetics';
 import { CoatSwatch, DogViewer } from './DogViewer';
 
@@ -14,6 +16,15 @@ interface Props {
   onBreed: (id: string) => void;
   selectedId?: string | null;
 }
+
+const INTRO_KEY = 'goc.seen.kennelIntro';
+const seenIntro = () => {
+  try {
+    return localStorage.getItem(INTRO_KEY) === '1';
+  } catch {
+    return true;
+  }
+};
 
 export const FLAVOR_ICON: Record<Flavor, string> = { chicken: '🍗', beef: '🥩', fish: '🐟', lamb: '🐑', turkey: '🦃', liver: '🦴' };
 export const TASTE_WORD: Record<string, string> = { '2': 'Loves', '1': 'Likes', '0': 'Neutral', '-1': 'Dislikes', '-2': 'Hates' };
@@ -38,7 +49,7 @@ export function StatBars({ dog }: { dog: KennelDog }) {
   return (
     <div className="statbars">
       {TRAINABLE.map((t) => {
-        const ceil = dog.potentials[t] * ceilingFactor(dog.ageMonths);
+        const ceil = dog.potentials[t] * ceilingFactor(effAge(dog));
         // Scouted ceiling: shown to the nearest 5, not exactly (it's hidden genetics).
         const scouted = Math.round(ceil / 5) * 5;
         return (
@@ -63,6 +74,8 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
   const [toast, setToast] = useState<string | null>(null);
   const [feeding, setFeeding] = useState(false);
   const [renaming, setRenaming] = useState(false);
+  const [intro, setIntro] = useState(() => !seenIntro());
+  const [farewell, setFarewell] = useState<KennelDog | null>(null);
   const dog = findDog(k, sel) ?? k.dogs[0];
 
   useEffect(() => {
@@ -87,6 +100,8 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
           <div className="kicker">{k.name.toUpperCase()} · DAY {k.day}</div>
           <h1>MY KENNEL</h1>
         </div>
+        <div className="header-side">
+        <span className="credits" title="Credits (fictional): win races and sell pups at auction">{k.credits.toLocaleString()} cr</span>
         <button
           className="btn-ghost"
           onClick={() => {
@@ -96,7 +111,11 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
         >
           END DAY ☾
         </button>
+        </div>
       </header>
+      {k.litter && (
+        <button className="litter-banner" onClick={() => onBreed(k.litter!.damId)}>🐾 A litter of {k.litter.pups.length} is waiting: choose which pups to keep ▶</button>
+      )}
 
       <div className="kennel-body">
         <aside className="dog-list">
@@ -105,7 +124,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               <CoatSwatch look={d.look} size={34} />
               <div className="dog-row-main">
                 <strong>{d.name}</strong>
-                <span>{d.sex === 'dog' ? '♂' : '♀'} {ageLabel(d.ageMonths)} · {d.status === 'active' ? stageName(d.ageMonths) : d.status === 'retired' ? 'Retired' : 'Rehomed'}</span>
+                <span>{d.sex === 'dog' ? '♂' : '♀'} {ageLabel(d.ageMonths)} · {d.status === 'active' ? stageName(effAge(d)) : d.status === 'retired' ? 'Retired' : 'Rehomed'}</span>
               </div>
               <span className="dog-row-rating">{rating(d)}</span>
             </button>
@@ -126,14 +145,20 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               )}
               <div className="chips">
                 <span className="chip-i">{dog.sex === 'dog' ? 'Dog' : 'Bitch'}</span>
-                <span className="chip-i">{ageLabel(dog.ageMonths)} · {stageName(dog.ageMonths)}</span>
+                <span className="chip-i">{ageLabel(dog.ageMonths)} · {stageName(effAge(dog))}</span>
                 <span className="chip-i">{gameData.styles[dog.runningStyle].name}</span>
                 <span className="chip-i">{gameData.personalities[dog.personality].name}</span>
                 <span className="chip-i">Gen {dog.generation}</span>
               </div>
               <p className="coat-name"><CoatSwatch look={dog.look} size={18} /> {dog.look.name}</p>
               {(sire || dam) && <p className="fine">by {sire?.name ?? '?'} out of {dam?.name ?? '?'}</p>}
-              <p className="fine">Record: {dog.record.starts} starts · {dog.record.wins}-{dog.record.seconds}-{dog.record.thirds}{dog.record.bestTime ? ` · best ${dog.record.bestTime.toFixed(2)}s` : ''}{dog.sex === 'bitch' ? ` · litters ${dog.litters}/3` : ''}</p>
+              <p className="fine">Record: {dog.record.starts} starts · {dog.record.wins}-{dog.record.seconds}-{dog.record.thirds}{dog.record.onlineWins ? ` (${dog.record.onlineWins} online wins)` : ''}{dog.record.bestTime ? ` · best ${dog.record.bestTime.toFixed(2)}s` : ''}{dog.record.earnings ? ` · earned ${dog.record.earnings} cr` : ''}{dog.sex === 'bitch' ? ` · litters ${dog.litters}/3` : ''}</p>
+              {agingRead(dog) && <p className="fine">⏳ {agingRead(dog)}</p>}
+              {(() => {
+                const f = breedingForm(k, dog);
+                if (f.form <= 0) return null;
+                return <p className="fine gold">✨ Breeding form {Math.round(f.form * 100)}%{bloomLevel(k, dog) > 0 ? ` · in bloom (${dog.bloom?.food})` : ''}</p>;
+              })()}
             </div>
           </div>
 
@@ -175,7 +200,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               {dog.ageMonths < K.aging.raceMinMonths && (
                 <button className="btn-ghost" onClick={() => kennel.update((s) => raiseToRacingAge(s, dog.id))} title="Prototype shortcut until the career calendar arrives">RAISE TO RACING AGE ⏩</button>
               )}
-              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) kennel.update((s) => retire(s, dog.id, 'retired')); }}>RETIRE</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) { kennel.update((s) => retire(s, dog.id, 'retired')); setFarewell(dog); } }}>RETIRE</button>
             </div>
           )}
           {dog.status === 'retired' && (
@@ -212,10 +237,56 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 );
               })}
             </div>
+            <h3 className="exotic-head">EXOTIC PANTRY <small>{k.credits.toLocaleString()} cr</small></h3>
+            <p className="fine">A rare meal the dog loves puts it in bloom for {K.bloom.days} days. Breed in bloom (and with race wins behind it) for better pups.</p>
+            <div className="food-list">
+              {K.exoticFoods.map((f) => {
+                const kt = known[f.flavor as Flavor];
+                const have = k.pantry[f.id as ExoticId] ?? 0;
+                return (
+                  <div key={f.id} className="food exotic">
+                    <span className="food-icon">{FLAVOR_ICON[f.flavor as Flavor]}</span>
+                    <span className="food-main"><b>{f.name}</b><small>{f.blurb} · {have} in stock</small></span>
+                    <span className={`taste t${kt ?? 'x'}`}>{kt !== undefined ? TASTE_WORD[String(kt)] : '?'}</span>
+                    <span className="exotic-btns">
+                      <button className="btn-ghost small" disabled={k.credits < f.price} onClick={() => act((s) => buyExotic(s, f.id as ExoticId))}>BUY {f.price}</button>
+                      <button className="btn-ghost small" disabled={!have || fedToday} onClick={() => { setFeeding(false); act((s) => feedExotic(s, dog.id, f.id as ExoticId)); }}>FEED</button>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
       {toast && <div className="toast">{toast}</div>}
+      {intro && (
+        <Cutscene
+          id="trainer"
+          kicker={k.name.toUpperCase()}
+          title="WELCOME TO YOUR KENNEL"
+          lines={['Feed them, train them, race them, breed the next champion.', 'Every dog has its own genes, its own tastes, and its own story.']}
+          duration={6000}
+          onDone={() => {
+            try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* fine */ }
+            setIntro(false);
+          }}
+        />
+      )}
+      {farewell && (
+        <Cutscene
+          id="retirement"
+          kicker="A WELL-EARNED RETIREMENT"
+          title={farewell.name.toUpperCase()}
+          lines={[
+            `${farewell.record.starts} starts · ${farewell.record.wins} win${farewell.record.wins === 1 ? '' : 's'}${farewell.record.bestTime ? ` · best ${farewell.record.bestTime.toFixed(2)}s` : ''}${farewell.record.earnings ? ` · ${farewell.record.earnings} credits earned` : ''}`,
+            'Feet up, blanket on. Still welcome in the Breeding Center.',
+          ]}
+          duration={6500}
+          drift="right"
+          onDone={() => setFarewell(null)}
+        />
+      )}
     </div>
   );
 }

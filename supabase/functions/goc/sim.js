@@ -231,10 +231,10 @@ var genetics_default = {
     coiWarn: 0.0625,
     coiBlock: 0.125,
     litterSize: {
-      "2": 35,
-      "3": 40,
-      "4": 20,
-      "5": 5
+      "3": 25,
+      "4": 35,
+      "5": 28,
+      "6": 12
     },
     inbreedingPenaltyPerCoi: 40,
     personalityInherit: {
@@ -249,7 +249,13 @@ var genetics_default = {
       base: 0.62,
       range: 0.14
     },
-    damNutritionBonus: 0.06
+    damNutritionBonus: 0.06,
+    form: {
+      _doc: "Breeding form (0..1, from the parents' race prestige and exotic-food bloom) gives each pup extra genetic draws: the litter keeps the best of up to 1 + maxExtraDraws combinations, so a pup can only ever carry genes its parents actually have. It can also add one pup.",
+      maxExtraDraws: 3,
+      extraPupChance: 0.5,
+      maxLitter: 6
+    }
   },
   taste: {
     _doc: "Food preference genes: two alleles per flavour, each like (+1), neutral (0) or dislike (-1). Preference = sum: +2 loves, +1 likes, 0 neutral, -1 dislikes, -2 hates. Inherited like every other locus.",
@@ -266,6 +272,14 @@ var genetics_default = {
       "0": 0.5,
       "-1": 0.2
     }
+  },
+  longevity: {
+    _doc: "Longevity polygene, separate from the performance traits (own random stream, so older saves and race fields are unchanged). 50 = average lifespan.",
+    loci: 8,
+    alleleMax: 2,
+    pointsPerAllele: 2.5,
+    birthNoise: 5,
+    mutationRate: 5e-3
   }
 };
 
@@ -276,6 +290,7 @@ var PERF_TRAITS = genetics_default.performance.traits;
 var clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
 var B = genetics_default.breeding;
 var PERF = genetics_default.performance;
+var LIFE = genetics_default.longevity;
 function drawAllele(rng, freq) {
   let r = rng.next();
   const keys = Object.keys(freq);
@@ -303,7 +318,10 @@ function randomGenome(rng, quality = 55) {
   const taste = {};
   const tf = genetics_default.taste.freq;
   for (const f of FLAVORS) taste[f] = [Number(drawAllele(rng, tf)), Number(drawAllele(rng, tf))];
-  return { coat, coatPoly, perf, taste };
+  return { coat, coatPoly, perf, taste, life: randomLife(rng.fork("life")) };
+}
+function randomLife(rng) {
+  return Array.from({ length: LIFE.loci * 2 }, () => clamp(Math.round(rng.gauss() * 1.05), -LIFE.alleleMax, LIFE.alleleMax));
 }
 function dominant(locus, pair) {
   const order = genetics_default.coat.loci[locus].dominance;

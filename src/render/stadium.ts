@@ -74,12 +74,12 @@ function ribbon(g: TrackGeometry, d0: number, d1: number, y: number, step = 1, u
 }
 
 /** A vertical wall following the track at offset d. */
-function wall(g: TrackGeometry, d: number, y0: number, y1: number, step = 1, uLen = 40): THREE.BufferGeometry {
-  const n = Math.ceil(g.lap / step);
+function wall(g: TrackGeometry, d: number, y0: number, y1: number, step = 1, uLen = 40, s0 = 0, s1 = g.lap): THREE.BufferGeometry {
+  const n = Math.ceil((s1 - s0) / step);
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const p: WorldPoint = { x: 0, z: 0, dx: 1, dz: 0 };
   for (let i = 0; i <= n; i++) {
-    const s = (i / n) * g.lap;
+    const s = s0 + (i / n) * (s1 - s0);
     toWorld(g, s, d, p);
     pos.push(p.x, y0, p.z, p.x, y1, p.z);
     uv.push(-s / uLen, 0, -s / uLen, 1);
@@ -248,10 +248,37 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
       c.fillText(text, i * 512 + 256, 68);
     });
   }, true);
-  // Boards face the track; the grandstand side sees plain backing.
-  const fenceGeo = wall(g, W + 0.75, 0, 1.15, 1, 32);
-  group.add(new THREE.Mesh(fenceGeo, new THREE.MeshLambertMaterial({ map: boards, side: THREE.BackSide })));
-  group.add(new THREE.Mesh(fenceGeo, new THREE.MeshLambertMaterial({ color: '#d9dbe3', side: THREE.FrontSide })));
+  // Boards face the track; the grandstand side sees plain backing. The sponsor art (ARENA 50's
+  // fictional boards plus Palm Valley's own, built by scripts/adStrips.py) hangs in two strips,
+  // one per half of the lap; the drawn boards above show until it loads.
+  const FENCE_H = 1.15;
+  const BOARD = { px: [372, 122], perStrip: 11 };
+  const stripLen = BOARD.perStrip * FENCE_H * (BOARD.px[0] / BOARD.px[1]);
+  const loader = new THREE.TextureLoader();
+  ['a', 'b'].forEach((id, half) => {
+    const s0 = (half * g.lap) / 2, s1 = ((half + 1) * g.lap) / 2;
+    const mat = new THREE.MeshLambertMaterial({ map: boards, side: THREE.BackSide });
+    const geo = wall(g, W + 0.75, 0, FENCE_H, 1, half ? stripLen : 32, s0, s1);
+    group.add(new THREE.Mesh(geo, mat));
+    group.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#d9dbe3', side: THREE.FrontSide })));
+    loader.load(`${import.meta.env.BASE_URL}ads/strip-${id}.webp`, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.anisotropy = 4;
+      // Re-map this half's UVs to the strip's real length so boards keep their shape.
+      const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
+      const pos = geo.getAttribute('position');
+      let run = 0;
+      for (let i = 0; i < uv.count; i += 2) {
+        if (i > 0) run += Math.hypot(pos.getX(i) - pos.getX(i - 2), pos.getZ(i) - pos.getZ(i - 2));
+        uv.setX(i, -run / stripLen);
+        uv.setX(i + 1, -run / stripLen);
+      }
+      uv.needsUpdate = true;
+      mat.map = tex;
+      mat.needsUpdate = true;
+    });
+  });
 
   // ---- finish line
   const finish = new THREE.Mesh(new THREE.PlaneGeometry(0.25, W + 1.6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));

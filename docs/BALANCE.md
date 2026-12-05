@@ -58,6 +58,13 @@ npm run sim:controls -- 600          # how much owner input matters
 5. Controls were too strong (good play won 45%), and CPU owners were *hurting* their own dogs. **Fix:** smaller encourage/settle effects, and CPU owners rebuilt on the good-timing pattern with a skill roll.
 6. The best dog on paper won 50%. **Fix:** narrower speed range (2.6 → 2.0 m/s) and more form variance. Now 42%.
 
+## Kennel economy (credits, placeholder name)
+
+- Start 600. Purses: 120 / 60 / 35 for 1st–3rd, 10 to start; online purses ×2.
+- Spend: exotic foods 70–100, stud fees 80–300.
+- Earn: pup auctions. A first litter from the foundation dogs sold about 300–380 a pup in testing (3 pups ≈ 1,000).
+- Watch: auctions could out-earn racing. Dams are limited to 3 litters with 14 days' rest, and the kennel holds 12. If breeding-to-sell dominates, lower `auction.basePrice` or add a sale commission.
+
 ## Watch list
 - Favourite strength (42%): consider form range 0.04 or slightly narrower attribute spread for graded fields.
 - Mashing is very punishing (0.3%). Fine for skill, but watch new players in play-tests.

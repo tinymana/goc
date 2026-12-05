@@ -12,6 +12,7 @@ import type { RaceResult, RaceSetup } from '../sim/types';
 import { initAudio } from '../audio/sfx';
 import { CoatSwatch } from './DogViewer';
 import { RaceScreen } from './RaceScreen';
+import { Cutscene, raceCutscene } from './Cutscene';
 import { Results } from './Results';
 import { TrapChip } from './format';
 
@@ -54,7 +55,7 @@ function PinPad({ value, onChange }: { value: string; onChange: (v: string) => v
   );
 }
 
-function SignIn({ onDone }: { onDone: () => void }) {
+function SignIn({ onDone }: { onDone: (isNew?: boolean) => void }) {
   const [mode, setMode] = useState<'new' | 'back'>('new');
   const [name, setName] = useState('');
   const ini = name.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3);
@@ -69,7 +70,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
     try {
       if (mode === 'new') {
         await signUp(ini, nat, pin);
-        onDone();
+        onDone(true);
       } else {
         const r = await signIn(ini, pin);
         if (r.kennel && !isFreshKennel(kennel.getState())) setCloud(r.kennel);
@@ -141,9 +142,12 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
   const [race, setRace] = useState<{ setup: RaceSetup; seats: Seat[]; session: NetRaceSession | null; myTrap: number | null; key: number } | null>(null);
   const [result, setResult] = useState<{ local: RaceResult; official: RaceResult | null; ok: boolean | null; myDog: string | null } | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [purse, setPurse] = useState(0);
   const starting = useRef(false);
   const raceStarted = useRef(false);
   const finished = useRef(false);
+  const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
+  const [welcome, setWelcome] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);
@@ -275,7 +279,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     const myTrap = seats.find((x) => x.ownerId === owner.id)?.trap ?? null;
     const myDog = myTrap ? d.room.setup.entries.find((e) => e.trap === myTrap)?.dog.id ?? null : null;
     const row = myTrap ? d.race.result.order.find((o) => o.trap === myTrap) : null;
-    if (myDog && row) kennel.update((s) => recordRace(s, myDog, row.position, row.time, d.room.id));
+    if (myDog && row) setPurse(kennel.update((s) => recordRace(s, myDog, row.position, row.time, d.room.id)));
     setRace({ setup: d.room.setup, seats, session: null, myTrap, key: Date.now() });
     setResult({ local: d.race.result, official: d.race.result, ok: false, myDog });
     setView('results');
@@ -287,14 +291,17 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     finished.current = true;
     const myDog = race.myTrap ? race.setup.entries.find((e) => e.trap === race.myTrap)?.dog.id ?? null : null;
     setResult({ local, official: null, ok: null, myDog });
+    setCut(raceCutscene(local, race.myTrap, { online: true }));
     setView('results');
     try {
       const r = await api<{ result: RaceResult; hash: string }>('submitRace', { roomId, inputLog: race.session?.confirmed ?? [] });
       const ok = r.hash === local.hash;
+      let won = 0;
       if (myDog) {
         const row = r.result.order.find((o) => o.trap === race.myTrap);
-        if (row) kennel.update((s) => recordRace(s, myDog, row.position, row.time, roomId));
+        if (row) won = kennel.update((s) => recordRace(s, myDog, row.position, row.time, roomId));
       }
+      setPurse(won);
       setResult({ local, official: r.result, ok, myDog });
     } catch (e) {
       setMsg(errText(e));
@@ -310,7 +317,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
           <div className="header-title"><div className="kicker">UP TO 8 OWNERS PER RACE</div><h1>MULTIPLAYER</h1></div>
           <span />
         </header>
-        <div className="online-body center"><SignIn onDone={() => setView('lobby')} /></div>
+        <div className="online-body center"><SignIn onDone={(isNew) => { setView('lobby'); if (isNew) setWelcome(true); }} /></div>
       </div>
     );
   }
@@ -332,6 +339,19 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     );
   }
 
+  if (welcome) {
+    return (
+      <Cutscene
+        id="trainer"
+        kicker="WELCOME TO THE CLUB"
+        title={`${flag(owner.nationality)} ${owner.name}`}
+        lines={['Your kennel is saved online now: it goes wherever you go.', 'Race up to 8 owners at a time. See you at the traps.']}
+        duration={5500}
+        onDone={() => setWelcome(false)}
+      />
+    );
+  }
+  if (view === 'results' && cut) return <Cutscene {...cut} onDone={() => setCut(null)} />;
   if (view === 'results' && race && result) {
     const shown = result.official ?? result.local;
     return (
@@ -342,7 +362,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
         online
         owners={race.seats}
         verified={result.ok}
-        kennelNote={result.myDog ? (result.official ? 'Result added to your dog\'s record.' : 'Checking the result with the stewards…') : 'You watched this race.'}
+        kennelNote={result.myDog ? (result.official ? `Result added to your dog's record.${purse ? ` +${purse} credits.` : ''}` : 'Checking the result with the stewards…') : 'You watched this race.'}
         canRematch={!!dogId}
         onRematch={() => { void leaveRoom().then(() => act(() => api('quickRace', { dog: snapshot(dogId!) }))); }}
         onReplay={() => {}}

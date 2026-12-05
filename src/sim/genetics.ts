@@ -35,6 +35,8 @@ export interface Genome {
   coatPoly: Record<Polygene, number[]>; // 2 alleles per locus, each -1..1
   perf: Record<PerfTrait, number[]>; // 2 alleles per locus, each -alleleMax..alleleMax
   taste: Record<Flavor, [number, number]>;
+  /** Longevity polygene, 2 alleles per locus. Missing on genomes saved before it existed (see ensureLife). */
+  life?: number[];
 }
 
 export interface CoatLook {
@@ -67,6 +69,7 @@ export type Registry = Record<string, LineageRecord>;
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 const B = gen.breeding;
 const PERF = gen.performance;
+const LIFE = gen.longevity;
 
 // ------------------------------------------------------------------ genomes
 
@@ -99,7 +102,17 @@ export function randomGenome(rng: Rng, quality = 55): Genome {
   const taste = {} as Genome['taste'];
   const tf = gen.taste.freq as Record<string, number>;
   for (const f of FLAVORS) taste[f] = [Number(drawAllele(rng, tf)), Number(drawAllele(rng, tf))];
-  return { coat, coatPoly, perf, taste };
+  return { coat, coatPoly, perf, taste, life: randomLife(rng.fork('life')) };
+}
+
+/** Longevity alleles from their own stream, so adding them changed no other gene. */
+export function randomLife(rng: Rng): number[] {
+  return Array.from({ length: LIFE.loci * 2 }, () => clamp(Math.round(rng.gauss() * 1.05), -LIFE.alleleMax, LIFE.alleleMax));
+}
+/** Gives an older genome its longevity genes (deterministically from `seed`). */
+export function ensureLife(g: Genome, seed: number): Genome {
+  if (!g.life || g.life.length !== LIFE.loci * 2) g.life = randomLife(new Rng(seed));
+  return g;
 }
 
 /** One gamete: a random allele from each pair (independent assortment), with rare mutation. */
@@ -138,7 +151,16 @@ export function combine(sire: Genome, dam: Genome, rng: Rng): Genome {
   for (const t of PERF_TRAITS) perf[t] = zip(a.perf[t], b.perf[t]);
   const taste = {} as Genome['taste'];
   for (const f of FLAVORS) taste[f] = [a.taste[f], b.taste[f]];
-  return { coat, coatPoly, perf, taste };
+  // Longevity genes assort on their own stream (forking doesn't advance `rng`).
+  const lr = rng.fork('life');
+  const lifeHalf = (g: Genome) => {
+    const arr = g.life ?? new Array(LIFE.loci * 2).fill(0);
+    const out: number[] = [];
+    for (let i = 0; i < arr.length; i += 2) out.push(lr.chance(LIFE.mutationRate) ? lr.int(-LIFE.alleleMax, LIFE.alleleMax) : arr[i + lr.int(0, 1)]);
+    return out;
+  };
+  const life = zip(lifeHalf(sire), lifeHalf(dam));
+  return { coat, coatPoly, perf, taste, life };
 }
 
 // --------------------------------------------------------------- expression
@@ -230,6 +252,43 @@ export function geneticValue(g: Genome, trait: PerfTrait): number {
 }
 
 export type Potentials = Record<PerfTrait, number>;
+
+/** Inherited longevity, 1..100 (50 = average). */
+export function geneticLongevity(g: Genome): number {
+  return clamp(50 + polySum(g.life ?? []) * LIFE.pointsPerAllele, 1, 100);
+}
+/** Longevity as it turned out for this dog: genes plus a little luck at birth. */
+export function expressLongevity(g: Genome, rng: Rng): number {
+  return Math.round(clamp(geneticLongevity(g) + rng.gauss() * LIFE.birthNoise, 1, 100));
+}
+
+/** The breeding value of a genome: overall performance it carries, without birth noise. */
+export function geneticOverall(g: Genome): number {
+  let s = 0, w = 0;
+  for (const [k, v] of Object.entries(OVERALL_W)) {
+    s += geneticValue(g, k as PerfTrait) * (v as number);
+    w += v as number;
+  }
+  return s / w;
+}
+
+/** One pup's genes. With breeding form, the best of a few combinations of the parents' genes. */
+function conceive(sire: Genome, dam: Genome, rng: Rng, boost: number): Genome {
+  let g = combine(sire, dam, rng);
+  if (boost <= 0) return g;
+  const fr = rng.fork('form');
+  const extra = Math.min(B.form.maxExtraDraws, Math.floor(boost * B.form.maxExtraDraws + fr.next()));
+  let best = geneticOverall(g);
+  for (let j = 0; j < extra; j++) {
+    const alt = combine(sire, dam, rng.fork(`alt${j}`));
+    const v = geneticOverall(alt);
+    if (v > best) {
+      best = v;
+      g = alt;
+    }
+  }
+  return g;
+}
 
 /** Genetic ceilings, with birth noise, rare "sports" and inbreeding depression. */
 export function expressPotentials(g: Genome, rng: Rng, coi = 0): Potentials {
@@ -380,6 +439,7 @@ export interface PupDraft {
   taste: Record<Flavor, number>;
   /** Fraction of potential already developed at birth (dam nutrition helps). */
   startFraction: number;
+  longevity: number;
 }
 
 export interface ParentInfo {
@@ -396,18 +456,20 @@ function litterSize(rng: Rng): number {
     r -= w;
     if (r < 0) return n;
   }
-  return 3;
+  return 4;
 }
 
-/** Breeds a litter. damNutrition (0..1) is how well the dam was fed before breeding. */
-export function breedLitter(sire: ParentInfo, dam: ParentInfo, data: GameData, rng: Rng, coi: number, damNutrition = 0.5): PupDraft[] {
-  const n = litterSize(rng);
+/** Breeds a litter. damNutrition (0..1) is how well the dam was fed before breeding; boost (0..1) is
+ *  the pair's breeding form (race prestige and exotic-food bloom, worked out by the kennel). */
+export function breedLitter(sire: ParentInfo, dam: ParentInfo, data: GameData, rng: Rng, coi: number, damNutrition = 0.5, boost = 0): PupDraft[] {
+  let n = litterSize(rng);
+  if (boost > 0 && rng.fork('form-size').chance(boost * B.form.extraPupChance)) n = Math.min(B.form.maxLitter, n + 1);
   const pupSeed = rng.fork('litter');
   const personalities = Object.keys(data.personalities) as PersonalityId[];
   const pups: PupDraft[] = [];
   for (let i = 0; i < n; i++) {
     const r = pupSeed.fork(i);
-    const genome = combine(sire.genome, dam.genome, r);
+    const genome = conceive(sire.genome, dam.genome, r, boost);
     const potentials = expressPotentials(genome, r, coi);
     const roll = r.next();
     const pi = B.personalityInherit;
@@ -421,6 +483,7 @@ export function breedLitter(sire: ParentInfo, dam: ParentInfo, data: GameData, r
       runningStyle: deriveStyle(potentials, r, [sire.runningStyle, dam.runningStyle]),
       taste: tasteProfile(genome),
       startFraction: B.pupStartFraction + clamp(damNutrition, 0, 1) * B.damNutritionBonus,
+      longevity: expressLongevity(genome, r.fork('longevity')),
     });
   }
   return pups;
@@ -429,6 +492,7 @@ export function breedLitter(sire: ParentInfo, dam: ParentInfo, data: GameData, r
 export interface LitterForecast {
   coats: { name: string; pct: number; look: CoatLook }[];
   traits: Record<PerfTrait, { mean: number; p10: number; p90: number }>;
+  longevity: { mean: number; p10: number; p90: number };
   exceptionalPct: number;
   overall: { mean: number; p10: number; p90: number };
 }
@@ -444,13 +508,16 @@ export function overallPotential(p: Potentials): number {
 }
 
 /** Genetic scouting report: simulate many virtual litters to estimate coat odds and trait ranges. */
-export function forecastLitter(sire: Genome, dam: Genome, seed: number, coi = 0, samples = 400, exceptionalAt = 72): LitterForecast {
+export function forecastLitter(sire: Genome, dam: Genome, seed: number, coi = 0, samples = 400, exceptionalAt = 72, boost = 0): LitterForecast {
   const rng = new Rng(seed);
+  const life: number[] = [];
   const coatCount = new Map<string, { n: number; look: CoatLook }>();
   const values: Record<string, number[]> = {};
   const overall: number[] = [];
   for (let i = 0; i < samples; i++) {
-    const g = combine(sire, dam, rng);
+    const g = conceive(sire, dam, rng.fork(i), boost);
+    life.push(expressLongevity(g, rng.fork(`l${i}`)));
+    rng.next();
     const look = expressCoat(g, i);
     const e = coatCount.get(look.name) ?? { n: 0, look };
     e.n++;
@@ -466,7 +533,7 @@ export function forecastLitter(sire: Genome, dam: Genome, seed: number, coi = 0,
   const traits = {} as LitterForecast['traits'];
   for (const t of PERF_TRAITS) traits[t] = stat(values[t]);
   const coats = [...coatCount.entries()].map(([name, v]) => ({ name, pct: (100 * v.n) / samples, look: v.look })).sort((a, b) => b.pct - a.pct);
-  return { coats, traits, exceptionalPct: (100 * overall.filter((o) => o >= exceptionalAt).length) / samples, overall: stat(overall) };
+  return { coats, traits, longevity: stat(life), exceptionalPct: (100 * overall.filter((o) => o >= exceptionalAt).length) / samples, overall: stat(overall) };
 }
 
 /** Converts potentials to the race-facing attribute/hidden split, scaled to how developed the dog is. */

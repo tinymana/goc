@@ -1,0 +1,13 @@
+{
+  "_doc": "Trackside sponsor boards. board-<id>.png art comes from ARENA 50 (assets/ads there; all fictional brands, docs/ADS.md in that repo). Ids starting with 'goc:' are Palm Valley's own boards, drawn by scripts/adStrips.py. Strip A runs along the home straight and first bend, strip B the back straight and far bend. Rebuild with: python3 scripts/adStrips.py",
+  "boardSize": [372, 122],
+  "strips": [
+    ["goc:palm", "voltrush", "squirrel_snacks", "brickhouse", "teejam", "goc:kibble", "northline", "jots_jerky", "desertmile", "tinymana", "frosty_peak"],
+    ["goc:club", "sparkwave", "bigrig", "space_goat_coffee", "bluepeak", "turbosuds", "cowbell_energy", "lumen", "tinymana_airlines", "chonk_burgers", "pixelpit"]
+  ],
+  "own": {
+    "goc:palm": ["PALM VALLEY", "RACEWAY", "#1b2a6b", "#ffcc22", "#ffffff"],
+    "goc:club": ["GOC", "OWNERS CLUB", "#178a4a", "#ffffff", "#ffe066"],
+    "goc:kibble": ["DESERT KIBBLE CO.", "FUEL FOR THE FAST", "#1b1b1b", "#ffb21f", "#ffffff"]
+  }
+}

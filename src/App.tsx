@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from './data';
 import { generateRaceSetup } from './sim/generate';
 import { randomSeed } from './sim/rng';
@@ -15,6 +15,7 @@ import { TrainingScreen } from './ui/TrainingScreen';
 import { BreedingScreen } from './ui/BreedingScreen';
 import { OnlineScreen } from './ui/OnlineScreen';
 import { RankingsScreen } from './ui/RankingsScreen';
+import { Cutscene, raceCutscene } from './ui/Cutscene';
 
 type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings';
 
@@ -45,6 +46,9 @@ export default function App() {
   const [simOnly, setSimOnly] = useState(false);
   const [setup, setSetup] = useState<RaceSetup | null>(null);
   const [result, setResult] = useState<RaceResult | null>(null);
+  const [purse, setPurse] = useState(0);
+  const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
+  const finishedKey = useRef<number | null>(null);
   const [raceKey, setRaceKey] = useState(0);
   const [kennelDogId, setKennelDogId] = useState<string | null>(null);
   const [focusDog, setFocusDog] = useState<string | null>(null);
@@ -139,22 +143,29 @@ export default function App() {
           playerTrap={playerTrap}
           simOnly={simOnly}
           onFinished={(r) => {
+            // The finish fires every frame until the screen changes: handle it once per race.
+            if (finishedKey.current === raceKey) return;
+            finishedKey.current = raceKey;
+            let won = 0;
             if (kennelDogId) {
               const mine = r.order.find((o) => o.trap === playerTrap);
-              if (mine) kennel.update((s) => recordRace(s, kennelDogId, mine.position, mine.time));
+              if (mine) won = kennel.update((s) => recordRace(s, kennelDogId, mine.position, mine.time));
             }
+            setPurse(won);
+            setCut(raceCutscene(r, playerTrap, { purse: won }));
             setResult(r);
             setScreen('results');
           }}
           onQuit={() => setScreen(kennelDogId ? 'kennel' : 'card')}
         />
       )}
-      {screen === 'results' && setup && result && (
+      {screen === 'results' && cut && <Cutscene {...cut} onDone={() => setCut(null)} />}
+      {screen === 'results' && setup && result && !cut && (
         <Results
           setup={setup}
           result={result}
           playerTrap={playerTrap}
-          kennelNote={kennelDog ? (kennelBlock ? kennelBlock : `${kennelDog.name} can race again today.`) : null}
+          kennelNote={kennelDog ? `${purse ? `+${purse} credits. ` : ''}${kennelBlock ? kennelBlock : `${kennelDog.name} can race again today.`}` : null}
           canRematch={!kennelBlock}
           onRematch={() => startRace()}
           onReplay={() => startRace(setup.seed)}

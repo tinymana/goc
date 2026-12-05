@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  KENNEL_RULES as K, ATTR_LABEL, activeDogs, ageGainFactor, applyTraining, findDog, kennel, stageName, trainBlock, useKennel,
+  KENNEL_RULES as K, ATTR_LABEL, activeDogs, ageGainFactor, applyTraining, effAge, findDog, kennel, stageName, trainBlock, useKennel,
   type ExerciseId, type Grade, type Trainable,
 } from '../game/kennel';
 import { CoatSwatch } from './DogViewer';
@@ -41,11 +41,11 @@ export function TrainingScreen({ onBack, preselect }: { onBack: () => void; pres
       {dog && (
         <div className="training-body">
           <div className="panel">
-            <h3>{dog.name.toUpperCase()} <small>{ageLabel(dog.ageMonths)} · {stageName(dog.ageMonths)}</small></h3>
+            <h3>{dog.name.toUpperCase()} <small>{ageLabel(dog.ageMonths)} · {stageName(effAge(dog))}</small></h3>
             <Meter label="Fatigue" value={dog.fatigue} tone={dog.fatigue > 60 ? 'bad' : undefined} />
             <Meter label="Condition" value={dog.condition} tone={dog.condition < 50 ? 'bad' : 'good'} />
             <Meter label="Mood" value={dog.mood} tone="gold" />
-            <Meter label="Learning speed" value={ageGainFactor(dog.ageMonths, dog.potentials.maturityRate) * 100} tone="gold" />
+            <Meter label="Learning speed" value={ageGainFactor(effAge(dog), dog.potentials.maturityRate) * 100} tone="gold" />
             {dog.diet.sessionsLeft > 0 && <p className="fine">🍽 {dog.diet.name}: +{Math.round((dog.diet.mult - 1) * 100)}% to {dog.diet.focus} training for {dog.diet.sessionsLeft} more sessions.</p>}
             <p className="fine">Young dogs learn fastest. Veterans gain slowly, and their ceilings close in with age.</p>
             <StatBars dog={dog} />

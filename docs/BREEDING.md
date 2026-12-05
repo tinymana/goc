@@ -35,9 +35,32 @@ Rendering: `render/coatShader.ts` paints the base colour, brindle stripes, white
 - Unlimited-depth pedigree via a registry of sire and dam ids. Wright's coefficient of inbreeding (COI) is computed for every planned litter.
 - Blocked: parent × offspring, grandparent × grandchild, full or half siblings, or any COI ≥ 12.5%. Warning above 6.25%.
 - Minimum age 20 months; dams retire from breeding after 96 months or 3 litters, with 14 days' rest between litters; sires cover at most 2 a day; both need condition ≥ 60; the kennel needs room (12 places).
-- Litters of 2–5 pups. Personality: 35% the sire's, 35% the dam's, 30% fresh. Running style is derived from the pup's potentials, with a 35% chance of taking a parent's style.
+- Litters of **3–6** pups (25/35/28/12%; real greyhound litters run 6–9, halved per the CD). Personality: 35% the sire's, 35% the dam's, 30% fresh. Running style is derived from the pup's potentials, with a 35% chance of taking a parent's style.
 - **Scouting report:** 500 simulated pups give the coat odds, 10th–90th percentile potential ranges, and the chance a pup outclasses both parents.
 - **Stud book:** six proven outside sires (quality 68–78) are always available.
+
+## Breeding form (DOC-style)
+
+Each parent has a **breeding form** from 0 to 1: `0.6 × prestige + 0.5 × bloom`, capped at 1. The litter's boost is the parents' average.
+
+- **Prestige** fills at 12 points: 1 per win (2 per online win), 0.3 per second or third, 8 per championship title (titles arrive with Phase 4). Stud-book sires count as at least 0.4.
+- **Bloom** comes from an **exotic food** (six of them, 70–100 credits, bought into the pantry). How much depends on the dog's inherited taste for its flavour: loves 1.0, likes 0.7, neutral 0.35, dislikes or hates nothing. Bloom fades over 6 days and is spent on the next litter.
+- **Effect:** each pup's genes are the best of 1 + up to 3 extra combinations of its parents' genes (by breeding value), and there's a chance of one extra pup. Pups can only carry genes their parents actually have, so form makes good litters likelier, never impossible pups.
+- Measured (600 litters each, parents around 62): no form → mean potential 61.4, 1.5% of pups at 70+; peak form → 63.9 and 4.3% (about 3×), litters 4.3 → 4.7 pups.
+
+## Pick of the litter and pup auctions
+
+- When a litter arrives you keep up to **2** pups (fewer if the kennel is nearly full). Each pup shows its coat, sex, style, personality and a **breeder's eye** star rating that can be a little off.
+- The rest go to **auction**: 3–6 CPU kennels bid. They value the pup's true potential (`120 + 14 × (potential − 45)` credits), rare coats (×1.25: parti, ticked, blue, isabella, liver) and famous parents (up to +60%). Each bidder's limit is 70–130% of that; the runner-up's limit sets the price (English auction), never below 40.
+- Stud-book sires charge a **stud fee** (`120 + 10 × (potential − 60)`, rounded, min 80). Your own dogs are free.
+
+## Longevity
+
+A separate polygene (8 loci, −2…+2, its own random stream so older dogs and race fields are unchanged): `longevity = 50 + 2.5 × sum`, ±5 birth noise.
+
+- A dog's decline moves **0.35 months per point** away from 50 (about ±10 months at the extremes), plus birth luck (sd 3 months). The shift phases in from 30 to 42 months, so youngsters are unaffected.
+- On reaching veteran age by its own clock, a dog rolls once: 30% **ages gracefully** (+4 months), 20% **starts showing its years** (−4), 50% neither.
+- Learning speed, the ability ceiling, the Veteran stage and the retirement advice all follow this personal clock. The Kennel shows how a dog is ageing once it's a veteran; the Breeding Center forecasts the litter's longevity range.
 
 ## Feeding
 
@@ -69,5 +92,6 @@ Six mini-games, each 10–20 seconds, graded S/A/B/C/D (multipliers 1.0 / 0.8 / 
 - One kennel day = half a month (END DAY in the kennel).
 - **Learning speed** (age factor): 0.45 at birth, 0.85 at 12 months, 1.0 from 20 to 40 months, then 0.55 at 54, 0.2 at 66 and 0 by 78. Early maturers peak sooner.
 - **Ceiling:** 100% of genetic potential until 48 months, 92% at 62, 80% at 80. Above the ceiling, abilities ease back 0.4 a day.
+- All of the above runs on each dog's **own clock** (see Longevity).
 - Stages: Puppy, Young Prospect (12m), Developing Racer (20m), Prime Racer (30m), Veteran (54m). Retirement is suggested at 66 months. Retired dogs stay as companions and can still breed; rehoming is always available.
 - **Prototype shortcut:** "Raise to racing age" brings a pup to 20 months until the career calendar exists.

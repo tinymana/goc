@@ -13,7 +13,8 @@ Everything the game needs as an authored asset, with what is shipping now. "Plac
 | App icons | Placeholder from logo emblem | `public/icon-192.png`, `icon-512.png` | Replace with an authored icon. |
 | Racing jackets | Placeholder canvas textures | generated in `greyhoundModel.ts` | Colours from `jackets.json`. |
 | Stadium, track, crowd, palms, mountains, sky | Placeholder procedural low-poly | `render/stadium.ts` | |
-| Sponsor boards | Placeholder (original fictional brands) | generated | |
+| Sponsor boards | **ARENA 50's finished board art** (fictional brands, CD-supplied there) + Palm Valley's own drawn boards | `assets/ads/board-*.png` → `public/ads/strip-a.webp`, `strip-b.webp` (`python3 scripts/adStrips.py`, list in `assets/ads/strips.json`) | 19 of ARENA 50's 31 boards; left out the A50 league mark and the football puns. Same clearance note as ARENA 50: check every name before commercial release (parodies especially). |
+| Cutscene art (18 images) | **Supplied by CD** | `public/cutscenes/<id>.webp` (1600px) and `<id>-sm.webp` (800px, phones); sources `assets/cutscenes/source/*.jpg` | winner, finish (win), duel (close win), photo (photo finish), breeding, trainer (welcome), retirement; race loading rotates traps, intraps, off, bend, turn, sunset, palms, skyline, duel, pack, crowd. `vista` is spare (title screen candidate). |
 | Sound effects, ambience | Placeholder WebAudio synthesis | `audio/sfx.ts` | |
 | Coat patterns | Procedural shader (brindle, white spotting, mask, ticking) | `render/coatShader.ts` | Replace or augment with authored coat masks per pattern (1024², R=white, G=brindle, B=mask) |
 | Menu tile icons, food icons, mini-game art | Placeholder emoji | `ui/MainMenu.tsx`, `ui/KennelScreen.tsx`, `ui/MiniGames.tsx` | Replace with `ui/menu_icons.svg`, food bowl art, trap/track/pool illustrations |

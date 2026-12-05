@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
 import { RaceSession, COUNTDOWN_SECONDS } from '../game/RaceSession';
+import { CutsceneArt, loadingArt } from './Cutscene';
 import { captionFor, type Caption } from '../game/captions';
 import type { ControlStatus } from '../sim/race';
 import type { RaceAction, RaceResult, RaceSetup } from '../sim/types';
@@ -222,7 +223,13 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
           onShot={setShot}
         />
       </div>
-      {loading && <div className="loading">LOADING PALM VALLEY…</div>}
+      {loading && (
+        <div className="loading cs-loading">
+          <CutsceneArt id={loadingArt(setup.seed, online)} drift="left" />
+          <div className="cutscene-shade" />
+          <div className="cs-loading-text"><div className="kicker">{online ? 'ONLINE RACE · PALM VALLEY RACEWAY' : 'PALM VALLEY RACEWAY · 480M'}</div><b>{online ? 'THE OWNERS ARE IN THE STANDS…' : 'THE DOGS ARE GOING INTO THE TRAPS…'}</b></div>
+        </div>
+      )}
       {onlineLabel && <div className="online-tag">{onlineLabel}</div>}
 
       {hud && (

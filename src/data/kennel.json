@@ -51,5 +51,61 @@
     "endurance": { "name": "Endurance Run", "blurb": "Hold the pace in the band.", "gains": { "stamina": 3, "consistency": 0.8 }, "fatigue": 25, "focus": ["stamina"], "bond": 0, "condition": 0 },
     "recall": { "name": "Recall Training", "blurb": "Repeat the whistle calls.", "gains": { "focus": 2.4, "raceIntelligence": 1.2, "confidence": 0.8 }, "fatigue": 8, "focus": ["mind"], "bond": 3, "condition": 0 },
     "swim": { "name": "Hydro & Recovery", "blurb": "Easy, steady strokes. Don't rush.", "gains": { "recovery": 1.6, "stamina": 0.6 }, "fatigue": -25, "focus": ["stamina"], "bond": 1, "condition": 5 }
+  },
+  "economy": {
+    "_doc": "'credits' is a placeholder name until the CD names the currency. Fictional, never bought with real money.",
+    "startingCredits": 600,
+    "purse": {"1": 120, "2": 60, "3": 35, "starter": 10},
+    "onlinePurseMult": 2,
+    "studFee": {"base": 120, "perPotentialPoint": 10, "min": 80}
+  },
+  "exoticFoods": [
+    {"id": "wagyuTartare", "name": "Wagyu Beef Tartare", "flavor": "beef", "blurb": "Marbled, rich and very rare.", "price": 90, "condition": 10, "nutrition": 1.0},
+    {"id": "wildSalmon", "name": "Wild Atlantic Salmon", "flavor": "fish", "blurb": "Line-caught, full of good oils.", "price": 80, "condition": 10, "nutrition": 1.0},
+    {"id": "saltmarshLamb", "name": "Saltmarsh Lamb", "flavor": "lamb", "blurb": "Grazed on coastal herbs.", "price": 80, "condition": 10, "nutrition": 1.0},
+    {"id": "heritageTurkey", "name": "Heritage Turkey Breast", "flavor": "turkey", "blurb": "Slow-grown, gently roasted.", "price": 70, "condition": 12, "nutrition": 1.0},
+    {"id": "cornfedChicken", "name": "Corn-fed Free-range Chicken", "flavor": "chicken", "blurb": "Golden and tender.", "price": 70, "condition": 10, "nutrition": 1.0},
+    {"id": "venisonPate", "name": "Venison & Liver Pâté", "flavor": "liver", "blurb": "A gamekeeper's favourite.", "price": 100, "condition": 10, "nutrition": 1.0}
+  ],
+  "bloom": {
+    "_doc": "Feeding an exotic food puts a dog in bloom for a few days. How much depends on its inherited taste for that flavour.",
+    "days": 6,
+    "byTaste": {"2": 1.0, "1": 0.7, "0": 0.35, "-1": 0.0, "-2": 0.0}
+  },
+  "breedingForm": {
+    "_doc": "A parent's breeding form (0..1) = prestigeShare x race prestige + bloomShare x bloom, capped at 1. A litter's boost is the parents' average. Prestige fills at prestigeFor points.",
+    "prestigeFor": 12,
+    "winPoints": 1,
+    "onlineWinPoints": 2,
+    "placePoints": 0.3,
+    "titlePoints": 8,
+    "studPrestige": 0.4,
+    "prestigeShare": 0.6,
+    "bloomShare": 0.5
+  },
+  "litter": {
+    "keepMax": 2
+  },
+  "auction": {
+    "_doc": "Pups you don't keep are auctioned to CPU kennels. Bidders value the pup's true potential (they're experts), rare coats and famous parents; the price is set by the runner-up bid (English auction).",
+    "basePrice": 120,
+    "perPotentialPoint": 14,
+    "rareCoatMult": 1.25,
+    "prestigeBonus": 0.6,
+    "minPrice": 40,
+    "bidders": [3, 6],
+    "valuation": [0.7, 1.3],
+    "increment": 10,
+    "houses": [["Moyle Park Kennels", "IE"], ["Shelbourne Lodge", "IE"], ["Coolmore Run", "GB"], ["Wattle Creek Greyhounds", "AU"], ["Red Gum Kennels", "AU"], ["Sunset Strip Racing", "US"], ["Lone Star Sighthounds", "US"], ["Maple Ridge Kennels", "CA"], ["Te Awa Greyhounds", "NZ"], ["Kilkenny Cross", "IE"], ["Northern Lights Kennels", "GB"], ["Golden Mile Racing", "ZA"]]
+  },
+  "longevity": {
+    "_doc": "How a dog ages. Each point of inherited longevity above or below 50 moves its decline by monthsPerPoint months, plus birth luck (sd birthLuck months). Reaching veteran age (gracefulAt, by its own clock) rolls once: it may age gracefully or start showing its years.",
+    "monthsPerPoint": 0.35,
+    "birthLuck": 3,
+    "phaseInMonths": 12,
+    "gracefulAt": 54,
+    "gracefulChance": 0.3,
+    "wearChance": 0.2,
+    "eventShift": 4
   }
 }
