@@ -16,6 +16,7 @@ import {
 } from '../sim/genetics';
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
 import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
+import { induct } from './hall';
 import type { Attributes, Greyhound, PersonalityId, RunningStyleId, SurfaceId } from '../sim/types';
 
 export const TRAINABLE = ['topSpeed', 'acceleration', 'trapReaction', 'stamina', 'cornering', 'agility', 'raceIntelligence', 'consistency', 'confidence', 'focus', 'recovery'] as const;
@@ -67,6 +68,8 @@ export interface KennelDog {
   bloom?: { day: number; level: number; food: string } | null;
   /** Championship titles won, stored as `${championshipId}@${day}` (racing.ts titleName). */
   titles?: string[];
+  /** Inducted into the kennel's Hall of Fame on retiring (game/hall.ts). */
+  hallOfFame?: { day: number; season: number } | null;
   /** Racing grade (racing.ts; missing until the dog's first graded race). */
   raceGrade?: 'maiden' | 'g4' | 'g3' | 'g2' | 'g1';
   /** Grading points in the current grade, and consecutive poor finishes. */
@@ -346,6 +349,8 @@ export function migrateKennel(s: KennelState): KennelState {
     d.titles ??= [];
     d.bloom ??= null;
   }
+  // Legends who retired before the Hall of Fame existed go straight in.
+  for (const d of s.dogs) induct(d, s.day, seasonNo(s.day));
   return s;
 }
 
@@ -804,10 +809,13 @@ export function raiseToRacingAge(s: KennelState, id: string): void {
   d.ageMonths = K.aging.raceMinMonths;
 }
 
-export function retire(s: KennelState, id: string, route: 'retired' | 'rehomed'): void {
+/** Retire or rehome a dog. Returns true if it went straight into the Hall of Fame. */
+export function retire(s: KennelState, id: string, route: 'retired' | 'rehomed'): boolean {
   const d = findDog(s, id)!;
   d.status = route;
+  return induct(d, s.day, seasonNo(s.day));
 }
+const seasonNo = (day: number) => Math.floor((Math.max(1, Math.floor(day)) - 1) / (RACING.calendar.seasonWeeks * 7)) + 1;
 
 export function setDogName(s: KennelState, id: string, name: string): void {
   const d = findDog(s, id)!;

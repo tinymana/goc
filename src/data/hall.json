@@ -1,0 +1,6 @@
+{
+  "_doc": "Hall of Fame (game/hall.ts, docs/HALL_OF_FAME.md). A dog is inducted when it retires or is rehomed with enough fame, or straight away with a Pharaoh's Cup title. Fame = wins x win + (seconds + thirds) x place + titles x title (+ pharaohBonus per Pharaoh's Cup) + online wins x online. Values are first guesses for the CD to tune.",
+  "fame": { "win": 3, "place": 1, "title": 15, "pharaohBonus": 25, "online": 1 },
+  "threshold": 45,
+  "pharaohAuto": true
+}

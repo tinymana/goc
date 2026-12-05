@@ -123,7 +123,9 @@
       "intro_suez": 2,
       "lull_suez": 1,
       "intro_sharm": 2,
-      "lull_sharm": 1
+      "lull_sharm": 1,
+      "hallInduct": 3,
+      "hallOpen": 2
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -759,6 +761,15 @@
     ],
     "lull_sharm": [
       "The Red Sea has some of the finest coral reefs in the world. Harold went snorkelling this morning. A fish laughed at him."
+    ],
+    "hallInduct": [
+      "Ladies and gentlemen, please be upstanding! A new name goes up in the Hall of Fame tonight. I've gone all misty.",
+      "Into the Hall of Fame! A proper legend, that one. Somebody fetch the brass polish.",
+      "That's a Hall of Famer! I'll be telling my grandchildren about this dog. I haven't got any grandchildren, but I'll find some."
+    ],
+    "hallOpen": [
+      "Welcome to the Hall of Fame. Mind the trophies, they've just been polished. Harold licked one.",
+      "Ah, the Hall of Fame. Every dog on these walls ran their heart out. Hats off, everyone. Not you, Harold, you're a hare."
     ]
   },
   "rareCoatOrder": [

@@ -26,7 +26,8 @@ export type Moment =
   | 'paradeOpen' | 'channelOpen' | 'channelClosing'
   | 'litterBorn' | 'rarePup' | 'auctionOpen' | 'auctionDone' | 'exoticLoved' | 'exoticMeh' | 'retired' | 'rehomed'
   | 'pickWon' | 'pickLost' | 'pickOutsider'
-  | 'champThrough' | 'titleWon' | 'promoted';
+  | 'champThrough' | 'titleWon' | 'promoted'
+  | 'hallInduct' | 'hallOpen';
 
 const STALE: Record<number, number> = { 0: 1.6, 1: 2.2, 2: 3.2, 3: 99 };
 let nextId = 1;
@@ -316,7 +317,8 @@ export class Announcer {
   /** Single lines for the screens around the races: the parade, the Race Channel, the kennel and the auction. */
   line(cat: Moment, t: number): Call {
     const c = this.make(cat, 1, t);
-    if (cat === 'retired' || cat === 'rehomed') c.excite = 0.25;
+    if (cat === 'retired' || cat === 'rehomed' || cat === 'hallOpen') c.excite = 0.25;
+    if (cat === 'hallInduct') c.excite = 0.8;
     return c;
   }
   favourite(trap: number, t: number): Call {
