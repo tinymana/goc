@@ -98,10 +98,11 @@ describe('the announcer', () => {
     // Stories take turns between the three pools and carry on where they left off.
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) });
-    const a = ann.story(1).say, b = ann.story(2).say, c = ann.story(3).say, d = ann.story(4).say;
+    const a = ann.story(1).say, b = ann.story(2).say, c = ann.story(3).say, e = ann.story(4).say, d = ann.story(5).say;
     expect(a).toBe(A.lines.greyhoundLore[0]);
     expect(b).toBe(A.lines.palmLore[0]);
     expect(c).toBe(A.lines.barryLife[0]);
+    expect(e).toBe(A.lines.egyptLore[0]); // Barry the amateur Egyptologist
     expect(d).toBe(A.lines.greyhoundLore[1]);
     vi.unstubAllGlobals();
     // A Tie-Dye in the field gets its own line before the off.

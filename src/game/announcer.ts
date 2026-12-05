@@ -37,8 +37,9 @@ export interface BarryContext { firstRace?: boolean; streak?: boolean; veteran?:
 
 // Stories carry on from race to race (Palm Valley's history and Barry's life are told in order).
 const STORY_KEY = 'goc.barry.v1';
-type Pools = 'greyhoundLore' | 'palmLore' | 'barryLife';
-const POOLS: Pools[] = ['greyhoundLore', 'palmLore', 'barryLife'];
+type Pools = 'greyhoundLore' | 'palmLore' | 'barryLife' | 'egyptLore';
+// egyptLore: Barry the amateur Egyptologist (pyramids, the Old Kingdom, and Harold's Anunnaki theories).
+const POOLS: Pools[] = ['greyhoundLore', 'palmLore', 'barryLife', 'egyptLore'];
 function storyState(): { turn: number; at: Record<Pools, number> } {
   try {
     const v = JSON.parse(localStorage.getItem(STORY_KEY) ?? 'null');
@@ -46,7 +47,7 @@ function storyState(): { turn: number; at: Record<Pools, number> } {
   } catch {
     /* fresh */
   }
-  return { turn: 0, at: { greyhoundLore: 0, palmLore: 0, barryLife: 0 } };
+  return { turn: 0, at: { greyhoundLore: 0, palmLore: 0, barryLife: 0, egyptLore: 0 } };
 }
 function saveStory(v: ReturnType<typeof storyState>) {
   try {
@@ -99,7 +100,7 @@ export class Announcer {
     const recent = this.used.get(cat) ?? [];
     let pool = lines.map((_, i) => i);
     // Away from Palm Valley, skip race calls that name it (his Palm Valley stories are still stories).
-    if (this.setup && this.setup.trackId !== 'palmValley' && cat !== 'palmLore' && cat !== 'barryLife') {
+    if (this.setup && this.setup.trackId !== 'palmValley' && cat !== 'palmLore' && cat !== 'barryLife' && cat !== 'egyptLore') {
       const away = pool.filter((i) => !lines[i].includes('Palm Valley'));
       if (away.length) pool = away;
     }
@@ -293,7 +294,7 @@ export class Announcer {
     // With recordings, skip to the next recorded line in each pool.
     const pool = POOLS[st.turn % POOLS.length];
     const lines = A.lines[pool] as string[];
-    let i = st.at[pool] % lines.length;
+    let i = (st.at[pool] ?? 0) % lines.length;
     if (this.recorded) for (let n = 0; n < lines.length && !this.clipFor(pool, i, null); n++) i = (i + 1) % lines.length;
     st.at[pool] = i + 1;
     st.turn++;
