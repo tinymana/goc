@@ -131,7 +131,9 @@
       "rivalInField": 3,
       "rivalBeaten": 2,
       "rivalWon": 2,
-      "egyptLore": 27
+      "egyptLore": 27,
+      "standingUp": 2,
+      "standingDown": 2
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -829,6 +831,14 @@
       "I'll tell you something I've never told anyone. Well, I've told everyone. One night, after the last race, I saw a sasquatch. Big hairy fella. Walked right up to the Sphinx and went in through a little door at the bottom. Nobody believes me. Harold believes me.",
       "Still no sign of my sasquatch. I went back to the Sphinx with a torch and a flask. Not a footprint. But there was a biscuit wrapper, and I don't eat that brand.",
       "People say there's no such thing as a sasquatch in Egypt. I say, then who was that going into the Sphinx? Answer me that. The Egyptian Antiquities people have stopped answering my letters."
+    ],
+    "standingUp": [
+      "Word around the club is you're one of the good ones, owner. They're polishing a seat for you in the members' bar.",
+      "Your reputation's on the rise! Even the stewards are smiling. That's never happened before."
+    ],
+    "standingDown": [
+      "I'm hearing whispers about your kennel, owner. Nothing proven. But whispers.",
+      "Your name keeps coming up with some very colourful characters. I'm not saying anything. I'm just saying."
     ]
   },
   "rareCoatOrder": [

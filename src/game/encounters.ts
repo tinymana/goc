@@ -9,6 +9,7 @@ import { Rng, hashSeed } from '../sim/rng';
 import { activeDogs, findDog, type KennelDog, type KennelState } from './kennel';
 import { hasStaff, levelOf } from './facilities';
 import { rivalsOf } from './rivals';
+import { adjustStanding, encounterMult, ziziRealChance } from './standing';
 
 export type EncounterKind = keyof typeof E.encounters;
 export interface Choice { id: string; label: string }
@@ -52,9 +53,11 @@ export function maybeEncounter(s: KennelState): string | null {
     return !!best;
   });
   if (!kinds.length) return null;
-  const total = kinds.reduce((t, k) => t + X[k].weight, 0);
+  // Club Standing changes who comes calling.
+  const weight = (k: EncounterKind) => X[k].weight * encounterMult(s, k);
+  const total = kinds.reduce((t, k) => t + weight(k), 0);
   let r = rng.next() * total, kind = kinds[0];
-  for (const k of kinds) { r -= X[k].weight; if (r < 0) { kind = k; break; } }
+  for (const k of kinds) { r -= weight(k); if (r < 0) { kind = k; break; } }
   const e = build(s, kind, rng, best!);
   st.pending = e;
   st.lastDay = s.day;
@@ -155,7 +158,7 @@ export function resolveEncounter(s: KennelState, choice: string): string {
     case 'scammer:buy': {
       pay(e.amount!);
       const pr = X.scammer.products[e.product ?? 0];
-      if (rng.chance(X.scammer.realChance) && d) {
+      if (rng.chance(ziziRealChance(s, X.scammer.realChance)) && d) {
         d.condition = Math.min(100, d.condition + 20); d.mood = Math.min(100, d.mood + 20);
         out = `${pr.real} ${d.name} is bright-eyed and full of beans. Zizi looks as surprised as you are.`;
       } else out = `${pr.fake} Zizi Zaki is long gone. She'll be back. She's always back.`;
@@ -199,6 +202,9 @@ export function resolveEncounter(s: KennelState, choice: string): string {
       break;
     default: out = 'You wish them well and get back to the dogs.';
   }
+  const key = e.kind === 'wager' && choice === 'accept' ? `wager:accept:${e.side}` : `${e.kind}:${choice}`;
+  const moved = adjustStanding(s, key);
+  if (moved) out = `${out} (Club standing ${moved > 0 ? '+' : ''}${moved})`;
   st.log = [{ day: s.day, kind: e.kind, name: e.name, outcome: out }, ...st.log].slice(0, 30);
   return out;
 }

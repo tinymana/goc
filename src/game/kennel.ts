@@ -18,6 +18,7 @@ import { Rng, hashSeed, randomSeed } from '../sim/rng';
 import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
 import { induct } from './hall';
 import { provenBonus } from './bloodlines';
+import { adjustStanding, auctionMult, driftStanding } from './standing';
 import { rivalsOf, type Honour, type Rival } from './rivals';
 import type { EncounterState } from './encounters';
 import { capacityOf, conditionBonusOf, hasStaff, keepMaxOf, recoveryMultOf, trainingMultOf, type FacilityId, type StaffId } from './facilities';
@@ -131,6 +132,9 @@ export interface KennelState {
   honours?: Honour[];
   /** Paddock encounters (game/encounters.ts). */
   encounters?: EncounterState;
+  /** Club Standing, -100 (Notorious) .. 100 (Pillar of the Club) (game/standing.ts), and the tier last shown. */
+  standing?: number;
+  standingSeen?: string;
   /** Track records broken in this career (game/records.ts), by "track:distance". */
   trackRecords?: Record<string, import('./records').TrackRecord>;
 }
@@ -573,6 +577,8 @@ export function endDay(s: KennelState): DaySummary {
     }
     if (n) notes.push(`Your kennel hand fed ${n} dog${n === 1 ? '' : 's'}.`);
   }
+  if (s.dogs.some((d) => d.status === 'active' && d.fedDay !== s.day)) adjustStanding(s, 'unfed');
+  driftStanding(s);
   const recMult = recoveryMultOf(s);
   const condBonus = conditionBonusOf(s);
   for (const d of [...s.dogs, ...s.studs]) {
@@ -792,7 +798,8 @@ export function pupValue(s: KennelState, pup: KennelDog): number {
 /** Auctions a pup to CPU kennels (English auction: the runner-up's limit sets the price). */
 export function auctionPup(s: KennelState, pup: KennelDog, rng: Rng): SaleRecord {
   const A = K.auction;
-  const v = pupValue(s, pup);
+  // Bidders pay a little more to an honourable kennel, a little less to a notorious one (Club Standing).
+  const v = pupValue(s, pup) * auctionMult(s);
   const n = rng.int(A.bidders[0], A.bidders[1]);
   const houses = [...A.houses];
   const bidders = Array.from({ length: n }, () => {
@@ -858,7 +865,10 @@ export function raiseToRacingAge(s: KennelState, id: string): void {
 export function retire(s: KennelState, id: string, route: 'retired' | 'rehomed'): boolean {
   const d = findDog(s, id)!;
   d.status = route;
-  return induct(d, s.day, seasonNo(s.day));
+  adjustStanding(s, route);
+  const hall = induct(d, s.day, seasonNo(s.day));
+  if (hall) adjustStanding(s, 'hallOfFame');
+  return hall;
 }
 const seasonNo = (day: number) => Math.floor((Math.max(1, Math.floor(day)) - 1) / (RACING.calendar.seasonWeeks * 7)) + 1;
 
