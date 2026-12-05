@@ -8,6 +8,8 @@ interface Props {
   playerTrap: number;
   onRematch: () => void;
   onReplay: () => void;
+  /** Watch this race again (same race, same inputs). */
+  onWatch?: () => void;
   onNewField: () => void;
   onCard: () => void;
   onMenu: () => void;
@@ -28,7 +30,7 @@ import { useEffect, useState } from 'react';
 import type { Call, Moment } from '../game/announcer';
 import { BarryBubble, barry } from './BarryBubble';
 
-export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote, online, owners, verified, barryMoment, canRerun = true }: Props) {
+export function Results({ setup, result, playerTrap, onRematch, onReplay, onWatch, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote, online, owners, verified, barryMoment, canRerun = true }: Props) {
   const ownerOf = (trap: number) => owners?.find((o) => o.trap === trap)?.ownerName;
   const mine = result.order.find((o) => o.trap === playerTrap) ?? result.order[0];
   const winner = result.order[0];
@@ -85,6 +87,7 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
       <div className="results-actions">
         {canRematch && <button className="btn-start" onClick={onRematch}>{online ? 'QUICK RACE AGAIN ▶' : 'RACE AGAIN ▶'}</button>}
         {canRematch && !online && canRerun && <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>}
+        {onWatch && !online && <button className="btn-ghost" onClick={onWatch} title="Watch this race again, exactly as it was run">▶ WATCH REPLAY</button>}
         <button className={canRematch ? 'btn-ghost' : 'btn-start'} onClick={onCard}>{cardLabel}</button>
         {canRematch && !online && <button className="btn-ghost" onClick={onNewField}>NEW FIELD</button>}
         <button className="btn-ghost" onClick={onMenu}>MENU</button>

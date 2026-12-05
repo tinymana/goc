@@ -4,7 +4,7 @@
 // for slow motion without touching the sim.
 
 import { RaceSim } from '../sim/race';
-import type { GameData, RaceAction, RaceResult, RaceSetup } from '../sim/types';
+import type { GameData, RaceAction, RaceInput, RaceResult, RaceSetup } from '../sim/types';
 import { SNAP_STRIDE } from '../render/RaceRenderer';
 
 export type SessionPhase = 'countdown' | 'racing' | 'finished' | 'replay';
@@ -185,3 +185,18 @@ export class RaceSession {
     this.replayFreezeAt = null;
   }
 }
+
+/** Watch a finished race again: the same setup and the recorded owner inputs, re-simulated tick by
+ *  tick (the sim is deterministic, so it plays out exactly as it did). Taps do nothing. */
+export class ReplaySession extends RaceSession {
+  private byTick = new Map<number, RaceInput[]>();
+  constructor(setup: RaceSetup, data: GameData, inputs: RaceInput[]) {
+    super(setup, data);
+    for (const inp of inputs) this.byTick.set(inp.tick, [...(this.byTick.get(inp.tick) ?? []), inp]);
+  }
+  protected override beforeStep(tick: number): void {
+    for (const inp of this.byTick.get(tick) ?? []) this.sim.queueInput(inp.trap, inp.action);
+  }
+  override input(): void {}
+}
+

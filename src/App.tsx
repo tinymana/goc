@@ -81,6 +81,7 @@ export default function App() {
   const [purse, setPurse] = useState(0);
   const [outcome, setOutcome] = useState<RaceOutcome | null>(null);
   const [rivalOut, setRivalOut] = useState<RivalOutcome | null>(null);
+  const [replaying, setReplaying] = useState(false);
   const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
   const finishedKey = useRef<number | null>(null);
   const [raceKey, setRaceKey] = useState(0);
@@ -137,6 +138,12 @@ export default function App() {
     // The finish fires every frame until the screen changes: handle it once per race.
     if (finishedKey.current === raceKey) return;
     finishedKey.current = raceKey;
+    // A replay changes nothing: back to the same results.
+    if (replaying) {
+      setReplaying(false);
+      setScreen('results');
+      return;
+    }
     let o: RaceOutcome | null = null;
     setRivalOut(null);
     if (kennelDogId) {
@@ -222,7 +229,10 @@ export default function App() {
           simOnly={simOnly}
           barry={kennelDog ? { ...barryContext(kennelDog), champRound: kennelDog.champ?.round } : undefined}
           onFinished={finish}
+          replayInputs={replaying && result ? result.inputLog : undefined}
+          onlineLabel={replaying ? '▶ REPLAY' : undefined}
           onQuit={() => {
+            if (replaying) { setReplaying(false); setScreen('results'); return; }
             // A kennel race still counts: the dog runs on without you (the CPU rides it home).
             if (kennelDogId && setup) finish(runRace({ ...setup, entries: setup.entries.map((e) => ({ ...e, controller: 'cpu' as const })) }, gameData));
             else setScreen('card');
@@ -241,6 +251,7 @@ export default function App() {
           canRerun={!kennelDogId}
           onRematch={() => startRace()}
           onReplay={() => startRace(setup.seed)}
+          onWatch={() => { setReplaying(true); setCut(null); setRaceKey((k) => k + 1); setScreen('race'); }}
           onNewField={() => {
             setFieldSeed(randomSeed());
             setScreen('card');
