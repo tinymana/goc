@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.11",
+      "date": "2026-12-05",
+      "title": "The Hall of Fame",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The Hall of Fame is open: retire a great dog and its brass plaque goes up on the wall, with a ceremony and a word from Barry. Pharaoh's Cup winners go in automatically."
+        },
+        {
+          "tag": "new",
+          "text": "The Trophy Room shows every championship your kennel has won, season by season, and the Record Book shows your kennel's best: most wins, most titles, most prize money and more."
+        },
+        {
+          "tag": "new",
+          "text": "Legends in waiting: see which of your racing dogs are already good enough for the Hall."
+        }
+      ]
+    },
+    {
       "version": "0.10",
       "date": "2026-12-05",
       "title": "The Pharaoh's Cup",

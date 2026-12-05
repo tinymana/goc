@@ -82,7 +82,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
   const [feeding, setFeeding] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [intro, setIntro] = useState(() => !seenIntro());
-  const [farewell, setFarewell] = useState<KennelDog | null>(null);
+  const [farewell, setFarewell] = useState<{ dog: KennelDog; hall: boolean; rehomed?: boolean } | null>(null);
   const [barryCall, setBarryCall] = useState<Call | null>(null);
   const [editing, setEditing] = useState(false);
   const barrySays = (m: Moment) => setBarryCall(barry().line(m, performance.now() / 1000));
@@ -223,13 +223,13 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               {dog.ageMonths < K.aging.raceMinMonths && (
                 <button className="btn-ghost" onClick={() => kennel.update((s) => raiseToRacingAge(s, dog.id))} title="Prototype shortcut until the career calendar arrives">RAISE TO RACING AGE ⏩</button>
               )}
-              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) { kennel.update((s) => retire(s, dog.id, 'retired')); setFarewell(dog); barrySays('retired'); } }}>RETIRE</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) { let hall = false; kennel.update((s) => { hall = retire(s, dog.id, 'retired'); }); setFarewell({ dog, hall }); barrySays(hall ? 'hallInduct' : 'retired'); } }}>RETIRE</button>
             </div>
           )}
           {dog.status === 'retired' && (
             <div className="detail-actions">
               <button className="btn-start alt" onClick={() => onBreed(dog.id)}>BREED</button>
-              <button className="btn-ghost" onClick={() => { if (confirm(`Rehome ${dog.name} with a loving family?`)) { kennel.update((s) => retire(s, dog.id, 'rehomed')); barrySays('rehomed'); } }}>REHOME 🏡</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Rehome ${dog.name} with a loving family?`)) { let hall = false; kennel.update((s) => { hall = retire(s, dog.id, 'rehomed'); }); if (hall) setFarewell({ dog, hall, rehomed: true }); barrySays(hall ? 'hallInduct' : 'rehomed'); } }}>REHOME 🏡</button>
             </div>
           )}
           {blockRace && dog.status === 'active' && <p className="fine warn">{blockRace}</p>}
@@ -311,12 +311,12 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
       )}
       {farewell && (
         <Cutscene
-          id="retirement"
-          kicker="A WELL-EARNED RETIREMENT"
-          title={farewell.name.toUpperCase()}
+          id={farewell.hall ? 'winner' : 'retirement'}
+          kicker={farewell.hall ? '⭐ INDUCTED INTO THE HALL OF FAME' : 'A WELL-EARNED RETIREMENT'}
+          title={farewell.dog.name.toUpperCase()}
           lines={[
-            `${farewell.record.starts} starts · ${farewell.record.wins} win${farewell.record.wins === 1 ? '' : 's'}${farewell.record.bestTime ? ` · best ${farewell.record.bestTime.toFixed(2)}s` : ''}${farewell.record.earnings ? ` · ${farewell.record.earnings} credits earned` : ''}`,
-            'Feet up, blanket on. Still welcome in the Breeding Center.',
+            `${farewell.dog.record.starts} starts · ${farewell.dog.record.wins} win${farewell.dog.record.wins === 1 ? '' : 's'}${farewell.dog.titles?.length ? ` · ${farewell.dog.titles.length} title${farewell.dog.titles.length === 1 ? '' : 's'}` : ''}${farewell.dog.record.earnings ? ` · ${farewell.dog.record.earnings} credits earned` : ''}`,
+            farewell.hall ? (farewell.rehomed ? 'A legend of the track, off to a loving home. Their plaque hangs in the Hall of Fame forever.' : 'A legend of the track. Their plaque hangs in the Hall of Fame, and they are still welcome in the Breeding Center.') : 'Feet up, blanket on. Still welcome in the Breeding Center.',
           ]}
           duration={6500}
           drift="right"

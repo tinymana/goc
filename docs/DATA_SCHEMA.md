@@ -71,7 +71,7 @@ Random choices in the kennel come from `hash(seed, counter)`, so a save replays 
 ### Kennel save additions (5 Dec 2026)
 ```
 KennelState += credits: number, pantry: { exoticId: count }, litter: PendingLitter | null, sales: SaleRecord[] (last 20)
-KennelDog   += longevity (1..100), lifeShift (months), agedRoll?, bloom?: { day, level, food }, titles?: string[],
+KennelDog   += longevity (1..100), lifeShift (months), agedRoll?, bloom?: { day, level, food }, titles?: string[], hallOfFame?: { day, season } (inducted on retiring, game/hall.ts),
                record.onlineWins?, record.earnings?
 Genome      += life?: number[]  (longevity alleles)
 PendingLitter { day, sireId, damId, boost, keepMax, pups: KennelDog[] }

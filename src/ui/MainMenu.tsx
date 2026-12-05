@@ -4,9 +4,9 @@ import { calendarOf } from '../game/racing';
 import { Crest } from './Crest';
 import { AudioPanel } from './AudioPanel';
 
-export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers';
+export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers' | 'hall';
 
-const TILES: { id: MenuTarget | 'hall' | 'options'; label: string; icon: string; soon?: string }[] = [
+const TILES: { id: MenuTarget | 'options'; label: string; icon: string; soon?: string }[] = [
   { id: 'race', label: 'RACE NOW', icon: '🏁' },
   { id: 'kennel', label: 'MY KENNEL', icon: '🏠' },
   { id: 'training', label: 'TRAINING', icon: '⏱️' },
@@ -17,7 +17,7 @@ const TILES: { id: MenuTarget | 'hall' | 'options'; label: string; icon: string;
   { id: 'channel', label: 'RACE CHANNEL', icon: '📺' },
   { id: 'rankings', label: 'RANKINGS', icon: '🏆' },
   { id: 'careers', label: 'CAREERS', icon: '💾' },
-  { id: 'hall', label: 'HALL OF FAME', icon: '⭐', soon: 'Phase 3' },
+  { id: 'hall', label: 'HALL OF FAME', icon: '⭐' },
   { id: 'options', label: 'OPTIONS', icon: '⚙️' },
 ];
 
