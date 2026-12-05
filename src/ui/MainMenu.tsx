@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import { useKennel, activeDogs, kennel } from '../game/kennel';
-import { audioSettings, setAudioSetting, type AudioSettings } from '../audio/sfx';
-import { voiceAvailable, say } from '../audio/voice';
-import { nowPlaying } from '../audio/music';
-import A from '../data/announcer.json';
+import { AudioPanel } from './AudioPanel';
 
 export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel';
 
@@ -24,8 +21,6 @@ const TILES: { id: MenuTarget | 'calendar' | 'market' | 'hall' | 'options'; labe
 export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onTitle: () => void }) {
   const k = useKennel();
   const [options, setOptions] = useState(false);
-  const [aud, setAud] = useState<AudioSettings>(audioSettings());
-  const toggle = (k: keyof AudioSettings, v: boolean) => { setAudioSetting(k, v); setAud(audioSettings()); };
   return (
     <div className="screen menu-screen">
       <header className="menu-top">
@@ -56,23 +51,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
         <div className="modal" onClick={() => setOptions(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <h2>OPTIONS</h2>
-            <label className="toggle">
-              <input type="checkbox" checked={aud.sound} onChange={(e) => toggle('sound', e.target.checked)} />
-              <span>SOUND</span>
-            </label>
-            <label className="toggle">
-              <input type="checkbox" checked={aud.music} onChange={(e) => toggle('music', e.target.checked)} />
-              <span>MUSIC{nowPlaying() ? <small> · {nowPlaying()}</small> : null}</span>
-            </label>
-            {voiceAvailable() && (
-              <label className="toggle">
-                <input type="checkbox" checked={aud.voice} onChange={(e) => {
-                  toggle('voice', e.target.checked);
-                  if (e.target.checked) void say(A.lines.intro[2], 0.5, ['intro-2']); // his recorded hello (the device voice reads it if there are no recordings)
-                }} />
-                <span>ANNOUNCER VOICE <small>· {A.name}</small></span>
-              </label>
-            )}
+            <AudioPanel />
             <button
               className="btn-ghost"
               onClick={() => {
@@ -81,7 +60,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
             >
               NEW KENNEL
             </button>
-            <p className="fine">Your kennel is saved on this device, and online too once you sign in to Multiplayer. The announcer's voice is your device's own text-to-speech for now.</p>
+            <p className="fine">Your kennel is saved on this device, and online too once you sign in to Multiplayer. </p>
             <button className="btn-start" onClick={() => setOptions(false)}>DONE</button>
           </div>
         </div>

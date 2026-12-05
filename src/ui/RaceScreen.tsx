@@ -1,3 +1,4 @@
+import { AudioPanel } from './AudioPanel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
 import { RaceSession, COUNTDOWN_SECONDS } from '../game/RaceSession';
@@ -40,6 +41,7 @@ interface HudState {
 const CAMERA_CYCLE: CameraMode[] = ['broadcast', 'side', 'elevated', 'trackside', 'player', 'leader'];
 
 export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, externalSession, spectating, onlineLabel, barry }: Props) {
+  const [soundOpen, setSoundOpen] = useState(false);
   const online = !!externalSession;
   const session = useMemo(() => {
     if (externalSession) return externalSession;
@@ -352,6 +354,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
       )}
 
       <div className="hud-corner">
+        <button className="btn-ghost small" aria-label="Sound" onClick={() => setSoundOpen((o) => !o)}>{sfx.audioSettings().sound ? '🔊' : '🔇'}</button>
         <button className="btn-ghost small" onClick={() => setCamera((c) => CAMERA_CYCLE[(CAMERA_CYCLE.indexOf(c) + 1) % CAMERA_CYCLE.length])}>
           🎥 {CAMERA_LABELS[camera]}{camera === 'broadcast' && shot ? ` · ${shot}` : ''}
         </button>
@@ -361,6 +364,12 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
           <button className="btn-ghost small" onClick={() => { setPaused((p) => !p); setMenuOpen((m) => !m); }}>{paused ? '▶' : '❚❚'}</button>
         )}
       </div>
+      {soundOpen && (
+        <div className="sound-pop" role="dialog" aria-label="Sound">
+          <AudioPanel compact />
+          <button className="btn-ghost small" onClick={() => setSoundOpen(false)}>DONE</button>
+        </div>
+      )}
       {paused && menuOpen && !freezeOnly && (
         <div className="pause">
           <h2>PAUSED</h2>
