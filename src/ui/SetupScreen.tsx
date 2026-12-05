@@ -116,6 +116,7 @@ export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: ()
         ) : (
           <>
             <p className="setup-lead">A local breeder has a litter of {offer.length}, {Math.round(offer[0]?.ageMonths ?? 18)} months old and nearly ready to race{(() => { const sire = offer[0]?.sireId ? k.registry[offer[0].sireId] : null; const dam = offer[0]?.damId ? k.registry[offer[0].damId] : null; return sire && dam ? `, by ${sire.name} out of ${dam.name}` : ''; })()}. You get the pick of the litter. Choose well: this is where your dynasty starts. More dogs come up in the Sales Ring every Monday.</p>
+            <img className="litter-art" src={`${import.meta.env.BASE_URL}cutscenes/litter.webp`} alt="A litter of greyhound pups asleep in a basket" />
             <DogViewer looks={offer.map((d) => d.look)} focus={Math.max(0, offer.findIndex((d) => d.id === pick))} height={180} />
             <div className="starter-grid">
               {offer.map((d) => <StarterCard key={d.id} d={d} picked={pick === d.id} onPick={() => setPick(d.id)} />)}

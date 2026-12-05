@@ -55,6 +55,7 @@ export function LitterChooser({ litter, onDone }: { litter: PendingLitter; onDon
       <div className="modal-card litter-card">
         <div className="kicker">A LITTER OF {pups.length}{litter.boost >= 0.5 ? ' · BRED IN FINE FORM' : ''}</div>
         <h2>PICK OF THE LITTER</h2>
+        <img className="litter-art" src={`${import.meta.env.BASE_URL}cutscenes/litter.webp`} alt="" aria-hidden />
         {!rarePups.length && <BarryBubble call={call} className="in-modal" />}
         <DogViewer looks={pups.map((p) => p.look)} focus={focus} height={200} />
         <div className="pups">
