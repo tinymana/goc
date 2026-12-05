@@ -58,12 +58,13 @@ Fifteen rare coats in four tiers, cosmetic only (races stay fair):
 | Very rare | Tiger, Panda, Zebra, Leopard, Snow Leopard | ×5 |
 | Legendary | Golden, Ghost, Galaxy | ×12 |
 | Ultra rare | **Tie-Dye**, **Mini Horse** (a greyhound in a racehorse coat, for DOC) | ×30 |
+| **Mythic** (Dec 5 2026, CD) | **Nubis** the golden hound, **Sphinx** the onyx, **Ra** the glowing white. Open with Ultra but weighted 0.04 (Ultra 0.5): under one pup in 5,000 even from the best pair, and never passed down from a mythic parent | ×100 |
 
 - Each pup rolls once: `0.2% + 4% × breeding form`, ×2 for each parent carrying the hidden rare gene, ×3 for each parent wearing a rare coat (capped at 25%). Measured per pup: ordinary pair 1 in 450; champion pair in bloom 1 in 24; both carriers 1 in 6.
 - The tier is drawn by weight (70 / 25 / 4.5 / 0.5). **Legendary** needs both parents' prestige ≥ 0.5 (champions); **ultra rare** needs breeding form ≥ 0.85 and both parents' prestige ≥ 0.8. Otherwise the draw falls to the tier below.
 - **Bloodlines:** a rare parent's own coat comes back 35% of the time when a rare pup is born, and rare pups always carry the gene, which passes on like any recessive (3% of foundation and stud dogs carry it).
 - The Breeding Center shows the pair's odds ("about 1 in N pups") and which tiers are open. A rare pup gets its own reveal, a badge everywhere, and Hank mentions it when it races.
-- Painted by the coat shader (spots, rosettes, bold stripes, patches, metallic sheen for Silver and Golden, glow for Ghost and Galaxy, rainbow swirls for Tie-Dye). `/rig.html?coats=1&rare=1` shows them all.
+- Painted by the coat shader (spots, rosettes, bold stripes, patches, metallic sheen for Silver and Golden, glow for Ghost and Galaxy, rainbow swirls for Tie-Dye). `/rig.html?coats=1&rare=1` shows them (`&offset=9` for Golden through Ra). Nubis, Sphinx and Ra animate (sheen, gold veins, glow).
 
 ## Pick of the litter and pup auctions
 

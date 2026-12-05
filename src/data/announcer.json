@@ -73,7 +73,7 @@
       "greyhoundLore": 35,
       "palmLore": 21,
       "barryLife": 21,
-      "rareCoats": 14,
+      "rareCoats": 17,
       "firstRace": 3,
       "streak": 3,
       "comeback": 3,
@@ -584,7 +584,10 @@
       "A Ghost greyhound in the field. Pale as moonlight. Gives me the shivers, in a good way.",
       "Look at that! A Galaxy coat! Stars and all! Out of this world!",
       "Tie-Dye! A Tie-Dye greyhound! In all my years! Somebody take a picture!",
-      "Wait. Is that... a horse? No! It's a greyhound in a racehorse coat! The Mini Horse is here!"
+      "Wait. Is that... a horse? No! It's a greyhound in a racehorse coat! The Mini Horse is here!",
+      "Oh my word. Oh my word! That's Nubis! A golden hound! I never thought I'd see one in my lifetime!",
+      "Is that... Sphinx? Black as onyx and twice as mysterious. Ladies and gentlemen, I've come over all peculiar.",
+      "Look at it glow! That's Ra! A greyhound shining like the sun itself! Somebody pass me my sunglasses!"
     ],
     "firstRace": [
       "A first race tonight for one of our owners' dogs. Big moment! Deep breaths, everyone.",
@@ -796,6 +799,9 @@
     "ghost",
     "galaxy",
     "tiedye",
-    "miniHorse"
+    "miniHorse",
+    "nubis",
+    "sphinx",
+    "ra"
   ]
 }

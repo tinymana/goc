@@ -225,7 +225,7 @@
     "mutationRate": 0.005
   },
   "rare": {
-   "_doc": "Rare coats (Derby Owners Club's rare horses, expanded). Each pup rolls once: chance = baseChance + formChance x the pair's breeding form, multiplied by carrierMult for each parent carrying the hidden rare gene and rareParentMult for each parent wearing a rare coat (capped at maxChance). A rare pup's tier is drawn by weight; legendary needs both parents' prestige >= legendaryPrestige, ultra needs breeding form >= ultraBoost and both parents' prestige >= ultraPrestige (otherwise the draw falls to the tier below). sameCoatChance: a rare parent's own coat comes back. Cosmetic only. Rare pups always carry the gene; carriers pass it like any recessive.",
+   "_doc": "Rare coats (Derby Owners Club's rare horses, expanded). Each pup rolls once: chance = baseChance + formChance x the pair's breeding form, multiplied by carrierMult for each parent carrying the hidden rare gene and rareParentMult for each parent wearing a rare coat (capped at maxChance). A rare pup's tier is drawn by weight; legendary needs both parents' prestige >= legendaryPrestige, ultra needs breeding form >= ultraBoost and both parents' prestige >= ultraPrestige (otherwise the draw falls to the tier below). Mythic (Nubis the golden hound, Sphinx the onyx, Ra the glowing white; CD Dec 5 2026) opens with ultra but is far rarer still, and never passes down from a mythic parent: each one is a once-in-a-lifetime blessing. sameCoatChance: a rare parent's own coat comes back. Cosmetic only. Rare pups always carry the gene; carriers pass it like any recessive.",
    "baseChance": 0.002, "formChance": 0.04, "carrierMult": 2, "rareParentMult": 3, "maxChance": 0.25, "sameCoatChance": 0.35,
    "carrierFreq": 0.03,
    "legendaryPrestige": 0.5, "ultraBoost": 0.85, "ultraPrestige": 0.8,
@@ -233,7 +233,7 @@
      "rare": {"label": "Rare", "weight": 70, "auctionMult": 2.5},
      "veryRare": {"label": "Very rare", "weight": 25, "auctionMult": 5},
      "legendary": {"label": "Legendary", "weight": 4.5, "auctionMult": 12},
-     "ultra": {"label": "Ultra rare", "weight": 0.5, "auctionMult": 30}
+     "ultra": {"label": "Ultra rare", "weight": 0.5, "auctionMult": 30}, "mythic": { "label": "Mythic", "weight": 0.04, "auctionMult": 100 }
    },
    "coats": [
      {"id": "merle", "name": "Blue Merle", "tier": "rare", "shader": 1, "base": "#7d8798", "stripe": "#24262c", "pigment": "#24262c", "swatch": "radial-gradient(circle at 30% 35%, #24262c 18%, transparent 20%), radial-gradient(circle at 70% 65%, #24262c 15%, transparent 17%), #8d96a6"},
@@ -249,7 +249,10 @@
      {"id": "ghost", "name": "Ghost", "tier": "legendary", "shader": 11, "base": "#f4f8ff", "stripe": null, "pigment": "#9fb6d8", "swatch": "radial-gradient(circle, #ffffff 30%, #cfe0ff 70%, #9fb6d8)"},
      {"id": "galaxy", "name": "Galaxy", "tier": "legendary", "shader": 12, "base": "#14123a", "stripe": "#7a4cff", "pigment": "#05040f", "swatch": "radial-gradient(circle at 30% 30%, #fff 1px, transparent 2px), radial-gradient(circle at 70% 60%, #fff 1px, transparent 2px), radial-gradient(circle at 40% 70%, #c78bff 20%, transparent 45%), linear-gradient(135deg, #14123a, #3b1f8f 60%, #0a0a22)"},
      {"id": "tiedye", "name": "Tie-Dye", "tier": "ultra", "shader": 13, "base": "#ff5ab4", "stripe": "#35d0ff", "pigment": "#2a1a3a", "swatch": "conic-gradient(from 30deg, #ff4d6d, #ffb703, #f6ff4d, #4dff88, #35d0ff, #7a5cff, #ff4dd2, #ff4d6d)"},
-     {"id": "miniHorse", "name": "Mini Horse", "tier": "ultra", "shader": 14, "base": "#7a3f1e", "stripe": "#141010", "pigment": "#141010", "swatch": "linear-gradient(180deg, #7a3f1e 0 70%, #141010 70%)"}
+     {"id": "miniHorse", "name": "Mini Horse", "tier": "ultra", "shader": 14, "base": "#7a3f1e", "stripe": "#141010", "pigment": "#141010", "swatch": "linear-gradient(180deg, #7a3f1e 0 70%, #141010 70%)"},
+      { "id": "nubis", "name": "Nubis", "tier": "mythic", "shader": 15, "base": "#d08a0c", "stripe": "#ffd860", "pigment": "#3a2204", "swatch": "repeating-linear-gradient(180deg, #ffd860 0 4px, #1f45a8 4px 7px) top / 100% 38% no-repeat, linear-gradient(135deg, #fff1a0, #d08a0c 45%, #ffd860 70%, #8a5a08)" },
+      { "id": "sphinx", "name": "Sphinx", "tier": "mythic", "shader": 16, "base": "#0b0b0e", "stripe": "#2a2a33", "pigment": "#c9a24a", "swatch": "repeating-linear-gradient(115deg, #050507 0 5px, #1c1c24 5px 7px, #0b0b0e 7px 12px), radial-gradient(circle at 70% 30%, #c9a24a 0 4%, transparent 6%)" },
+      { "id": "ra", "name": "Ra", "tier": "mythic", "shader": 17, "base": "#fffdf4", "stripe": "#fff1c8", "pigment": "#ff9a1a", "swatch": "radial-gradient(circle, #ffffff 0 35%, #fff2c0 55%, #ffb43a 78%, #ff8a00)" }
    ]
   }
 }

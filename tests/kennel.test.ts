@@ -1,3 +1,4 @@
+import { RARE_TIERS, rareChance, rareTiersOpen } from '../src/sim/genetics';
 import { describe, expect, it } from 'vitest';
 import {
   KENNEL_RULES, ageGainFactor, applyTraining, auctionPup, bloomLevel, breed, breedingCheck, breedingForm, buyExotic, ceilingFactor,
@@ -335,6 +336,19 @@ describe('rare coats (DOC rare horses)', () => {
     expect(nobodies.tiers.get('ultra') ?? 0).toBe(0);
     const legends = rate(1, { prestige: 1, carrier: true, rare: 'galaxy' }, 2500);
     expect(legends.tiers.get('legendary') ?? 0).toBeGreaterThan(0);
+  });
+
+  it('mythic coats (Nubis, Sphinx, Ra) open only with ultra, are rarer than ultra, and never pass down', () => {
+    const [s0, d0] = pair(1, { prestige: 1 });
+    expect(rareTiersOpen(s0, d0, 0.5)).not.toContain('mythic');
+    expect(rareTiersOpen(s0, d0, 1)).toContain('mythic');
+    const T = RARE_TIERS;
+    expect(T.mythic.weight).toBeLessThan(T.ultra.weight / 5);
+    const best = rareChance(s0, d0, 1) * T.mythic.weight / Object.values(T).reduce((t, x) => t + x.weight, 0);
+    expect(best).toBeLessThan(1 / 5000); // even the best pair: under one pup in five thousand
+    // A mythic parent passes the rare gene, but not its own one-off coat.
+    const nubisKids = rate(1, { prestige: 1, carrier: true, rare: 'nubis' }, 1500);
+    expect(nubisKids.tiers.get('mythic') ?? 0).toBeLessThan(3);
   });
 
   it('runs in families: carriers and rare parents throw more rare pups', () => {
