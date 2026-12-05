@@ -12,7 +12,7 @@ import { rivalsOf } from './rivals';
 
 export type EncounterKind = keyof typeof E.encounters;
 export interface Choice { id: string; label: string }
-export interface Encounter { kind: EncounterKind; day: number; face: number; name: string; text: string; choices: Choice[]; dogId?: string; amount?: number; stake?: number; side?: 'with' | 'against'; rivalId?: string }
+export interface Encounter { kind: EncounterKind; day: number; face: number; name: string; text: string; choices: Choice[]; dogId?: string; amount?: number; stake?: number; side?: 'with' | 'against'; rivalId?: string; product?: number }
 export interface Wager { dogId: string; stake: number; side: 'with' | 'against'; by: string; face: number; day: number }
 export interface Person { name: string; face: number; since: number }
 export interface EncounterState {
@@ -78,10 +78,12 @@ function build(s: KennelState, kind: EncounterKind, rng: Rng, best: KennelDog): 
         choices: [{ id: 'tea', label: `Share a mint tea · ${X.friend.cost} cr` }, { id: 'decline', label: 'Too busy today' }] };
     }
     case 'scammer': {
-      const name = rng.pick(E.names.rough);
-      return { ...base, face: pickFace(rng, X.scammer.face), name, amount: X.scammer.cost,
-        text: `"Psst. Owner. Pharaoh's Elixir. Ancient recipe, found in a tomb, very hush-hush. One sip and your ${best.name} will fly. For you? ${X.scammer.cost} credits."`,
-        choices: [{ id: 'buy', label: `Buy the elixir · ${X.scammer.cost} cr` }, { id: 'stewards', label: 'Call the stewards' }, { id: 'decline', label: 'No thanks' }] };
+      const S = X.scammer;
+      const product = rng.int(0, S.products.length - 1);
+      const pr = S.products[product];
+      return { ...base, face: S.face, name: S.name, amount: S.cost, product,
+        text: `"${pr.pitch.replace('{dog}', best.name)} For you? ${S.cost} credits."`,
+        choices: [{ id: 'buy', label: `Buy ${pr.item} · ${S.cost} cr` }, { id: 'stewards', label: 'Call the stewards' }, { id: 'decline', label: 'No thanks, Zizi' }] };
     }
     case 'thief': {
       const guarded = hasStaff(s, 'hand') || levelOf(s, 'kennelBlock') >= 2;
@@ -153,16 +155,18 @@ export function resolveEncounter(s: KennelState, choice: string): string {
       } else out = `A lovely chat over mint tea. ${e.name} promises to cheer for your dogs from the rail. A new friend!`;
       break;
     }
-    case 'scammer:buy':
+    case 'scammer:buy': {
       pay(e.amount!);
+      const pr = X.scammer.products[e.product ?? 0];
       if (rng.chance(X.scammer.realChance) && d) {
         d.condition = Math.min(100, d.condition + 20); d.mood = Math.min(100, d.mood + 20);
-        out = `Amazingly, the elixir is real (it's mostly honey and mint). ${d.name} is bright-eyed and full of beans.`;
-      } else out = `The "ancient elixir" is cold tea in a fancy bottle. ${e.name} is long gone. Lesson learned.`;
+        out = `${pr.real} ${d.name} is bright-eyed and full of beans. Zizi looks as surprised as you are.`;
+      } else out = `${pr.fake} Zizi Zaki is long gone. She'll be back. She's always back.`;
       break;
+    }
     case 'scammer:stewards':
-      if (rng.chance(0.5)) { s.credits += 50; out = `The stewards nab ${e.name} at the gate with a suitcase of "elixir". The club gives you a 50-credit thank-you.`; }
-      else out = `By the time the stewards arrive, ${e.name} has vanished into the crowd.`;
+      if (rng.chance(0.5)) { s.credits += 50; out = `The stewards catch Zizi Zaki at the gate with a suitcase of "royal treasures". The club gives you a 50-credit thank-you. She waves as they lead her away.`; }
+      else out = `By the time the stewards arrive, Zizi Zaki has vanished into the crowd, leaving only a whiff of perfume.`;
       break;
     case 'thief:pay': pay(e.amount!); out = `You pay up, and ${d?.name ?? 'your dog'} is back within the hour: hungry, cheerful, and none the worse. Maybe hire a kennel hand.`; break;
     case 'thief:police':
