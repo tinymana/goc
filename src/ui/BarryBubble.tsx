@@ -32,11 +32,12 @@ export function BarryBubble({ call, className = '', hideAfter }: { call: Call | 
   if (!shown) return null;
   return (
     <div key={shown.id} className={`barry-bubble ${className}`} role="status">
-      <span className="barry-mic" aria-hidden>🎙</span>
+      <img className="barry-avatar" src={`${import.meta.env.BASE_URL}barry/avatar.webp`} alt="" aria-hidden draggable={false} />
       <span className="barry-who">{A.name.toUpperCase()}</span>
       <span className="barry-line">
         {shown.segments.map((seg, i) => (typeof seg === 'string' ? <span key={i}>{seg}</span> : <TrapChip key={i} trap={seg.trap} size="sm" />))}
       </span>
+      {/sasquatch/i.test(shown.say) && <img className="barry-polaroid" src={`${import.meta.env.BASE_URL}barry/sasquatch.webp`} alt="Barry with a lantern; a sasquatch slips into a door at the base of the Sphinx" draggable={false} />}
     </div>
   );
 }

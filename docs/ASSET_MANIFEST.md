@@ -77,4 +77,5 @@ Each supplied mesh gets a fit table in `src/data/greyhoundModels.json` (joint po
 | `src/render/scenery.ts` 3D backdrops (temples, citadel, Nile, port, resort) and sunlit pyramids | Placeholder (procedural low-poly) |
 | `public/ads/strip-a-{luxor,cairo,alex,aswan,suez,sharm,giza}.webp` raceway name boards | Placeholder (drawn by scripts/adStrips.py) |
 | `assets/characters/barry/barry-reference.png` | CD art: Barry's locked reference look (docs/BARRY_LOOK.md) |
+| `public/barry/avatar.webp` (Barry's face on his speech bubble) and `public/barry/sasquatch.webp` (shown when he tells his sasquatch story), cut from the CD's collage `assets/characters/barry/barry-adventure-collage.jpg`. The collage's whisky, cigar and card-table panels are not used (family friendly, no gambling) | CD art |
 
