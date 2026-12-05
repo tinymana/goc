@@ -2,6 +2,37 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.9",
+      "date": "2026-12-05",
+      "title": "Four raceways, race lengths and your owner career",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Four raceways: Palm Valley (pyramids and all), Emerald Park's green hills, Neon Sands under the city lights, and grand old Crown Park. Each has its own shape and four race lengths, from short sprints to marathons."
+        },
+        {
+          "tag": "new",
+          "text": "Pick where and how far on the race card. Every dog has a best trip (sprinters fly over the short races, stayers love the long ones), marked with a ★."
+        },
+        {
+          "tag": "new",
+          "text": "New owners: name yourself, name your kennel, pick your colours and crest, then choose your first dog from three. Every great kennel starts with one dog."
+        },
+        {
+          "tag": "new",
+          "text": "The Race Calendar: 28-day seasons with a championship every week (heat Tuesday, semi Thursday, final Saturday) and a season review at the end."
+        },
+        {
+          "tag": "new",
+          "text": "The Sales Ring: new pups, young racers and a brood bitch for sale every Monday."
+        },
+        {
+          "tag": "improved",
+          "text": "Graded races now have small entry fees (maidens run free)."
+        }
+      ]
+    },
+    {
       "version": "0.8",
       "date": "2026-12-05",
       "title": "Grades and championships",

@@ -19,6 +19,7 @@ Every kennel dog races in a grade. Each grade runs a **fixed field quality** (th
 - **Relegation:** 4 races in a row finishing 6th or worse drops the dog one grade (never back to maiden). A top-five finish resets the run.
 - Dogs that won races before grades existed start in the highest grade whose field is at least one point below their rating (Grade 4 at least).
 - Only kennel races count. Online rooms and the Race Channel don't change grades.
+- **Entry fees** (graded races): Maiden free, Grade 4 8, Grade 3 12, Grade 2 20, Grade 1 30 credits.
 
 ## Championships
 
@@ -26,12 +27,14 @@ Each has three rounds, run as the dog's next three kennel races: **heat → semi
 
 | Championship | Who can enter | Fee | Fields (heat, semi, final) | Winner |
 |---|---|---|---|---|
-| 🍼 Palm Valley Puppy Cup | Under 24 months, any grade | 60 | 44, 46, 48 | 700 |
+| 🍼 The Emerald Puppy Cup | Under 24 months, any grade | 60 | 44, 46, 48 | 700 |
 | 🥈 The Silver Collar | Grade 4 and Grade 3 | 100 | 49, 51, 53 | 1,100 |
 | 🎖 The Veterans' Stakes | Veterans (54+ months, effective age), any grade | 80 | 48, 50, 52 | 900 |
 | 🏆 The Palm Valley Derby | Grade 2 and Grade 1 | 250 | 61, 63, 65 | 3,000 |
 
-- One championship at a time per dog; you can withdraw (no refund). Seven days after its last run in a championship a dog can enter it again.
+- **Calendar (added the same day):** seasons are 28 days. Each championship runs once a season in its own week (Puppy Cup week 1, Silver Collar 2, Veterans' Stakes 3, Derby 4): heat Tuesday, semi-final Thursday, final Saturday. Enter any time before the heat; run the dog on its round day or it's scratched at the end of that day. Between rounds the dog can still run graded races.
+- **Venues:** Puppy Cup at Emerald Park (sprint), Silver Collar at Neon Sands (420m), Veterans' Stakes at Crown Park (760m stayers), Derby at Palm Valley (480m). docs/TRACKS.md.
+- One championship at a time per dog; you can withdraw (no refund).
 - Heats and semis pay the usual purse × 1.3–3.2; the final pays the prize table (second and third too).
 - Championship races don't earn grading points (a maiden that wins one still stops being a maiden).
 - The racing office makes the draw: no "new rivals" on a championship race card, and the heat, semi and final have different fields.

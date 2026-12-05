@@ -12,31 +12,39 @@
   "promoteAt": 6,
   "relegate": { "poorFrom": 6, "runs": 4 },
   "championships": {
-    "_doc": "Three rounds each: heat, semi-final, final. The top `advance` in the heat and semi go through; winning the final earns the title (titles count toward breeding prestige: kennel.json breedingForm.titlePoints). quality = the field for each round; roundPurseMult multiplies the usual purse in the heat and semi; prize pays the final's top three. A dog can enter each championship again cooldownDays after its last run in it. Eligibility: grades (list), maxAgeMonths (real age) and minEffAgeMonths (effective age, so long-lived dogs qualify later).",
+    "_doc": "Three rounds each: heat, semi-final, final. The top `advance` in the heat and semi go through; winning the final earns the title (titles count toward breeding prestige: kennel.json breedingForm.titlePoints). quality = the field for each round; roundPurseMult multiplies the usual purse in the heat and semi; prize pays the final's top three. Each runs once a season on fixed days (see _calendar). Eligibility: grades (list), maxAgeMonths (real age) and minEffAgeMonths (effective age, so long-lived dogs qualify later).",
     "advance": 3,
-    "cooldownDays": 7,
+    "_calendar": "Each championship runs once a season, in its own week (week: 1..4): heat on Tuesday, semi-final on Thursday, final on Saturday (roundDays, 1 = Monday). Enter any time before the heat. A dog that isn't raced on its round day is scratched at the end of that day.",
+    "roundDays": [2, 4, 6],
     "list": [
       {
-        "id": "puppyCup", "name": "Palm Valley Puppy Cup", "short": "Puppy Cup", "icon": "🍼",
-        "blurb": "For young dogs under 24 months. Any grade.",
+        "id": "puppyCup", "track": "emeraldPark", "distanceIndex": 0, "week": 1, "name": "The Emerald Puppy Cup", "short": "Puppy Cup", "icon": "🍼",
+        "blurb": "Sprint at Emerald Park for dogs under 24 months. Any grade.",
         "maxAgeMonths": 24, "fee": 60, "quality": [44, 46, 48], "roundPurseMult": [1.3, 1.6], "prize": { "1": 700, "2": 250, "3": 120 }
       },
       {
-        "id": "silverCollar", "name": "The Silver Collar", "short": "Silver Collar", "icon": "🥈",
-        "blurb": "For Grade 4 and Grade 3 dogs.",
+        "id": "silverCollar", "track": "neonSands", "distanceIndex": 1, "week": 2, "name": "The Silver Collar", "short": "Silver Collar", "icon": "🥈",
+        "blurb": "Under the lights at Neon Sands, for Grade 4 and Grade 3 dogs.",
         "grades": ["g4", "g3"], "fee": 100, "quality": [49, 51, 53], "roundPurseMult": [1.6, 2.0], "prize": { "1": 1100, "2": 400, "3": 200 }
       },
       {
-        "id": "veterans", "name": "The Veterans' Stakes", "short": "Veterans' Stakes", "icon": "🎖",
-        "blurb": "For veterans (54 months and over). Any grade.",
+        "id": "veterans", "track": "crownPark", "distanceIndex": 2, "week": 3, "name": "The Veterans' Stakes", "short": "Veterans' Stakes", "icon": "🎖",
+        "blurb": "A stayers' race at Crown Park for veterans (54+ months).",
         "minEffAgeMonths": 54, "fee": 80, "quality": [48, 50, 52], "roundPurseMult": [1.5, 1.8], "prize": { "1": 900, "2": 320, "3": 160 }
       },
       {
-        "id": "derby", "name": "The Palm Valley Derby", "short": "Derby", "icon": "🏆",
-        "blurb": "The big one. For Grade 2 and Grade 1 dogs.",
+        "id": "derby", "track": "palmValley", "distanceIndex": 1, "week": 4, "name": "The Palm Valley Derby", "short": "Derby", "icon": "🏆",
+        "blurb": "The big one, at Palm Valley. For Grade 2 and Grade 1 dogs.",
         "grades": ["g2", "g1"], "fee": 250, "quality": [61, 63, 65], "roundPurseMult": [2.5, 3.2], "prize": { "1": 3000, "2": 1000, "3": 500 }
       }
     ]
   },
-  "roundNames": ["Heat", "Semi-final", "Final"]
+  "roundNames": ["Heat", "Semi-final", "Final"],
+  "distanceNames": ["Sprint", "Standard", "Stayers", "Marathon"],
+  "bestTrip": {
+    "_doc": "Which race length each running style wins most often (npm run sim:batch at each distance, Palm Valley, Dec 5 2026: explosive starters win 49% of 270m sprints, endurance specialists 39% at 690m). Shown as a hint; the sim decides.",
+    "explosiveStarter": 0, "frontRunner": 0, "earlyPace": 0, "railSpecialist": 1, "balanced": 1, "wideRunner": 1, "lateCloser": 2, "enduranceSpecialist": 3
+  },
+  "calendar": { "_doc": "Day 1 is Monday of week 1, season 1. Seasons are seasonWeeks weeks long.", "seasonWeeks": 4, "dayNames": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
+  "entryFees": { "_doc": "Paid for each graded race (kennel races). Maiden races are free.", "maiden": 0, "g4": 8, "g3": 12, "g2": 20, "g1": 30 }
 }

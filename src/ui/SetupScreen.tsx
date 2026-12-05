@@ -1,0 +1,134 @@
+import { useState } from 'react';
+import gameData from '../data';
+import { KENNEL_RULES as K, chooseStarter, kennel, rating, useKennel, type KennelDog, type OwnerProfile } from '../game/kennel';
+import { DISTANCE_NAMES, bestTrip } from '../game/racing';
+import { NATIONS, currentOwner, flag } from '../net/account';
+import { Crest } from './Crest';
+import { DogViewer, CoatSwatch } from './DogViewer';
+import { StatBars, ageLabel } from './KennelScreen';
+import { scoutStars } from './LitterChooser';
+
+// A new owner: who you are (name, kennel, flag, colours, crest), then your first dog, chosen from three.
+
+export interface OwnerDraft { owner: OwnerProfile; kennelName: string }
+
+export function OwnerForm({ draft, onChange }: { draft: OwnerDraft; onChange: (d: OwnerDraft) => void }) {
+  const o = draft.owner;
+  const set = (p: Partial<OwnerProfile>) => onChange({ ...draft, owner: { ...o, ...p } });
+  return (
+    <div className="owner-form">
+      <div className="owner-preview">
+        <Crest owner={o} size={84} />
+        <div>
+          <b>{draft.kennelName || 'Your kennel'}</b>
+          <span>{flag(o.nation)} {o.name || 'Owner'}</span>
+        </div>
+      </div>
+      <label className="field">
+        <span>YOUR NAME</span>
+        <input value={o.name} maxLength={20} placeholder="e.g. Sam" onChange={(e) => set({ name: e.target.value })} />
+      </label>
+      <label className="field">
+        <span>KENNEL NAME</span>
+        <input value={draft.kennelName} maxLength={24} placeholder="e.g. Moonrise Kennels" onChange={(e) => onChange({ ...draft, kennelName: e.target.value })} />
+        <small>Pups you breed often carry its first word.</small>
+      </label>
+      <label className="field">
+        <span>HOME COUNTRY</span>
+        <select value={o.nation} onChange={(e) => set({ nation: e.target.value })}>
+          {NATIONS.map(([code, name]) => <option key={code} value={code}>{flag(code)} {name}</option>)}
+        </select>
+      </label>
+      <div className="field">
+        <span>KENNEL COLOURS</span>
+        {[0, 1].map((slot) => (
+          <div key={slot} className="swatches" role="radiogroup" aria-label={slot ? 'Second colour' : 'First colour'}>
+            {K.owner.colours.map((c) => (
+              <button key={c} role="radio" aria-checked={o.colours[slot] === c} className={`swatch ${o.colours[slot] === c ? 'on' : ''}`} style={{ background: c }}
+                onClick={() => set({ colours: (slot ? [o.colours[0], c] : [c, o.colours[1]]) as [string, string] })} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="field">
+        <span>CREST</span>
+        <div className="crest-picks" role="radiogroup" aria-label="Crest">
+          {K.owner.crests.map((c) => (
+            <button key={c} role="radio" aria-checked={o.crest === c} className={`crest-pick ${o.crest === c ? 'on' : ''}`} onClick={() => set({ crest: c })} aria-label={c}>
+              <Crest owner={{ ...o, crest: c }} size={36} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function defaultDraft(name: string): OwnerDraft {
+  const online = currentOwner();
+  return {
+    owner: { name: online?.name ?? '', nation: online?.nationality ?? 'GB', colours: ['#1e63d6', '#ffd23f'], crest: 'paw' },
+    kennelName: name,
+  };
+}
+
+function StarterCard({ d, picked, onPick }: { d: KennelDog; picked: boolean; onPick: () => void }) {
+  const st = gameData.styles[d.runningStyle];
+  return (
+    <button className={`starter-card ${picked ? 'on' : ''}`} onClick={onPick} aria-pressed={picked}>
+      <DogViewer looks={[d.look]} height={150} />
+      <div className="starter-head">
+        <b>{d.sex === 'dog' ? '♂' : '♀'} {d.name}</b>
+        <span><CoatSwatch look={d.look} size={14} /> {d.look.name}</span>
+      </div>
+      <p className="fine">{ageLabel(d.ageMonths)} · {st.name} · {gameData.personalities[d.personality].name}</p>
+      <p className="fine gold">Rating {rating(d)} · {scoutStars(d)} <small>potential</small> · Best over: {DISTANCE_NAMES[bestTrip(d.runningStyle)].toLowerCase()}</p>
+      <StatBars dog={d} />
+    </button>
+  );
+}
+
+export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+  const k = useKennel();
+  const [step, setStep] = useState<'owner' | 'dog'>('owner');
+  const [draft, setDraft] = useState<OwnerDraft>(() => defaultDraft(k.name));
+  const [pick, setPick] = useState<string | null>(null);
+  const offer = k.starterOffer ?? [];
+  const ready = draft.owner.name.trim().length > 0 && draft.kennelName.trim().length > 0;
+  return (
+    <div className="screen page-screen setup-screen">
+      <header className="arcade-header">
+        <button className="btn-ghost" onClick={step === 'dog' ? () => setStep('owner') : onBack}>◀ {step === 'dog' ? 'BACK' : 'MENU'}</button>
+        <div className="header-title">
+          <div className="kicker">NEW OWNER · STEP {step === 'owner' ? 1 : 2} OF 2</div>
+          <h1>{step === 'owner' ? 'WELCOME, OWNER' : 'CHOOSE YOUR FIRST DOG'}</h1>
+        </div>
+        <span className="credits">{k.credits.toLocaleString()} cr</span>
+      </header>
+      <div className="setup-body">
+        {step === 'owner' ? (
+          <>
+            <p className="setup-lead">Every great kennel starts with one dog and a name on the gate. Tell us who you are.</p>
+            <OwnerForm draft={draft} onChange={setDraft} />
+            <div className="row-actions">
+              <button className="btn-start" disabled={!ready} onClick={() => setStep('dog')}>NEXT: YOUR FIRST DOG ▶</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="setup-lead">Three young dogs are for sale, and you can afford one. Choose well: this is where your dynasty starts. More dogs come up in the Sales Ring every Monday.</p>
+            <div className="starter-grid">
+              {offer.map((d) => <StarterCard key={d.id} d={d} picked={pick === d.id} onPick={() => setPick(d.id)} />)}
+            </div>
+            <div className="row-actions">
+              <button className="btn-start" disabled={!pick} onClick={() => {
+                kennel.update((s) => chooseStarter(s, pick!, { ...draft.owner, name: draft.owner.name.trim() }, draft.kennelName));
+                onDone();
+              }}>{pick ? `WELCOME HOME, ${offer.find((d) => d.id === pick)?.name.toUpperCase()} ▶` : 'PICK A DOG'}</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

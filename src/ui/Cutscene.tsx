@@ -1,3 +1,4 @@
+import gameData from '../data';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { RaceResult } from '../sim/types';
 
@@ -91,29 +92,32 @@ export function Cutscene({ id, kicker, title, lines = [], duration = 4500, drift
 
 /** The story beat after a race for this owner's dog, if there is one: a photo finish it was in,
  *  a close win, or a win. */
-export function raceCutscene(result: RaceResult, trap: number | null, opts: { purse?: number; online?: boolean; title?: string } = {}): Omit<Props, 'onDone'> | null {
+export function raceCutscene(result: RaceResult, trap: number | null, opts: { purse?: number; online?: boolean; title?: string; trackId?: string } = {}): Omit<Props, 'onDone'> | null {
   if (!trap) return null;
   const me = result.order.find((o) => o.trap === trap);
   if (!me) return null;
   const winner = result.order[0];
   const second = result.order[1];
   const purse = opts.purse ? `+${opts.purse} credits` : null;
+  const t = gameData.tracks[opts.trackId ?? 'palmValley'] as { name: string; short?: string } | undefined;
+  const track = t?.name ?? 'Palm Valley Raceway';
+  const short = t?.short ?? 'Palm Valley';
   if (opts.title && me.position === 1) {
     return { id: 'winner', kicker: 'CHAMPION', title: `${me.name.toUpperCase()} WINS ${opts.title.replace(/^(?!The )/, 'THE ').toUpperCase()}!`, duration: 5600,
       lines: [`${winner.time.toFixed(2)}s in the final. A title for the record books.`, ...(purse ? [purse] : [])] };
   }
   if (result.photoFinish && me.position <= 2) {
     return {
-      id: 'photo', kicker: 'PALM VALLEY RACEWAY', title: 'PHOTO FINISH!', drift: 'right', duration: 4200,
+      id: 'photo', kicker: track.toUpperCase(), title: 'PHOTO FINISH!', drift: 'right', duration: 4200,
       lines: [me.position === 1 ? `The camera gives it to ${me.name}!` : `${winner.name} by a whisker. ${me.name} runs a gallant second.`, ...(me.position === 1 && purse ? [purse] : [])],
     };
   }
   if (me.position !== 1) return null;
   const margin = second ? second.time - winner.time : 1;
   if (margin < 0.12) {
-    return { id: 'duel', kicker: opts.online ? 'ONLINE RACE' : 'PALM VALLEY RACEWAY', title: `${me.name.toUpperCase()} HOLDS ON!`, drift: 'left', duration: 4200,
+    return { id: 'duel', kicker: opts.online ? 'ONLINE RACE' : track.toUpperCase(), title: `${me.name.toUpperCase()} HOLDS ON!`, drift: 'left', duration: 4200,
       lines: [`A head-to-head to the line, and ${me.name} has it.`, ...(purse ? [purse] : [])] };
   }
   return { id: margin >= 0.3 ? 'finish' : 'winner', kicker: opts.online ? 'ONLINE RACE WINNER' : 'WINNER', title: `${me.name.toUpperCase()} WINS!`, duration: 4500,
-    lines: [`${winner.time.toFixed(2)}s at Palm Valley${margin >= 0.3 ? ', and won going away' : ''}.`, ...(purse ? [purse] : [])] };
+    lines: [`${winner.time.toFixed(2)}s at ${short}${margin >= 0.3 ? ', and won going away' : ''}.`, ...(purse ? [purse] : [])] };
 }

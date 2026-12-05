@@ -6,6 +6,7 @@
 
 import { useSyncExternalStore } from 'react';
 import K from '../data/kennel.json';
+import RACING from '../data/racing.json';
 import gameData from '../data';
 import { generateName } from '../sim/generate';
 import {
@@ -72,12 +73,12 @@ export interface KennelDog {
   gradePoints?: number;
   poorRuns?: number;
   /** The championship this dog is running in, and which round is next (0 heat, 1 semi, 2 final). */
-  champ?: { id: 'puppyCup' | 'silverCollar' | 'veterans' | 'derby'; round: number; day: number } | null;
-  /** Day of the dog's last run in each championship (for the entry cooldown). */
+  champ?: { id: 'puppyCup' | 'silverCollar' | 'veterans' | 'derby'; round: number; day: number; season?: number } | null;
+  /** The season of the dog's last run in each championship (one run per championship per season). */
   champLast?: Partial<Record<'puppyCup' | 'silverCollar' | 'veterans' | 'derby', number>>;
   trainingLog: { day: number; exercise: ExerciseId; grade: Grade; gains: Partial<Record<Trainable, number>> }[];
   status: 'active' | 'retired' | 'rehomed';
-  origin: 'foundation' | 'bred' | 'stud';
+  origin: 'foundation' | 'bred' | 'stud' | 'bought';
 }
 
 export interface KennelState {
@@ -101,7 +102,20 @@ export interface KennelState {
   sales: SaleRecord[];
   /** Race Channel bets: pending, then settled (newest first). */
   bets?: Bet[];
+  /** The owner (career.ts). Missing on kennels made before owner profiles. */
+  owner?: OwnerProfile;
+  /** A new kennel's three starter dogs, until one is chosen. */
+  starterOffer?: KennelDog[] | null;
+  /** The Sales Ring's current catalogue. */
+  market?: { week: number; lots: MarketLot[] };
+  /** This season's kennel record, and last season's for the end-of-season review. */
+  seasonStats?: SeasonStats;
+  lastSeason?: SeasonStats & { seen?: boolean };
 }
+
+export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string }
+export interface MarketLot { id: string; kind: 'pup' | 'racer' | 'brood'; label: string; price: number; dog: KennelDog; sold?: boolean }
+export interface SeasonStats { season: number; starts: number; wins: number; places: number; earned: number; titles: string[]; promotions: number }
 
 export interface PendingLitter {
   day: number;
@@ -167,12 +181,12 @@ export function stageName(ageMonths: number): string {
 
 // ------------------------------------------------------------------ creation
 
-function nextRng(s: KennelState, salt: string): Rng {
+export function nextRng(s: KennelState, salt: string): Rng {
   s.counter++;
   return new Rng(hashSeed(s.seed, `${salt}-${s.counter}`));
 }
 
-function usedNames(s: KennelState): Set<string> {
+export function usedNames(s: KennelState): Set<string> {
   return new Set([...s.dogs, ...s.studs].map((d) => d.name).concat(Object.values(s.registry).map((r) => r.name)));
 }
 
@@ -180,7 +194,7 @@ function lifeShiftFor(longevity: number, rng: Rng): number {
   return (longevity - 50) * K.longevity.monthsPerPoint + rng.gauss() * K.longevity.birthLuck;
 }
 
-function newDog(rng: Rng, s: KennelState, o: { genome: Genome; sex: 'dog' | 'bitch'; age: number; developed: number; origin: KennelDog['origin']; sireId?: string | null; damId?: string | null; generation?: number; personality?: PersonalityId; style?: RunningStyleId; potentials?: Potentials; look?: CoatLook; name?: string; longevity?: number }): KennelDog {
+export function newDog(rng: Rng, s: KennelState, o: { genome: Genome; sex: 'dog' | 'bitch'; age: number; developed: number; origin: KennelDog['origin']; sireId?: string | null; damId?: string | null; generation?: number; personality?: PersonalityId; style?: RunningStyleId; potentials?: Potentials; look?: CoatLook; name?: string; longevity?: number }): KennelDog {
   const potentials = o.potentials ?? expressPotentials(o.genome, rng);
   // Longevity draws come from forks, so they don't move any other random choice.
   const longevity = o.longevity ?? expressLongevity(o.genome, rng.fork('longevity'));
@@ -233,7 +247,7 @@ function newDog(rng: Rng, s: KennelState, o: { genome: Genome; sex: 'dog' | 'bit
   };
 }
 
-function register(s: KennelState, d: KennelDog): void {
+export function register(s: KennelState, d: KennelDog): void {
   s.registry[d.id] = { id: d.id, name: d.name, sex: d.sex, sireId: d.sireId, damId: d.damId, generation: d.generation, look: d.look };
 }
 
@@ -258,6 +272,51 @@ export function createKennel(seed = randomSeed()): KennelState {
   return s;
 }
 
+/** A new owner's kennel: no dogs yet, three starters to choose from, the stud book, and starting credits. */
+export function createStarterKennel(seed = randomSeed()): KennelState {
+  const s: KennelState = { version: 1, name: K.kennelName, day: 1, seed, counter: 0, dogs: [], studs: [], registry: {}, credits: K.starters.credits, pantry: {}, litter: null, sales: [] };
+  for (let i = 0; i < K.studBook.count; i++) {
+    const rng = nextRng(s, 'stud');
+    const q = rng.range(K.studBook.quality[0], K.studBook.quality[1]);
+    const d = newDog(rng, s, { genome: randomGenome(rng, q), sex: 'dog', age: rng.int(K.studBook.ageMonths[0], K.studBook.ageMonths[1]), developed: K.studBook.developed, origin: 'stud', name: generateName(rng, gameData, usedNames(s)) });
+    s.studs.push(d);
+    register(s, d);
+  }
+  const f = K.starters;
+  const offer: KennelDog[] = [];
+  const styles = new Set<string>();
+  const sexes: ('dog' | 'bitch')[] = ['dog', 'bitch', nextRng(s, 'starter-sex').chance(0.5) ? 'dog' : 'bitch'];
+  for (let i = 0; i < f.offer; i++) {
+    // Three different running styles, so the choice means something.
+    let d: KennelDog | null = null;
+    for (let tries = 0; tries < 12 && (!d || styles.has(d.runningStyle)); tries++) {
+      const rng = nextRng(s, 'starter');
+      const q = rng.range(f.quality[0], f.quality[1]);
+      d = newDog(rng, s, { genome: randomGenome(rng, q), sex: sexes[i] ?? 'dog', age: rng.int(f.ageMonths[0], f.ageMonths[1]), developed: f.developed, origin: 'foundation', name: generateName(rng, gameData, usedNames(s)) });
+    }
+    styles.add(d!.runningStyle);
+    offer.push(d!);
+  }
+  s.starterOffer = offer;
+  return s;
+}
+
+/** True while a new kennel is waiting for its owner to set up and choose a first dog. */
+export const needsSetup = (s: KennelState) => !!s.starterOffer?.length && s.dogs.length === 0;
+
+/** Sets up the owner and keeps the chosen starter. */
+export function chooseStarter(s: KennelState, dogId: string, owner: OwnerProfile, kennelName: string): KennelDog | null {
+  const d = s.starterOffer?.find((x) => x.id === dogId);
+  if (!d) return null;
+  s.owner = owner;
+  s.name = kennelName.trim() || s.name;
+  d.bond = Math.max(d.bond, 50); // your first dog
+  s.dogs.push(d);
+  register(s, d);
+  s.starterOffer = null;
+  return d;
+}
+
 /** Brings a save from an older version up to date (longevity genes, credits, pantry). Idempotent. */
 export function migrateKennel(s: KennelState): KennelState {
   s.credits ??= K.economy.startingCredits;
@@ -265,6 +324,13 @@ export function migrateKennel(s: KennelState): KennelState {
   s.litter ??= null;
   s.sales ??= [];
   s.bets ??= [];
+  // Championship entries from before the calendar (no season): refund and clear them.
+  for (const d of s.dogs) {
+    if (d.champ && d.champ.season === undefined) {
+      s.credits += RACING.championships.list.find((c) => c.id === d.champ!.id)?.fee ?? 0;
+      d.champ = null;
+    }
+  }
   for (const d of [...s.dogs, ...s.studs, ...(s.litter?.pups ?? [])]) {
     if (!d.genome.life || typeof d.longevity !== 'number' || typeof d.lifeShift !== 'number') {
       ensureLife(d.genome, hashSeed(s.seed, `life-${d.id}`));
@@ -775,7 +841,7 @@ class KennelStore {
     } catch {
       /* fall through to a new kennel */
     }
-    return createKennel();
+    return createStarterKennel();
   }
   getState = () => this.state;
   subscribe = (l: Listener) => {
@@ -796,7 +862,7 @@ class KennelStore {
     return out;
   }
   reset(): void {
-    this.replace(createKennel());
+    this.replace(createStarterKennel());
   }
   /** Swap in a whole kennel (e.g. the owner's cloud copy). */
   replace(next: KennelState): void {

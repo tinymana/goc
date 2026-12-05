@@ -4,6 +4,24 @@
   "monthsPerDay": 0.5,
   "capacity": 12,
   "foundation": { "dogs": 2, "bitches": 2, "quality": [56, 64], "ageMonths": [24, 34], "developed": 0.8 },
+  "starters": {
+    "_doc": "A new kennel starts with one dog, chosen from three (Derby Owners Club style; CD approved 'pick 1 of 3 starter dogs', Dec 5 2026). The three differ in sex and running style. Slightly better and younger than the old foundation dogs, so there's room to train. The market sells more dogs from the first week.",
+    "offer": 3, "quality": [60, 68], "ageMonths": [21, 26], "developed": 0.72, "credits": 1200
+  },
+  "market": {
+    "_doc": "The Sales Ring: a new catalogue every Monday. Prices = (auction basePrice + (potential - 45) x perPotentialPoint) x the lot's kind multiplier x markup, rounded to 10. Buying costs more than the pup auctions pay (the markup), so breeding to sell and buying to race both have a place.",
+    "markup": 1.45,
+    "lots": [
+      { "kind": "pup", "label": "Pup", "count": 2, "ageMonths": [8, 13], "quality": [54, 68], "developed": 0.35, "mult": 1.0 },
+      { "kind": "racer", "label": "Young racer", "count": 2, "ageMonths": [21, 30], "quality": [55, 67], "developed": 0.8, "mult": 1.7 },
+      { "kind": "brood", "label": "Brood bitch", "count": 1, "sex": "bitch", "ageMonths": [40, 52], "quality": [60, 72], "developed": 0.85, "mult": 1.5 }
+    ]
+  },
+  "owner": {
+    "_doc": "Owner profile: name, kennel name, nation, two kennel colours and a crest.",
+    "colours": ["#e53935", "#1e63d6", "#f5f5f5", "#151515", "#ff9f1c", "#ffd23f", "#2bb24c", "#ff5fa2", "#7c4dff", "#00bcd4", "#8d5524", "#c0c4cc"],
+    "crests": ["paw", "star", "crown", "bolt", "moon", "heart", "diamond", "flame"]
+  },
   "studBook": { "count": 6, "quality": [68, 78], "ageMonths": [46, 70], "developed": 0.92 },
   "aging": {
     "gainCurve": [[0, 0.45], [12, 0.85], [20, 1.0], [40, 1.0], [54, 0.55], [66, 0.2], [78, 0.0]],

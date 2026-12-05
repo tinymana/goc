@@ -81,6 +81,11 @@ export class Announcer {
     const lines = A.lines[cat] as string[];
     const recent = this.used.get(cat) ?? [];
     let pool = lines.map((_, i) => i);
+    // Away from Palm Valley, skip race calls that name it (his Palm Valley stories are still stories).
+    if (this.setup && this.setup.trackId !== 'palmValley' && cat !== 'palmLore' && cat !== 'barryLife') {
+      const away = pool.filter((i) => !lines[i].includes('Palm Valley'));
+      if (away.length) pool = away;
+    }
     if (this.recorded) {
       const voiced = pool.filter((i) => this.clipFor(cat, i, trap));
       if (voiced.length) pool = voiced;

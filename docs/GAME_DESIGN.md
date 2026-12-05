@@ -53,7 +53,7 @@ Phase 1 builds only the **race** step of this loop, and makes it fun on its own.
 | Aging: learning speed and ceilings change with age; stages; retirement and rehoming | ✅ |
 | Race your own kennel dog against a matched field; results go on its record | ✅ |
 
-Details: [BREEDING.md](BREEDING.md). Still out of scope until approved: owner creation, economy, staff, facilities, career calendar and grades, multiplayer, extra tracks and distances.
+Details: [BREEDING.md](BREEDING.md). Since pulled forward at the CD's request: owner creation, economy, career calendar and grades, multiplayer, extra tracks and distances (docs/RACING.md, docs/TRACKS.md). Still out of scope: staff, facilities.
 
 ## The race
 
@@ -118,6 +118,6 @@ Controls give a real edge without deciding races. Mashing is punished.
 - Retirement routes are positive: companion, mascot, breeding, adoption, Hall of Fame.
 
 ## Open design questions for the creative director
-1. **Distance balance:** at 280m explosive starters win ~47% of races, and at 720m endurance specialists win ~50%. Is this "distances reward different styles" as intended, or should it be softened before Phase 4?
+1. **Distance balance:** at 280m explosive starters win ~47% of races, and at 720m endurance specialists win ~50%. Is this "distances reward different styles" as intended, or should it be softened before Phase 4? *(Dec 5: shipped as 'distances reward styles' with each dog's best trip shown; DECISIONS #49, Proposed.)*
 2. **Favourite strength:** the best dog on paper wins ~42% of the time. Real favourites win ~30–35%. Should form variance go up?
 3. **Logo:** the title uses the logo cut from your concept art. Is it approved as the working logo, or should we commission a vector version (see ASSET_MANIFEST)?
