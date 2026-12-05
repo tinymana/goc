@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import A from '../src/data/announcer.json';
 import { Announcer } from '../src/game/announcer';
-import { allClips, recordingText } from '../src/game/announcerClips';
+import { nameWords, allClips, recordingText } from '../src/game/announcerClips';
 import { gameData } from '../src/data/index';
 import { generateRaceSetup } from '../src/sim/generate';
 import { RaceSim } from '../src/sim/race';
@@ -13,11 +13,12 @@ describe('the announcer', () => {
     for (const w of ['bet', 'bets', 'betting', 'odds', 'punters?', 'bookies?', 'wagers?', 'gambl\\w*', 'flutter', 'bookmakers?', 'beer', 'pints?', 'damn', 'hell']) expect(all).not.toMatch(new RegExp(`\\b${w}\\b`));
   });
 
-  it('calls a whole race by trap number and colour, never by dog name', () => {
+  it('without his name recordings, calls a whole race by trap number and colour, never by dog name', () => {
     const setup = generateRaceSetup(31, gameData, { playerTrap: 3 });
     const names = setup.entries.map((e) => e.dog.name.toLowerCase());
     const sim = new RaceSim(setup, gameData);
-    const ann = new Announcer(setup, 3);
+    const noNames = new Set(allClips().filter((c) => !c.id.startsWith('nm-')).map((c) => c.id));
+    const ann = new Announcer(setup, 3, noNames);
     const calls: string[] = [];
     let t = 0, cursor = 0;
     // countdown patter
@@ -55,6 +56,21 @@ describe('the announcer', () => {
     expect(calls.join(' ')).not.toMatch(/\{|\}/);
   });
 
+  it('with his name recordings, Barry calls the dogs by name ("Polka Dash takes the lead!")', () => {
+    const setup = generateRaceSetup(8, gameData, {});
+    const rec = new Set(allClips().map((c) => c.id));
+    const ann = new Announcer(setup, null, rec);
+    const e = setup.entries.find((x) => nameWords(x.dog.name))!;
+    ann.event({ tick: 0, kind: 'leaderChange', trap: e.trap }, 1);
+    const c = ann.next(1)!;
+    expect(c.say).toContain(nameWords(e.dog.name)!.join(' '));
+    expect(c.clips!.some((id) => id.startsWith('nm-'))).toBe(true);
+    expect(c.clips!.every((id) => rec.has(id))).toBe(true);
+    // Pups named after your kennel are called by their last word; names he can't say fall back.
+    expect(nameWords('Moonrise Comet')).toEqual(['Comet']);
+    expect(nameWords('Bob')).toBeNull();
+  });
+
   it('drops stale chatter but keeps the big calls', () => {
     const setup = generateRaceSetup(5, gameData, {});
     const ann = new Announcer(setup, null);
@@ -74,7 +90,7 @@ describe('the announcer', () => {
 
   it('with recordings, Barry only says lines he has recorded', () => {
     const setup = generateRaceSetup(8, gameData, {});
-    const rec = new Set(allClips().filter((c) => !c.id.startsWith('fastBreak-0')).map((c) => c.id));
+    const rec = new Set(allClips().filter((c) => !c.id.startsWith('fastBreak-0') && !c.id.startsWith('nl-fastBreak-0') && !c.id.startsWith('nm-')).map((c) => c.id));
     const ann = new Announcer(setup, null, rec);
     for (let i = 0; i < 30; i++) {
       ann.event({ tick: 0, kind: 'fastBreak', trap: 1 + (i % 8) }, i * 10);

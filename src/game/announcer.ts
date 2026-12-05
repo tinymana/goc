@@ -6,7 +6,7 @@
 
 import A from '../data/announcer.json';
 import type { RaceEvent, RaceSetup } from '../sim/types';
-import { clipId, clipMention, isVoiced } from './announcerClips';
+import { clipId, clipMention, isVoiced, linePieces, nameClipId, nameDelivery, nameWords, pieceId, speakable, ORDER_PIECES } from './announcerClips';
 
 export type Segment = string | { trap: number };
 export interface Call {
@@ -81,6 +81,41 @@ export class Announcer {
     return this.recorded.has(id) ? id : null;
   }
 
+  /** A dog's name as Barry can say it (recorded name clips), or null (he uses its number and colour). */
+  private nameOf(trap: number): string | null {
+    return this.setup?.entries.find((e) => e.trap === trap)?.dog.name ?? null;
+  }
+  private nameIds(trap: number, delivery: 'x' | 's'): string[] | null {
+    const name = this.nameOf(trap);
+    const words = name ? nameWords(name) : null;
+    if (!words || !this.recorded) return null;
+    const ids = words.map((w) => nameClipId(delivery, w));
+    return ids.every((id) => this.recorded!.has(id)) ? ids : null;
+  }
+  /** The line with the dog's name in it, as recorded pieces, if everything is recorded. */
+  private namedClips(cat: Category, line: number, trap: number): string[] | null {
+    if (!this.recorded || !isVoiced(cat, line)) return null;
+    const names = this.nameIds(trap, nameDelivery(cat));
+    if (!names) return null;
+    const out: string[] = [];
+    const pieces = linePieces((A.lines[cat] as string[])[line]);
+    for (let k = 0; k < pieces.length; k++) {
+      if (k > 0) out.push(...names);
+      if (!speakable(pieces[k])) continue;
+      const id = pieceId(cat, line, k);
+      if (!this.recorded.has(id)) return null;
+      out.push(id);
+    }
+    return out;
+  }
+  /** How the spoken text names a dog: its name when Barry can say it, else its number or colour. */
+  private spoken(trap: number, recordedClip: boolean, line: number): string {
+    const name = this.nameOf(trap);
+    const words = name ? nameWords(name) : null;
+    if (words) return words.join(' ');
+    return recordedClip ? clipMention(line, trap) : this.mention(trap).say;
+  }
+
   /** The raceway's own version of a category (intro_neonSands…), if it has one Barry can say. */
   private localSometimes(base: 'slowBreak' | 'lateCharge', chance: number): Category | null {
     const c = this.local(base);
@@ -124,6 +159,15 @@ export class Announcer {
   /** Builds a call from a template: {a} {b} {1} {2} {3} {last} are dogs, {gap} lengths. */
   private make(cat: Category, priority: Call['priority'], at: number, dogs: Record<string, number> = {}, extra: Record<string, string> = {}, tone: Call['tone'] = 'info', fixedLine?: number): Call {
     if (cat === 'order' && this.recorded && dogs[1] && dogs[2] && dogs[3]) {
+      const n1 = this.nameIds(dogs[1], 'x'), n2 = this.nameIds(dogs[2], 'x'), n3 = this.nameIds(dogs[3], 'x');
+      if (n1 && n2 && n3 && ORDER_PIECES.every(([id]) => this.recorded!.has(id))) {
+        const nm = (t: number) => nameWords(this.nameOf(t)!)!.join(' ');
+        return {
+          id: nextId++, priority, at, tone, excite: 0.35, clips: [...n1, 'on-1', ...n2, 'on-2', ...n3, 'on-3'],
+          segments: [{ trap: dogs[1] }, ' leads, from ', { trap: dogs[2] }, ', and ', { trap: dogs[3] }, ' third.'],
+          say: `${nm(dogs[1])} leads, from ${nm(dogs[2])}, and ${nm(dogs[3])} third.`,
+        };
+      }
       const ids = [`order-lead-${dogs[1]}`, `order-from-${dogs[2]}`, `order-third-${dogs[3]}`];
       if (ids.every((x) => this.recorded!.has(x))) {
         const n = (t: number) => `the ${A.numbers[t]}`;
@@ -136,6 +180,8 @@ export class Announcer {
     }
     const lineIdx = fixedLine ?? this.pick(cat, dogs.a ?? null);
     const tpl = (A.lines[cat] as string[])[lineIdx];
+    // By name when the pieces are recorded ("Polka Dash takes the lead!"); otherwise by trap number.
+    const named = dogs.a ? this.namedClips(cat, lineIdx, dogs.a) : null;
     const clip = this.clipFor(cat, lineIdx, dogs.a ?? null);
     const segments: Segment[] = [];
     let say = '';
@@ -154,7 +200,7 @@ export class Announcer {
         const t = dogs[key];
         segments.push({ trap: t });
         // A recorded line says the dog the way it was recorded.
-        say += clip ? clipMention(lineIdx, t) : this.mention(t).say;
+        say += named || !this.recorded ? this.spoken(t, false, lineIdx) : clip ? clipMention(lineIdx, t) : this.mention(t).say;
       }
       last = m.index + m[0].length;
     }
@@ -167,7 +213,7 @@ export class Announcer {
       id: nextId++, segments, say, priority, at,
       tone: tone === 'info' && mine ? 'player' : tone,
       excite: priority >= 3 ? 0.9 : priority === 2 ? 0.65 : priority === 1 ? 0.45 : 0.3,
-      clips: clip ? [clip] : undefined,
+      clips: named ?? (clip ? [clip] : undefined),
     };
   }
 
