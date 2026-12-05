@@ -43,4 +43,4 @@ The kennel's totals (starts, wins, titles, prize money, Hall of Famers) and its 
 
 ## Barry
 
-`hallOpen` (2 lines) plays when you open the Hall, and `hallInduct` (3 lines) plays at an induction. Five clips, about 600 credits. Until they're recorded, he stays quiet at those moments.
+`hallOpen` (2 lines) plays when you open the Hall, and `hallInduct` (3 lines) plays at an induction. Five clips, recorded Dec 5.
