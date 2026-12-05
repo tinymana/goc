@@ -1,7 +1,8 @@
-// Dev-only coat sheet: /rig.html?coats=1&seed=N shows 16 random genomes, side-on, with their coat names.
+// Dev-only coat sheet: /rig.html?coats=1&seed=N shows 16 random genomes, side-on, with their coat names
+// (&rare=1: the rare coats).
 import * as THREE from 'three';
 import { createGreyhound, DEFAULT_MODEL, loadGreyhoundTemplate, poseGallop } from '../render/greyhoundModel';
-import { expressCoat, randomGenome, genotypeString } from '../sim/genetics';
+import { applyRare, expressCoat, randomGenome, genotypeString, RARE_COATS } from '../sim/genetics';
 import { Rng } from '../sim/rng';
 
 export async function coatSheet(q: URLSearchParams) {
@@ -21,7 +22,9 @@ export async function coatSheet(q: URLSearchParams) {
   const labels: HTMLDivElement[] = [];
   for (let i = 0; i < 16; i++) {
     const g = randomGenome(rng);
-    const look = expressCoat(g, rng.int(0, 1e9));
+    // ?rare=1: the rare coats instead of random genomes.
+    const plain = expressCoat(g, rng.int(0, 1e9));
+    const look = q.get('rare') && RARE_COATS[i] ? applyRare(plain, RARE_COATS[i]) : plain;
     const rig = createGreyhound(null, { color: look.color, pattern: look.pattern }, look);
     const col = i % 4, row = Math.floor(i / 4);
     rig.root.position.set(-4.8 + col * 3.2, 2.2 - row * 1.8, 0);

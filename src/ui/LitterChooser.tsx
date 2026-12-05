@@ -3,7 +3,8 @@ import gameData from '../data';
 import { finishLitter, kennel, type KennelDog, type PendingLitter, type SaleRecord } from '../game/kennel';
 import { overallPotential } from '../sim/genetics';
 import { flag } from '../net/account';
-import { CoatSwatch, DogViewer } from './DogViewer';
+import { CoatSwatch, DogViewer, RareBadge } from './DogViewer';
+import { RARE_TIERS } from '../sim/genetics';
 
 // Pick of the litter: keep up to keepMax pups, the rest go to auction (CPU kennels bid).
 
@@ -23,8 +24,26 @@ export function LitterChooser({ litter, onDone }: { litter: PendingLitter; onDon
   const toggle = (id: string) =>
     setKeep((k) => (k.includes(id) ? k.filter((x) => x !== id) : k.length < litter.keepMax ? [...k, id] : [...k.slice(1), id]));
   const toAuction = pups.length - keep.length;
+  const rarePups = pups.filter((p) => p.look.rare);
+  const [fanfare, setFanfare] = useState(rarePups.length > 0);
 
   if (sales) return <Auction sales={sales} kept={kept} onDone={() => onDone(kept[0]?.id)} />;
+
+  if (fanfare) {
+    const best = [...rarePups].sort((a, b) => RARE_TIERS[b.look.rare!.tier].weight - RARE_TIERS[a.look.rare!.tier].weight)[rarePups.length - 1] ?? rarePups[0];
+    return (
+      <div className="modal rare-reveal" onClick={() => setFanfare(false)}>
+        <div className={`modal-card litter-card rare-card tier-${best.look.rare!.tier}`}>
+          <div className="rare-burst" aria-hidden />
+          <div className="kicker">{RARE_TIERS[best.look.rare!.tier].label.toUpperCase()} COAT!</div>
+          <h2>{best.look.name.toUpperCase()}</h2>
+          <DogViewer looks={[best.look]} height={240} />
+          <p className="fine">{best.sex === 'dog' ? '♂' : '♀'} {best.name}{rarePups.length > 1 ? ` and ${rarePups.length - 1} more rare pup${rarePups.length > 2 ? 's' : ''}` : ''}. {best.look.rare!.id === 'miniHorse' ? 'Is that... a horse? It\'s a greyhound in a racehorse coat. Derby Owners Club would be proud.' : 'Rare coats run in families: this pup carries the gene.'}</p>
+          <div className="row-actions"><button className="btn-start">SEE THE LITTER ▶</button></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="modal">
@@ -39,7 +58,7 @@ export function LitterChooser({ litter, onDone }: { litter: PendingLitter; onDon
               <button key={p.id} className={`pup ${focus === i ? 'selected' : ''} ${on ? 'keep' : ''}`} onClick={() => { setFocus(i); toggle(p.id); }}>
                 <span className="pup-tag">{on ? '✓ KEEP' : 'AUCTION'}</span>
                 <b>{p.sex === 'dog' ? '♂' : '♀'} {p.name}</b>
-                <span><CoatSwatch look={p.look} size={14} /> {p.look.name}</span>
+                <span><CoatSwatch look={p.look} size={14} /> {p.look.name} <RareBadge look={p.look} /></span>
                 <span>{gameData.styles[p.runningStyle].name} · {gameData.personalities[p.personality].name}</span>
                 <span className="gold">{scoutStars(p)} <small>breeder's eye</small></span>
               </button>
@@ -97,6 +116,7 @@ function Auction({ sales, kept, onDone }: { sales: SaleRecord[]; kept: KennelDog
         {sale && (
           <>
             <h2><CoatSwatch look={sale.look} size={22} /> {sale.sex === 'dog' ? '♂' : '♀'} {sale.pupName}</h2>
+            {sale.look.rare && <p className="fine"><RareBadge look={sale.look} /> {sale.look.name}: the bidders are excited.</p>}
             <div className={`auction-price ${sold ? 'sold' : ''}`}>
               {last ? `${last.amount} cr` : 'Opening…'}
               {last && <small>{flag(last.nation)} {last.house}</small>}

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import gameData from '../data';
 import {
-  KENNEL_RULES as K, ATTR_LABEL, breed, breedingCheck, breedingForm, findDog, kennel, litterBoost, studFee, useKennel, type KennelDog, type KennelState, type PendingLitter,
+  KENNEL_RULES as K, ATTR_LABEL, breed, breedingCheck, breedingForm, findDog, kennel, litterBoost, rareOutlook, studFee, useKennel, type KennelDog, type KennelState, type PendingLitter,
 } from '../game/kennel';
-import { coefficientOfInbreeding, forecastLitter, genotypeString, overallPotential, type PerfTrait, type Registry } from '../sim/genetics';
+import { RARE_TIERS, coefficientOfInbreeding, forecastLitter, genotypeString, overallPotential, type PerfTrait, type Registry } from '../sim/genetics';
 import { hashSeed } from '../sim/rng';
 import { CoatSwatch, DogViewer } from './DogViewer';
 import { ageLabel } from './KennelScreen';
@@ -177,6 +177,14 @@ export function BreedingScreen({ onBack, onKennel, preselect }: { onBack: () => 
                 <div className="range-track"><i style={{ left: `${forecast.longevity.p10}%`, width: `${Math.max(2, forecast.longevity.p90 - forecast.longevity.p10)}%` }} /><em style={{ left: `${forecast.longevity.mean}%` }} /></div>
               </div>
               <p className="fine">Chance a pup outclasses both parents: <b className="gold">{forecast.exceptionalPct.toFixed(1)}%</b></p>
+              {sire && dam && (() => {
+                const r = rareOutlook(k, sire.id, dam.id);
+                const per = r.chance;
+                return (
+                  <p className="fine rare-odds">✦ Rare coat: about <b className="gold">1 in {Math.max(2, Math.round(1 / per))}</b> pups · possible: {r.tiers.map((t) => RARE_TIERS[t].label).join(', ')}
+                    {!r.tiers.includes('legendary') ? '. Two champions open Legendary coats.' : !r.tiers.includes('ultra') ? '. Champions in peak form open Ultra rare.' : '. Ultra rare is possible!'}</p>
+                );
+              })()}
               <p className="fine">Breeding form: <b className={boost >= 0.5 ? 'gold' : ''}>{boost >= 0.85 ? 'Peak' : boost >= 0.5 ? 'Strong' : boost >= 0.2 ? 'Some' : 'None'} ({Math.round(boost * 100)}%)</b>. Race wins and an exotic meal the dog loves give the pups a better draw of their parents' best genes.</p>
               {dam && <p className="fine">{dam.name}'s nutrition: {Math.round(dam.nutrition * 100)}%. Well-fed dams give pups a better start.</p>}
             </>

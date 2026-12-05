@@ -193,6 +193,15 @@
       "Lovely evening for it. I'm wearing my lucky socks. Both of them!",
       "That's a fast pace. Faster than me getting to the snack bar, and that's saying something."
     ],
+    "rareCoat": [
+      "And would you look at that coat! A {coat} greyhound in the field tonight!",
+      "Folks, we have a {coat} running tonight. I've only seen a handful in thirty-one years!",
+      "Is that a {coat}? Somebody pinch me!"
+    ],
+    "miniHorse": [
+      "Wait. Is that... a horse? No, it's a greyhound in a racehorse coat! Only at Palm Valley!",
+      "We've got a Mini Horse tonight! I used to call the horses, you know. Well, I watched them on telly."
+    ],
     "after": [
       "That's the race! I'm going for a pie.",
       "What a race! My voice has gone. Mostly.",

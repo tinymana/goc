@@ -37,7 +37,15 @@ export interface Genome {
   taste: Record<Flavor, [number, number]>;
   /** Longevity polygene, 2 alleles per locus. Missing on genomes saved before it existed (see ensureLife). */
   life?: number[];
+  /** The hidden rare-coat gene: 1 = carries it. Missing = doesn't carry. */
+  rare?: [number, number];
 }
+
+export type RareTier = 'rare' | 'veryRare' | 'legendary' | 'ultra';
+export interface RareCoatDef { id: string; name: string; tier: RareTier; shader: number; base: string; stripe: string | null; pigment: string; swatch: string }
+export const RARE_COATS = gen.rare.coats as RareCoatDef[];
+export const RARE_TIERS = gen.rare.tiers as Record<RareTier, { label: string; weight: number; auctionMult: number }>;
+export const rareCoat = (id: string | undefined | null) => RARE_COATS.find((c) => c.id === id) ?? null;
 
 export interface CoatLook {
   name: string;
@@ -51,6 +59,8 @@ export interface CoatLook {
   ticking: boolean;
   pigment: string; // nose, eye rims, mask
   seed: number; // where the patches and stripes fall
+  /** A rare coat (DOC's rare horses): replaces the ordinary look. */
+  rare?: { id: string; tier: RareTier };
 }
 
 /** Everything breeding needs to know about an ancestor. */
@@ -102,7 +112,9 @@ export function randomGenome(rng: Rng, quality = 55): Genome {
   const taste = {} as Genome['taste'];
   const tf = gen.taste.freq as Record<string, number>;
   for (const f of FLAVORS) taste[f] = [Number(drawAllele(rng, tf)), Number(drawAllele(rng, tf))];
-  return { coat, coatPoly, perf, taste, life: randomLife(rng.fork('life')) };
+  const rr = rng.fork('rare');
+  const rare: [number, number] = [rr.chance(gen.rare.carrierFreq) ? 1 : 0, rr.chance(gen.rare.carrierFreq) ? 1 : 0];
+  return { coat, coatPoly, perf, taste, life: randomLife(rng.fork('life')), rare };
 }
 
 /** Longevity alleles from their own stream, so adding them changed no other gene. */
@@ -160,7 +172,57 @@ export function combine(sire: Genome, dam: Genome, rng: Rng): Genome {
     return out;
   };
   const life = zip(lifeHalf(sire), lifeHalf(dam));
-  return { coat, coatPoly, perf, taste, life };
+  const rr = rng.fork('rare');
+  const rare: [number, number] = [(sire.rare ?? [0, 0])[rr.int(0, 1)], (dam.rare ?? [0, 0])[rr.int(0, 1)]];
+  return { coat, coatPoly, perf, taste, life, rare };
+}
+
+/** Dresses an ordinary coat as a rare one (keeps the seed, so patches still fall uniquely). */
+export function applyRare(look: CoatLook, def: RareCoatDef): CoatLook {
+  return { ...look, name: def.name, base: def.base, stripe: def.stripe, pigment: def.pigment, brindle: def.stripe ? 0.5 : 0, white: 0, mask: false, ticking: false, rare: { id: def.id, tier: def.tier } };
+}
+
+const carries = (g: Genome) => (g.rare ?? [0, 0]).some((a) => a === 1);
+
+/** Chance a pup of this pair is born with a rare coat. */
+export function rareChance(sire: ParentInfo, dam: ParentInfo, boost: number): number {
+  const R = gen.rare;
+  let c = R.baseChance + R.formChance * clamp(boost, 0, 1);
+  for (const p of [sire, dam]) {
+    if (carries(p.genome)) c *= R.carrierMult;
+    if (p.rareCoat) c *= R.rareParentMult;
+  }
+  return Math.min(R.maxChance, c);
+}
+
+/** Which tiers this pair can throw (legendary needs two champions, ultra a peak-form champion pair). */
+export function rareTiersOpen(sire: ParentInfo, dam: ParentInfo, boost: number): RareTier[] {
+  const R = gen.rare;
+  const minP = Math.min(sire.prestige ?? 0, dam.prestige ?? 0);
+  const tiers: RareTier[] = ['rare', 'veryRare'];
+  if (minP >= R.legendaryPrestige) tiers.push('legendary');
+  if (boost >= R.ultraBoost && minP >= R.ultraPrestige) tiers.push('ultra');
+  return tiers;
+}
+
+function rollRare(sire: ParentInfo, dam: ParentInfo, boost: number, rng: Rng): RareCoatDef | null {
+  if (!rng.chance(rareChance(sire, dam, boost))) return null;
+  const R = gen.rare;
+  // A rare parent's own coat can come back down the line.
+  const parentCoats = [sire.rareCoat, dam.rareCoat].filter(Boolean) as string[];
+  if (parentCoats.length && rng.chance(R.sameCoatChance)) return rareCoat(rng.pick(parentCoats));
+  const open = rareTiersOpen(sire, dam, boost);
+  const total = open.reduce((t, k) => t + RARE_TIERS[k].weight, 0);
+  let x = rng.next() * total;
+  let tier: RareTier = 'rare';
+  for (const k of open) {
+    x -= RARE_TIERS[k].weight;
+    if (x < 0) {
+      tier = k;
+      break;
+    }
+  }
+  return rng.pick(RARE_COATS.filter((c) => c.tier === tier));
 }
 
 // --------------------------------------------------------------- expression
@@ -446,6 +508,10 @@ export interface ParentInfo {
   genome: Genome;
   personality: PersonalityId;
   runningStyle: RunningStyleId;
+  /** Race prestige 0..1 (opens the legendary and ultra-rare tiers). */
+  prestige?: number;
+  /** The parent's own rare coat, if it has one. */
+  rareCoat?: string | null;
 }
 
 function litterSize(rng: Rng): number {
@@ -470,13 +536,15 @@ export function breedLitter(sire: ParentInfo, dam: ParentInfo, data: GameData, r
   for (let i = 0; i < n; i++) {
     const r = pupSeed.fork(i);
     const genome = conceive(sire.genome, dam.genome, r, boost);
+    const rare = rollRare(sire, dam, boost, r.fork('rare-coat'));
+    if (rare) genome.rare = [1, (genome.rare ?? [0, 0])[1]];
     const potentials = expressPotentials(genome, r, coi);
     const roll = r.next();
     const pi = B.personalityInherit;
     const personality = roll < pi.sire ? sire.personality : roll < pi.sire + pi.dam ? dam.personality : r.pick(personalities);
     pups.push({
       genome,
-      look: expressCoat(genome, r.int(0, 0x7fffffff)),
+      look: ((l) => (rare ? applyRare(l, rare) : l))(expressCoat(genome, r.int(0, 0x7fffffff))),
       potentials,
       sex: r.chance(0.5) ? 'dog' : 'bitch',
       personality,

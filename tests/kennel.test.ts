@@ -298,3 +298,55 @@ describe('longevity', () => {
     expect(again.dogs.map((d) => d.lifeShift)).toEqual(a.dogs.map((d) => d.lifeShift));
   });
 });
+
+describe('rare coats (DOC rare horses)', () => {
+  const pair = (seed: number, opts: { prestige?: number; carrier?: boolean; rare?: string | null } = {}) => {
+    const mk = (s: number): ParentInfo => {
+      const g = randomGenome(new Rng(s), 60);
+      g.rare = opts.carrier ? [1, 0] : [0, 0];
+      return { genome: g, personality: 'loyal', runningStyle: 'balanced', prestige: opts.prestige ?? 0, rareCoat: opts.rare ?? null };
+    };
+    return [mk(seed), mk(seed + 7777)] as const;
+  };
+  const rate = (boost: number, opts: Parameters<typeof pair>[1], litters = 3000) => {
+    let rare = 0, n = 0;
+    const tiers = new Map<string, number>();
+    for (let i = 0; i < litters; i++) {
+      const [s, d] = pair(i, opts);
+      for (const p of breedLitter(s, d, gameData, new Rng(i * 31 + 7), 0, 0.5, boost)) {
+        n++;
+        if (p.look.rare) { rare++; tiers.set(p.look.rare.tier, (tiers.get(p.look.rare.tier) ?? 0) + 1); expect(p.genome.rare).toContain(1); }
+      }
+    }
+    return { pct: (100 * rare) / n, tiers };
+  };
+
+  it('are very rare from ordinary pairs, and champions in form make them likelier', () => {
+    const plain = rate(0, {});
+    const champs = rate(1, { prestige: 1 });
+    expect(plain.pct).toBeLessThan(0.6);
+    expect(champs.pct).toBeGreaterThan(2.5);
+    expect(champs.pct).toBeLessThan(8);
+  });
+
+  it('legendary needs two champions; ultra (Tie-Dye, Mini Horse) needs a peak-form champion pair', () => {
+    const nobodies = rate(1, { carrier: true, rare: 'tiger' }, 2500);
+    expect(nobodies.tiers.get('legendary') ?? 0).toBe(0);
+    expect(nobodies.tiers.get('ultra') ?? 0).toBe(0);
+    const legends = rate(1, { prestige: 1, carrier: true, rare: 'galaxy' }, 2500);
+    expect(legends.tiers.get('legendary') ?? 0).toBeGreaterThan(0);
+  });
+
+  it('runs in families: carriers and rare parents throw more rare pups', () => {
+    expect(rate(0.3, { carrier: true }).pct).toBeGreaterThan(rate(0.3, {}).pct * 2.5);
+  });
+
+  it('fetch far more at auction', () => {
+    const k = createKennel(77);
+    const pup = structuredClone(k.dogs[0]);
+    const plain = Array.from({ length: 40 }, (_, i) => auctionPup(k, pup, new Rng(i)).price).reduce((a, b) => a + b, 0);
+    pup.look = { ...pup.look, rare: { id: 'tiedye', tier: 'ultra' } };
+    const tiedye = Array.from({ length: 40 }, (_, i) => auctionPup(k, pup, new Rng(i)).price).reduce((a, b) => a + b, 0);
+    expect(tiedye).toBeGreaterThan(plain * 15);
+  });
+});

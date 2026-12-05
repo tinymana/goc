@@ -48,6 +48,23 @@ Each parent has a **breeding form** from 0 to 1: `0.6 × prestige + 0.5 × bloom
 - **Effect:** each pup's genes are the best of 1 + up to 3 extra combinations of its parents' genes (by breeding value), and there's a chance of one extra pup. Pups can only carry genes their parents actually have, so form makes good litters likelier, never impossible pups.
 - Measured (600 litters each, parents around 62): no form → mean potential 61.4, 1.5% of pups at 70+; peak form → 63.9 and 4.3% (about 3×), litters 4.3 → 4.7 pups.
 
+## Rare coats (Derby Owners Club's rare horses, expanded)
+
+Fifteen rare coats in four tiers, cosmetic only (races stay fair):
+
+| Tier | Coats | Auction value |
+|---|---|---|
+| Rare | Blue Merle, Tricolour, Dalmatian, Silver | ×2.5 |
+| Very rare | Tiger, Panda, Zebra, Leopard, Snow Leopard | ×5 |
+| Legendary | Golden, Ghost, Galaxy | ×12 |
+| Ultra rare | **Tie-Dye**, **Mini Horse** (a greyhound in a racehorse coat, for DOC) | ×30 |
+
+- Each pup rolls once: `0.2% + 4% × breeding form`, ×2 for each parent carrying the hidden rare gene, ×3 for each parent wearing a rare coat (capped at 25%). Measured per pup: ordinary pair 1 in 450; champion pair in bloom 1 in 24; both carriers 1 in 6.
+- The tier is drawn by weight (70 / 25 / 4.5 / 0.5). **Legendary** needs both parents' prestige ≥ 0.5 (champions); **ultra rare** needs breeding form ≥ 0.85 and both parents' prestige ≥ 0.8. Otherwise the draw falls to the tier below.
+- **Bloodlines:** a rare parent's own coat comes back 35% of the time when a rare pup is born, and rare pups always carry the gene, which passes on like any recessive (3% of foundation and stud dogs carry it).
+- The Breeding Center shows the pair's odds ("about 1 in N pups") and which tiers are open. A rare pup gets its own reveal, a badge everywhere, and Hank mentions it when it races.
+- Painted by the coat shader (spots, rosettes, bold stripes, patches, metallic sheen for Silver and Golden, glow for Ghost and Galaxy, rainbow swirls for Tie-Dye). `/rig.html?coats=1&rare=1` shows them all.
+
 ## Pick of the litter and pup auctions
 
 - When a litter arrives you keep up to **2** pups (fewer if the kennel is nearly full). Each pup shows its coat, sex, style, personality and a **breeder's eye** star rating that can be a little off.

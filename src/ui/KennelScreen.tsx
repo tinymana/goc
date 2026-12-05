@@ -7,7 +7,7 @@ import {
 } from '../game/kennel';
 import { Cutscene } from './Cutscene';
 import type { Flavor } from '../sim/genetics';
-import { CoatSwatch, DogViewer } from './DogViewer';
+import { CoatSwatch, DogViewer, RareBadge } from './DogViewer';
 
 interface Props {
   onBack: () => void;
@@ -150,7 +150,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 <span className="chip-i">{gameData.personalities[dog.personality].name}</span>
                 <span className="chip-i">Gen {dog.generation}</span>
               </div>
-              <p className="coat-name"><CoatSwatch look={dog.look} size={18} /> {dog.look.name}</p>
+              <p className="coat-name"><CoatSwatch look={dog.look} size={18} /> {dog.look.name} <RareBadge look={dog.look} /></p>
               {(sire || dam) && <p className="fine">by {sire?.name ?? '?'} out of {dam?.name ?? '?'}</p>}
               <p className="fine">Record: {dog.record.starts} starts · {dog.record.wins}-{dog.record.seconds}-{dog.record.thirds}{dog.record.onlineWins ? ` (${dog.record.onlineWins} online wins)` : ''}{dog.record.bestTime ? ` · best ${dog.record.bestTime.toFixed(2)}s` : ''}{dog.record.earnings ? ` · earned ${dog.record.earnings} cr` : ''}{dog.sex === 'bitch' ? ` · litters ${dog.litters}/3` : ''}</p>
               {agingRead(dog) && <p className="fine">⏳ {agingRead(dog)}</p>}

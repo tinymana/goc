@@ -600,3 +600,21 @@ tr.me .owner-tag { color: inherit; opacity: 0.75; }
 .caption { white-space: normal; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .caption .caller { margin-right: 0.35rem; font-style: normal; }
 .caption .trap-chip { display: inline-flex; vertical-align: -0.2em; margin: 0 0.1rem; }
+
+/* ---------------------------------------------------------------- rare coats */
+.coat-swatch.rare { box-shadow: 0 0 0 2px rgba(255,255,255,0.7), 0 0 10px rgba(255,220,120,0.6); }
+.coat-swatch.rare.tier-legendary { box-shadow: 0 0 0 2px #ffe066, 0 0 14px rgba(255,200,40,0.9); }
+.coat-swatch.rare.tier-ultra { box-shadow: 0 0 0 2px #fff, 0 0 16px #ff6ad5, 0 0 26px #6ad5ff; animation: ultra-glow 2.4s linear infinite; }
+@keyframes ultra-glow { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+.rare-badge { display: inline-block; font-family: var(--display); font-style: normal; font-size: 0.55rem; letter-spacing: 0.1em; padding: 0.12rem 0.4rem; border-radius: 6px; vertical-align: middle; background: #3a5bd9; color: #fff; }
+.rare-badge.tier-veryRare { background: #8a3ad9; }
+.rare-badge.tier-legendary { background: linear-gradient(90deg, #e0a020, #ffe066); color: #2a1a00; }
+.rare-badge.tier-ultra { background: linear-gradient(90deg, #ff4d6d, #ffb703, #4dff88, #35d0ff, #7a5cff, #ff4dd2); color: #111; animation: ultra-glow 3s linear infinite; }
+.rare-odds { border-left: 3px solid var(--gold); padding-left: 0.5rem; }
+.rare-card { position: relative; overflow: hidden; text-align: center; }
+.rare-card h2 { font-size: clamp(1.6rem, 6vw, 2.6rem); background: linear-gradient(180deg, #fff, #ffe066 60%, #e0a020); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rare-card.tier-ultra h2 { background: linear-gradient(90deg, #ff4d6d, #ffb703, #4dff88, #35d0ff, #7a5cff, #ff4dd2); -webkit-background-clip: text; background-clip: text; }
+.rare-burst { position: absolute; inset: -50%; background: repeating-conic-gradient(rgba(255,230,120,0.18) 0 10deg, transparent 10deg 20deg); animation: burst-spin 14s linear infinite; pointer-events: none; }
+.rare-card.tier-ultra .rare-burst { background: repeating-conic-gradient(rgba(255,120,220,0.18) 0 10deg, rgba(120,220,255,0.14) 10deg 20deg, transparent 20deg 30deg); }
+@keyframes burst-spin { to { transform: rotate(360deg); } }
+.rare-card > *:not(.rare-burst) { position: relative; }

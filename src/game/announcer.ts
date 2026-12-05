@@ -39,7 +39,7 @@ export class Announcer {
   private finished = false;
 
   /** `recorded`: the clip ids that exist. With recordings, Hank only says lines he's recorded. */
-  constructor(_setup: RaceSetup, private playerTrap: number | null, private recorded: Set<string> | null = null) {}
+  constructor(private setup: RaceSetup, private playerTrap: number | null, private recorded: Set<string> | null = null) {}
 
   private clipFor(cat: Category, i: number, trap: number | null): string | null {
     if (!this.recorded || !isVoiced(cat, i)) return null;
@@ -85,7 +85,7 @@ export class Announcer {
     const clip = this.clipFor(cat, lineIdx, dogs.a ?? null);
     const segments: Segment[] = [];
     let say = '';
-    const re = /\{(a|b|1|2|3|last|gap)\}/g;
+    const re = /\{(a|b|1|2|3|last|gap|coat)\}/g;
     let last = 0;
     let m: RegExpExecArray | null;
     while ((m = re.exec(tpl))) {
@@ -93,9 +93,9 @@ export class Announcer {
       segments.push(text);
       say += text;
       const key = m[1];
-      if (key === 'gap') {
-        segments.push(extra.gap ?? '');
-        say += extra.gap ?? '';
+      if (key === 'gap' || key === 'coat') {
+        segments.push(extra[key] ?? '');
+        say += extra[key] ?? '';
       } else if (dogs[key]) {
         const t = dogs[key];
         segments.push({ trap: t });
@@ -190,6 +190,13 @@ export class Announcer {
         this.introDone = true;
         this.push(this.make('intro', 0, t));
         this.queue[this.queue.length - 1].priority = 2; // let him finish his hello
+        // A rare coat in the field gets a mention (text and device voice; not in the recorded set).
+        const rare = this.setup.entries.find((e) => e.dog.look?.rare);
+        if (rare?.dog.look?.rare) {
+          const horse = rare.dog.look.rare.id === 'miniHorse';
+          this.push(this.make(horse ? 'miniHorse' : 'rareCoat', 1, t + 0.01, {}, { coat: rare.dog.look.name }));
+          this.queue[this.queue.length - 1].priority = 2;
+        }
       }
       if (!this.trapsCalled && countdownLeft <= 2.2) {
         this.trapsCalled = true;

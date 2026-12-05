@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { createGreyhound, DEFAULT_MODEL, loadGreyhoundTemplate, poseGallop, type GreyhoundRig } from '../render/greyhoundModel';
-import type { CoatLook } from '../sim/genetics';
+import { RARE_TIERS, rareCoat, type CoatLook } from '../sim/genetics';
 
 interface Props {
   looks: CoatLook[];
@@ -97,7 +97,17 @@ export function DogViewer({ looks, focus, height = 260, className }: Props) {
 }
 
 /** Flat CSS swatch of a coat, for lists. */
+/** A rarity badge for rare coats. */
+export function RareBadge({ look }: { look: CoatLook }) {
+  if (!look.rare) return null;
+  return <span className={`rare-badge tier-${look.rare.tier}`}>✦ {RARE_TIERS[look.rare.tier].label.toUpperCase()}</span>;
+}
+
 export function CoatSwatch({ look, size = 28 }: { look: CoatLook; size?: number }) {
+  const rare = look.rare ? rareCoat(look.rare.id) : null;
+  if (rare) {
+    return <span className={`coat-swatch rare tier-${rare.tier}`} title={`${look.name} (${RARE_TIERS[rare.tier].label})`} style={{ width: size, height: size, background: rare.swatch }} />;
+  }
   const layers: string[] = [];
   if (look.white >= 0.18) layers.push(`radial-gradient(circle at 30% 70%, #f2f0ea ${Math.round(look.white * 55)}%, transparent ${Math.round(look.white * 55) + 4}%)`);
   if (look.stripe) layers.push(`repeating-linear-gradient(100deg, ${look.stripe} 0 ${Math.max(1, Math.round(look.brindle * 4))}px, transparent ${Math.max(1, Math.round(look.brindle * 4))}px 6px)`);

@@ -10,7 +10,7 @@ import gameData from '../data';
 import { generateName } from '../sim/generate';
 import {
   breedLitter, checkEligibility, coefficientOfInbreeding, deriveStyle, developedAttributes, ensureLife, expressCoat, expressLongevity,
-  expressPotentials, overallPotential, randomGenome, tasteProfile, type CoatLook, type Eligibility, type Flavor, type Genome, type PerfTrait,
+  expressPotentials, overallPotential, randomGenome, tasteProfile, RARE_TIERS, rareChance, rareTiersOpen, type ParentInfo, type CoatLook, type Eligibility, type Flavor, type Genome, type PerfTrait,
   type Potentials, type Registry,
 } from '../sim/genetics';
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
@@ -566,11 +566,7 @@ export function breed(s: KennelState, sireId: string, damId: string): PendingLit
   const rng = nextRng(s, 'litter');
   const coi = coefficientOfInbreeding(sireId, damId, s.registry);
   const boost = litterBoost(s, sireId, damId);
-  const drafts = breedLitter(
-    { genome: sire.genome, personality: sire.personality, runningStyle: sire.runningStyle },
-    { genome: dam.genome, personality: dam.personality, runningStyle: dam.runningStyle },
-    gameData, rng, coi, dam.nutrition, boost,
-  );
+  const drafts = breedLitter(parentInfo(sire), parentInfo(dam), gameData, rng, coi, dam.nutrition, boost);
   const pups: KennelDog[] = [];
   for (const p of drafts) {
     const d = newDog(rng, s, {
@@ -596,12 +592,25 @@ export function breed(s: KennelState, sireId: string, damId: string): PendingLit
   return s.litter;
 }
 
+export function parentInfo(d: KennelDog): ParentInfo {
+  return { genome: d.genome, personality: d.personality, runningStyle: d.runningStyle, prestige: prestige(d), rareCoat: d.look.rare?.id ?? null };
+}
+
+/** The pair's chance of a rare-coat pup, and which rarity tiers are open to them. */
+export function rareOutlook(s: KennelState, sireId: string, damId: string) {
+  const sire = findDog(s, sireId)!, dam = findDog(s, damId)!;
+  const boost = litterBoost(s, sireId, damId);
+  return { chance: rareChance(parentInfo(sire), parentInfo(dam), boost), tiers: rareTiersOpen(parentInfo(sire), parentInfo(dam), boost) };
+}
+
 /** Valuation of a pup by an expert bidder (before each bidder's own opinion). */
 export function pupValue(s: KennelState, pup: KennelDog): number {
   const A = K.auction;
   const sire = pup.sireId ? findDog(s, pup.sireId) : null, dam = pup.damId ? findDog(s, pup.damId) : null;
   const fame = ((sire ? prestige(sire) : 0) + (dam ? prestige(dam) : 0)) / 2;
-  const rare = pup.look.pattern === 'parti' || pup.look.pattern === 'ticked' || ['blue'].includes(pup.look.color) || /Isabella|Liver/.test(pup.look.name) ? A.rareCoatMult : 1;
+  const rare = pup.look.rare
+    ? RARE_TIERS[pup.look.rare.tier].auctionMult
+    : pup.look.pattern === 'parti' || pup.look.pattern === 'ticked' || ['blue'].includes(pup.look.color) || /Isabella|Liver/.test(pup.look.name) ? A.rareCoatMult : 1;
   return Math.max(A.minPrice, (A.basePrice + (overallPotential(pup.potentials) - 45) * A.perPotentialPoint) * rare * (1 + A.prestigeBonus * fame));
 }
 

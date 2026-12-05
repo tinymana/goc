@@ -223,5 +223,33 @@
     "pointsPerAllele": 2.5,
     "birthNoise": 5,
     "mutationRate": 0.005
+  },
+  "rare": {
+   "_doc": "Rare coats (Derby Owners Club's rare horses, expanded). Each pup rolls once: chance = baseChance + formChance x the pair's breeding form, multiplied by carrierMult for each parent carrying the hidden rare gene and rareParentMult for each parent wearing a rare coat (capped at maxChance). A rare pup's tier is drawn by weight; legendary needs both parents' prestige >= legendaryPrestige, ultra needs breeding form >= ultraBoost and both parents' prestige >= ultraPrestige (otherwise the draw falls to the tier below). sameCoatChance: a rare parent's own coat comes back. Cosmetic only. Rare pups always carry the gene; carriers pass it like any recessive.",
+   "baseChance": 0.002, "formChance": 0.04, "carrierMult": 2, "rareParentMult": 3, "maxChance": 0.25, "sameCoatChance": 0.35,
+   "carrierFreq": 0.03,
+   "legendaryPrestige": 0.5, "ultraBoost": 0.85, "ultraPrestige": 0.8,
+   "tiers": {
+     "rare": {"label": "Rare", "weight": 70, "auctionMult": 2.5},
+     "veryRare": {"label": "Very rare", "weight": 25, "auctionMult": 5},
+     "legendary": {"label": "Legendary", "weight": 4.5, "auctionMult": 12},
+     "ultra": {"label": "Ultra rare", "weight": 0.5, "auctionMult": 30}
+   },
+   "coats": [
+     {"id": "merle", "name": "Blue Merle", "tier": "rare", "shader": 1, "base": "#7d8798", "stripe": "#24262c", "pigment": "#24262c", "swatch": "radial-gradient(circle at 30% 35%, #24262c 18%, transparent 20%), radial-gradient(circle at 70% 65%, #24262c 15%, transparent 17%), #8d96a6"},
+     {"id": "tricolour", "name": "Tricolour", "tier": "rare", "shader": 2, "base": "#f2efe8", "stripe": "#1b1b1f", "pigment": "#b0612a", "swatch": "linear-gradient(180deg, #1b1b1f 0 45%, #b0612a 45% 60%, #f2efe8 60%)"},
+     {"id": "dalmatian", "name": "Dalmatian", "tier": "rare", "shader": 3, "base": "#f4f2ec", "stripe": "#151517", "pigment": "#151517", "swatch": "radial-gradient(circle at 25% 30%, #151517 10%, transparent 12%), radial-gradient(circle at 70% 40%, #151517 9%, transparent 11%), radial-gradient(circle at 45% 75%, #151517 10%, transparent 12%), #f4f2ec"},
+     {"id": "silver", "name": "Silver", "tier": "rare", "shader": 4, "base": "#c9ced6", "stripe": null, "pigment": "#3a3d44", "swatch": "linear-gradient(135deg, #f4f6f9, #9aa1ad 50%, #e6e9ee)"},
+     {"id": "tiger", "name": "Tiger", "tier": "veryRare", "shader": 5, "base": "#e98a24", "stripe": "#141414", "pigment": "#141414", "swatch": "repeating-linear-gradient(100deg, #141414 0 3px, #e98a24 3px 8px)"},
+     {"id": "panda", "name": "Panda", "tier": "veryRare", "shader": 6, "base": "#f5f4f0", "stripe": "#121214", "pigment": "#121214", "swatch": "radial-gradient(circle at 32% 40%, #121214 16%, transparent 18%), radial-gradient(circle at 68% 40%, #121214 16%, transparent 18%), linear-gradient(180deg, #f5f4f0 0 62%, #121214 62%)"},
+     {"id": "zebra", "name": "Zebra", "tier": "veryRare", "shader": 7, "base": "#f6f5f2", "stripe": "#101012", "pigment": "#101012", "swatch": "repeating-linear-gradient(80deg, #101012 0 3px, #f6f5f2 3px 7px)"},
+     {"id": "leopard", "name": "Leopard", "tier": "veryRare", "shader": 8, "base": "#d9a64a", "stripe": "#2a1c10", "pigment": "#2a1c10", "swatch": "radial-gradient(circle at 30% 35%, #2a1c10 9%, #8a5a26 10% 14%, transparent 15%), radial-gradient(circle at 70% 65%, #2a1c10 9%, #8a5a26 10% 14%, transparent 15%), #d9a64a"},
+     {"id": "snowLeopard", "name": "Snow Leopard", "tier": "veryRare", "shader": 9, "base": "#dfe2e4", "stripe": "#3b3f45", "pigment": "#3b3f45", "swatch": "radial-gradient(circle at 30% 35%, #3b3f45 9%, #9ba2a8 10% 14%, transparent 15%), radial-gradient(circle at 70% 65%, #3b3f45 9%, #9ba2a8 10% 14%, transparent 15%), #dfe2e4"},
+     {"id": "golden", "name": "Golden", "tier": "legendary", "shader": 10, "base": "#f0c24a", "stripe": null, "pigment": "#5a3b0c", "swatch": "linear-gradient(135deg, #fff0a8, #e0a020 50%, #ffe27a)"},
+     {"id": "ghost", "name": "Ghost", "tier": "legendary", "shader": 11, "base": "#f4f8ff", "stripe": null, "pigment": "#9fb6d8", "swatch": "radial-gradient(circle, #ffffff 30%, #cfe0ff 70%, #9fb6d8)"},
+     {"id": "galaxy", "name": "Galaxy", "tier": "legendary", "shader": 12, "base": "#14123a", "stripe": "#7a4cff", "pigment": "#05040f", "swatch": "radial-gradient(circle at 30% 30%, #fff 1px, transparent 2px), radial-gradient(circle at 70% 60%, #fff 1px, transparent 2px), radial-gradient(circle at 40% 70%, #c78bff 20%, transparent 45%), linear-gradient(135deg, #14123a, #3b1f8f 60%, #0a0a22)"},
+     {"id": "tiedye", "name": "Tie-Dye", "tier": "ultra", "shader": 13, "base": "#ff5ab4", "stripe": "#35d0ff", "pigment": "#2a1a3a", "swatch": "conic-gradient(from 30deg, #ff4d6d, #ffb703, #f6ff4d, #4dff88, #35d0ff, #7a5cff, #ff4dd2, #ff4d6d)"},
+     {"id": "miniHorse", "name": "Mini Horse", "tier": "ultra", "shader": 14, "base": "#7a3f1e", "stripe": "#141010", "pigment": "#141010", "swatch": "linear-gradient(180deg, #7a3f1e 0 70%, #141010 70%)"}
+   ]
   }
 }
