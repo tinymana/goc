@@ -127,7 +127,10 @@
       "hallInduct": 3,
       "hallOpen": 2,
       "upgradeBuilt": 2,
-      "staffHired": 2
+      "staffHired": 2,
+      "rivalInField": 3,
+      "rivalBeaten": 2,
+      "rivalWon": 2
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -783,6 +786,19 @@
     "staffHired": [
       "A new face at the kennel! Welcome aboard. Rule number one: never touch Barry's biscuits.",
       "Good hire, that. Every great kennel needs great people. And someone to fetch the tea."
+    ],
+    "rivalInField": [
+      "Look who's here! Some old rivals in this field. Oh, this one's personal.",
+      "Your rivals have sent a dog out tonight, owner. They'd love nothing more than to beat you. Don't let them!",
+      "I see a familiar kennel in this line-up. There's history here, ladies and gentlemen. Bad blood, good racing."
+    ],
+    "rivalBeaten": [
+      "And the rivals are left behind! That'll be a quiet drive home for them.",
+      "Beat the rivals! Owner, I'd frame that result if I were you."
+    ],
+    "rivalWon": [
+      "Oh, the rivals have done it. They'll be unbearable at the bar tonight.",
+      "Your rivals take this one. Chin up, owner. There's always the next race, and revenge is a dish best served at the next meeting."
     ]
   },
   "rareCoatOrder": [

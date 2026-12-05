@@ -24,10 +24,12 @@ import { RankingsScreen } from './ui/RankingsScreen';
 import { ChannelScreen } from './ui/ChannelScreen';
 import { Cutscene, raceCutscene } from './ui/Cutscene';
 import { HallScreen } from './ui/HallScreen';
+import { settleRivals, type RivalOutcome } from './game/rivals';
 import { FacilitiesScreen } from './ui/FacilitiesScreen';
+import { RivalsScreen } from './ui/RivalsScreen';
 import { playMusic, type MusicContext } from './audio/music';
 
-type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'setup' | 'calendar' | 'market' | 'careers' | 'hall' | 'facilities';
+type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'setup' | 'calendar' | 'market' | 'careers' | 'hall' | 'facilities' | 'rivals';
 
 // Dev/test hooks: ?screen=race&trap=3&seed=123&raceSeed=9&ff=12&hold=1&track=neonSands&dist=420, ?screen=card|menu|kennel|training|breeding|online (online: add &net=mock to test without a server)
 const params = new URLSearchParams(location.search);
@@ -78,6 +80,7 @@ export default function App() {
   const [result, setResult] = useState<RaceResult | null>(null);
   const [purse, setPurse] = useState(0);
   const [outcome, setOutcome] = useState<RaceOutcome | null>(null);
+  const [rivalOut, setRivalOut] = useState<RivalOutcome | null>(null);
   const [cut, setCut] = useState<ReturnType<typeof raceCutscene>>(null);
   const finishedKey = useRef<number | null>(null);
   const [raceKey, setRaceKey] = useState(0);
@@ -85,7 +88,7 @@ export default function App() {
   // Music by screen (the online screen picks its own: lobby, race, results).
   useEffect(() => {
     const ctx: Partial<Record<Screen, MusicContext>> = {
-      title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results', setup: 'kennel', calendar: 'kennel', market: 'kennel', careers: 'menu', hall: 'title', facilities: 'kennel',
+      title: 'title', menu: 'menu', kennel: 'kennel', training: 'kennel', breeding: 'kennel', rankings: 'online', card: 'card', race: 'race', results: 'results', setup: 'kennel', calendar: 'kennel', market: 'kennel', careers: 'menu', hall: 'title', facilities: 'kennel', rivals: 'online',
     };
     let m = ctx[screen];
     // The Pharaoh's Cup gets its own music on its race card and under its races.
@@ -135,9 +138,14 @@ export default function App() {
     if (finishedKey.current === raceKey) return;
     finishedKey.current = raceKey;
     let o: RaceOutcome | null = null;
+    setRivalOut(null);
     if (kennelDogId) {
       const mine = r.order.find((x) => x.trap === playerTrap);
-      if (mine) o = kennel.update((s) => settleKennelRace(s, kennelDogId, mine.position, mine.time));
+      if (mine) o = kennel.update((s) => {
+        const out = settleKennelRace(s, kennelDogId, mine.position, mine.time);
+        if (out && setup) setRivalOut(settleRivals(s, setup, r, playerTrap, out.race, findDog(s, kennelDogId)?.name ?? ''));
+        return out;
+      });
     }
     setOutcome(o);
     setPurse(o?.purse ?? 0);
@@ -179,6 +187,7 @@ export default function App() {
       {screen === 'online' && <OnlineScreen onBack={() => setScreen('menu')} onRankings={() => setScreen('rankings')} />}
       {screen === 'rankings' && <RankingsScreen onBack={() => setScreen('menu')} />}
       {screen === 'channel' && <ChannelScreen onBack={() => setScreen('menu')} />}
+      {screen === 'rivals' && <RivalsScreen onBack={() => setScreen('menu')} />}
       {screen === 'facilities' && <FacilitiesScreen onBack={() => setScreen('menu')} />}
       {screen === 'hall' && <HallScreen onBack={() => setScreen('menu')} />}
       {screen === 'careers' && <CareersScreen onBack={() => setScreen('menu')} onPlay={() => { setFocusDog(null); setKennelDogId(null); setScreen('kennel'); }} />}
@@ -227,7 +236,7 @@ export default function App() {
           result={result}
           playerTrap={playerTrap}
           kennelNote={kennelDog ? `${purse ? `+${purse} credits. ` : ''}${outcome?.note ? `${outcome.note} ` : ''}${kennelBlock ? kennelBlock : `${kennelDog.name} can race again today.`}` : null}
-          barryMoment={outcome?.title ? 'titleWon' : outcome?.promoted && outcome.gradeBefore !== 'maiden' ? 'promoted' : outcome?.advanced ? 'champThrough' : null}
+          barryMoment={outcome?.title ? 'titleWon' : outcome?.promoted && outcome.gradeBefore !== 'maiden' ? 'promoted' : outcome?.advanced ? 'champThrough' : rivalOut?.lostTo.length && rivalOut.rivalWon ? 'rivalWon' : rivalOut?.beat.length && !rivalOut.lostTo.length ? 'rivalBeaten' : null}
           canRematch={!kennelBlock}
           canRerun={!kennelDogId}
           onRematch={() => startRace()}

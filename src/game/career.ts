@@ -7,6 +7,7 @@ import { overallPotential, randomGenome } from '../sim/genetics';
 import { activeDogs, endDay, newDog, nextRng, register, type DaySummary, type KennelState, type MarketLot } from './kennel';
 import { calendarOf, scratchMissed } from './racing';
 import { capacityOf, payWages } from './facilities';
+import { rivalsSeasonEnd, rivalsWeek } from './rivals';
 
 const M = K.market;
 const A = K.auction;
@@ -60,6 +61,7 @@ export function advanceDay(s: KennelState): DayResult {
   const sum = endDay(s);
   const after = calendarOf(s.day);
   const newSeason = after.season !== before.season;
+  const rivalNotes = newSeason ? rivalsSeasonEnd(s, before.season) : [];
   if (newSeason) {
     const ss = s.seasonStats?.season === before.season ? s.seasonStats : { season: before.season, starts: 0, wins: 0, places: 0, earned: 0, titles: [], promotions: 0 };
     s.lastSeason = { ...ss, seen: false };
@@ -67,7 +69,8 @@ export function advanceDay(s: KennelState): DayResult {
   }
   const newWeek = absWeek(s.day) !== absWeek(s.day - 1);
   const wages = newWeek ? payWages(s) : [];
-  const notes = [...scratched, ...sum.notes, ...wages];
+  if (newWeek) rivalsWeek(s);
+  const notes = [...scratched, ...sum.notes, ...wages, ...rivalNotes];
   if (newSeason) notes.unshift(`Season ${after.season} begins!`);
   else if (newWeek) notes.unshift(`Week ${after.week}: new dogs in the Sales Ring.`);
   return { ...sum, notes, newSeason, newWeek };
