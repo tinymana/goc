@@ -36,7 +36,7 @@ Both ends have perks, so neither is the "wrong" way to play.
   - Friends and the Professor keep away.
   - Pups fetch 8% less at auction.
   - At Notorious, the stewards hold an inquiry 30% of weeks and fine you 120 credits.
-- **Barry** comments when you move up or down a tier (`standingUp`, `standingDown`).
+- **Barry** comments when you move up or down a tier (`standingUp`, `standingDown`; recorded).
 
 Every visitor's result card shows how the choice moved your standing.
 
