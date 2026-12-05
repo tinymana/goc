@@ -42,4 +42,4 @@ Each has three rounds, run as the dog's next three kennel races: **heat → semi
 
 ## Barry
 
-At the off he announces the round (heat, semi-final, final); after the race he cheers a title, a promotion or a place in the next round. These 14 lines are written and in the recording plan but not recorded yet (about 1,100 credits), so they show as text until then.
+At the off he announces the round (heat, semi-final, final); after the race he cheers a title, a promotion or a place in the next round. These 14 lines were recorded the same day (943 clips in all).
