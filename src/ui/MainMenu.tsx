@@ -68,7 +68,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
               <label className="toggle">
                 <input type="checkbox" checked={aud.voice} onChange={(e) => {
                   toggle('voice', e.target.checked);
-                  if (e.target.checked) void say(`${A.name} here. I'll be calling the races.`, 0.5);
+                  if (e.target.checked) void say(A.lines.intro[2], 0.5, ['intro-2']); // his recorded hello (the device voice reads it if there are no recordings)
                 }} />
                 <span>ANNOUNCER VOICE <small>· {A.name}</small></span>
               </label>
