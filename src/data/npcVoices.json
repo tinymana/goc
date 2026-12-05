@@ -1,0 +1,210 @@
+{
+ "_doc": "Voices for the paddock-encounter characters (CD's picks from the ElevenLabs library, Dec 5 2026), recorded by scripts/npcRecorder.ts into public/voice/npc (node scripts/importAnnouncer.mjs <zip> --voice npc). Each character's lines are fixed text; the Prince also says the dog's name (one clip per name word, from names.json) and his offer (number words), joined in the game (audio/npcVoice.ts). Dogs with names outside the word list get 'Your dog' instead. Family friendly.",
+ "model": "eleven_v4",
+ "voices": {
+  "prince": "Tj9l48J9AJbry5yCP5eW",
+  "zizi": "CKfuQaJKfvUG2Wtrda3Y",
+  "wager": "xYo5z1CSHgIA8XSPGcsR",
+  "admirerF": "kzu3kyvzVxdPA7NdrgD7",
+  "admirerM": "I1T6PEfqPxl45yKRN4aS",
+  "friend": "6COmvtjXbPPyANlFAo0z",
+  "professor": "rNb3hdSf0n4ROIbYC8Bl"
+ },
+ "lines": {
+  "prince-offer": [
+   "prince",
+   "[slowly, grandly] runs like the desert wind. I collect only the finest."
+  ],
+  "prince-offer-generic": [
+   "prince",
+   "[slowly, grandly] Your dog runs like the desert wind. I collect only the finest."
+  ],
+  "prince-price": [
+   "prince",
+   "My offer. Today."
+  ],
+  "prince-close": [
+   "prince",
+   "And the dog will live like royalty, in my palace kennels."
+  ],
+  "prince-nohaggle": [
+   "prince",
+   "[coldly] I do not haggle."
+  ],
+  "prince-deal": [
+   "prince",
+   "Splendid. The limousine is waiting."
+  ],
+  "prince-decline": [
+   "prince",
+   "A pity. Perhaps another season."
+  ],
+  "zizi-intro-0": [
+   "zizi",
+   "[conspiratorial] Psst! Owner! Zizi Zaki, at your service."
+  ],
+  "zizi-intro-1": [
+   "zizi",
+   "Darling! Zizi Zaki. Have I got a treasure for you."
+  ],
+  "zizi-product-0": [
+   "zizi",
+   "Pharaoh's Elixir. An ancient recipe, found in a tomb. Very hush-hush. One sip, and your dog will fly."
+  ],
+  "zizi-product-1": [
+   "zizi",
+   "The actual racing collar of Cleopatra's own greyhound. Pure gold. Well. Gold-coloured."
+  ],
+  "zizi-product-2": [
+   "zizi",
+   "[whispering] A map. To the secret kennel of Ra himself, where the golden hounds sleep. Only one copy. Well. Two."
+  ],
+  "zizi-product-3": [
+   "zizi",
+   "Sand from the very bottom of the Nile. Rub it on your dog's paws, and whoosh!"
+  ],
+  "zizi-price": [
+   "zizi",
+   "For you? One hundred and fifty credits."
+  ],
+  "zizi-caught": [
+   "zizi",
+   "[outraged] Officers! Darling! There has been a terrible misunderstanding!"
+  ],
+  "wager-against-50": [
+   "wager",
+   "That dog of yours? Overrated. I'll put fifty credits on it not winning its next race. Unless you're scared?"
+  ],
+  "wager-against-100": [
+   "wager",
+   "That dog of yours? Overrated. A hundred credits says it doesn't win next time out. Go on, back your dog."
+  ],
+  "wager-against-200": [
+   "wager",
+   "That dog of yours? Overrated. Two hundred credits says it loses its next race. Unless you're scared?"
+  ],
+  "wager-with-50": [
+   "wager",
+   "I'm backing your dog next race. If it finishes in the first three, I'll share my winnings with you. Fifty credits."
+  ],
+  "wager-with-100": [
+   "wager",
+   "I'm backing your dog next race. First three, and I'll share my winnings. A hundred credits. No hard feelings if not."
+  ],
+  "wager-with-200": [
+   "wager",
+   "I'm backing your dog next race. If it makes the first three, two hundred credits of my winnings are yours."
+  ],
+  "admirerF-0": [
+   "admirerF",
+   "Forgive me, I don't usually do this. I saw you at the track and thought you had a kind face. Would you join me for dinner on the Nile terrace tonight?"
+  ],
+  "admirerM-0": [
+   "admirerM",
+   "Forgive me, I don't usually do this. I saw you at the track and thought you had a kind face. Would you join me for dinner on the Nile terrace tonight?"
+  ],
+  "friend-0": [
+   "friend",
+   "Bonjour! I'm Colette. I've watched your dogs from the rail all season. They are magnifique! Do you have time for a mint tea?"
+  ],
+  "professor-0": [
+   "professor",
+   "Ah, a young owner! I trained greyhounds for forty years before I took up Egyptology. Barry and I argue about pyramids every Thursday. Let me show you a few old tricks."
+  ]
+ },
+ "names": {
+  "name-arrow": "Arrow",
+  "name-ashgrove": "Ashgrove",
+  "name-bandit": "Bandit",
+  "name-biscuit": "Biscuit",
+  "name-blackthorn": "Blackthorn",
+  "name-blaze": "Blaze",
+  "name-bolt": "Bolt",
+  "name-brackenfield": "Brackenfield",
+  "name-captainlean": "Captain Lean",
+  "name-cinder": "Cinder",
+  "name-comet": "Comet",
+  "name-copperhill": "Copperhill",
+  "name-cosmiclad": "Cosmic Lad",
+  "name-discosnout": "Disco Snout",
+  "name-duchess": "Duchess",
+  "name-duneholt": "Duneholt",
+  "name-dynamo": "Dynamo",
+  "name-echo": "Echo",
+  "name-flyer": "Flyer",
+  "name-glenrue": "Glenrue",
+  "name-halo": "Halo",
+  "name-harrowmere": "Harrowmere",
+  "name-jet": "Jet",
+  "name-kilcarrow": "Kilcarrow",
+  "name-lightningpudding": "Lightning Pudding",
+  "name-marble": "Marble",
+  "name-maverick": "Maverick",
+  "name-midnighttoast": "Midnight Toast",
+  "name-mirage": "Mirage",
+  "name-misterzoomies": "Mister Zoomies",
+  "name-mistral": "Mistral",
+  "name-monsoon": "Monsoon",
+  "name-neongravy": "Neon Gravy",
+  "name-nova": "Nova",
+  "name-nugget": "Nugget",
+  "name-palmetto": "Palmetto",
+  "name-pixel": "Pixel",
+  "name-polkadash": "Polka Dash",
+  "name-ranger": "Ranger",
+  "name-rascal": "Rascal",
+  "name-rocket": "Rocket",
+  "name-rossbrook": "Rossbrook",
+  "name-saffron": "Saffron",
+  "name-silverbay": "Silverbay",
+  "name-sirsprints": "Sir Sprints",
+  "name-sofalegend": "Sofa Legend",
+  "name-sparrow": "Sparrow",
+  "name-sprite": "Sprite",
+  "name-starwick": "Starwick",
+  "name-sunreach": "Sunreach",
+  "name-tempest": "Tempest",
+  "name-thunder": "Thunder",
+  "name-tinmouth": "Tinmouth",
+  "name-tornado": "Tornado",
+  "name-turbonoodle": "Turbo Noodle",
+  "name-velvet": "Velvet",
+  "name-waffleexpress": "Waffle Express",
+  "name-wexley": "Wexley",
+  "name-whisper": "Whisper",
+  "name-zephyr": "Zephyr"
+ },
+ "numbers": {
+  "num-1": "one",
+  "num-2": "two",
+  "num-3": "three",
+  "num-4": "four",
+  "num-5": "five",
+  "num-6": "six",
+  "num-7": "seven",
+  "num-8": "eight",
+  "num-9": "nine",
+  "num-10": "ten",
+  "num-11": "eleven",
+  "num-12": "twelve",
+  "num-13": "thirteen",
+  "num-14": "fourteen",
+  "num-15": "fifteen",
+  "num-16": "sixteen",
+  "num-17": "seventeen",
+  "num-18": "eighteen",
+  "num-19": "nineteen",
+  "num-20": "twenty",
+  "num-30": "thirty",
+  "num-40": "forty",
+  "num-50": "fifty",
+  "num-60": "sixty",
+  "num-70": "seventy",
+  "num-80": "eighty",
+  "num-90": "ninety",
+  "num-100": "hundred",
+  "num-1000": "thousand",
+  "num-and": "and",
+  "num-credits": "credits."
+ }
+}

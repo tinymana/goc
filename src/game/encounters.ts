@@ -12,7 +12,7 @@ import { rivalsOf } from './rivals';
 
 export type EncounterKind = keyof typeof E.encounters;
 export interface Choice { id: string; label: string }
-export interface Encounter { kind: EncounterKind; day: number; face: number; name: string; text: string; choices: Choice[]; dogId?: string; amount?: number; stake?: number; side?: 'with' | 'against'; rivalId?: string; product?: number }
+export interface Encounter { kind: EncounterKind; day: number; face: number; name: string; text: string; choices: Choice[]; dogId?: string; amount?: number; stake?: number; side?: 'with' | 'against'; rivalId?: string; product?: number; voice?: string }
 export interface Wager { dogId: string; stake: number; side: 'with' | 'against'; by: string; face: number; day: number }
 export interface Person { name: string; face: number; since: number }
 export interface EncounterState {
@@ -36,7 +36,6 @@ function pickFace(rng: Rng, spec: number | string): number {
   for (let i = 0; i < 20 && avoid.has(f); i++) f = rng.int(0, FACES.count - 1);
   return f;
 }
-const personName = (rng: Rng) => `${rng.pick(E.names.any)} ${rng.pick(E.names.surnames)}`;
 
 /** A new day: maybe someone turns up. Returns a note for the day summary (the card shows in the kennel). */
 export function maybeEncounter(s: KennelState): string | null {
@@ -71,12 +70,10 @@ function build(s: KennelState, kind: EncounterKind, rng: Rng, best: KennelDog): 
         text: `"Your ${best.name} runs like the desert wind. I collect only the finest. ${amount.toLocaleString()} credits, today, and the dog lives like royalty in my palace kennels."`,
         choices: [{ id: 'sell', label: `Sell ${best.name} · ${amount.toLocaleString()} cr` }, { id: 'counter', label: 'Ask for more' }, { id: 'decline', label: 'Not for sale' }] };
     }
-    case 'friend': {
-      const name = personName(rng);
-      return { ...base, face: pickFace(rng, X.friend.face), name,
-        text: `"Hello! I've been watching your dogs from the rail all season. Lovely animals. Do you have time for a mint tea? I know a thing or two about greyhounds."`,
+    case 'friend':
+      return { ...base, face: X.friend.face, name: X.friend.name,
+        text: `"Bonjour! I'm Colette. I've watched your dogs from the rail all season, they are magnifique. Do you have time for a mint tea? I know a thing or two about greyhounds."`,
         choices: [{ id: 'tea', label: `Share a mint tea · ${X.friend.cost} cr` }, { id: 'decline', label: 'Too busy today' }] };
-    }
     case 'scammer': {
       const S = X.scammer;
       const product = rng.int(0, S.products.length - 1);
@@ -98,9 +95,9 @@ function build(s: KennelState, kind: EncounterKind, rng: Rng, best: KennelDog): 
         choices: [{ id: 'pay', label: `Pay the fee · ${X.thief.ransom} cr` }, { id: 'police', label: `Wait for the police (${X.thief.awayDays} days)` }] };
     }
     case 'admirer': {
-      const name = personName(rng);
+      const who = rng.pick(X.admirer.people);
       const rival = rng.pick(rivalsOf(s));
-      return { ...base, face: pickFace(rng, X.admirer.face), name, amount: X.admirer.cost, rivalId: rival.id,
+      return { ...base, face: who.face, name: who.name, amount: X.admirer.cost, rivalId: rival.id, voice: who.voice,
         text: `"Forgive me, I don't usually do this. I saw you at the track and thought you had a kind face. Would you join me for dinner on the Nile terrace tonight?"`,
         choices: [{ id: 'dinner', label: `Dinner on the terrace · ${X.admirer.cost} cr` }, { id: 'decline', label: 'Not tonight' }] };
     }
@@ -109,10 +106,10 @@ function build(s: KennelState, kind: EncounterKind, rng: Rng, best: KennelDog): 
         text: `"Ah, a young owner! I trained greyhounds for forty years before I took up Egyptology. Barry and I argue about pyramids every Thursday. Let me show you a few old tricks, for ${X.mentor.cost} credits."`,
         choices: [{ id: 'lesson', label: `Take a lesson · ${X.mentor.cost} cr` }, { id: 'decline', label: 'Another time' }] };
     case 'wager': {
-      const name = rng.pick(E.names.rough);
+      const name = X.wager.name;
       const side: 'with' | 'against' = rng.chance(0.6) ? 'against' : 'with';
       const stake = [...X.wager.stakes].reverse().find((v) => v <= s.credits / 3) ?? X.wager.stakes[0];
-      return { ...base, face: pickFace(rng, X.wager.face), name, stake, side,
+      return { ...base, face: X.wager.face, name, stake, side,
         text: side === 'against'
           ? `"That ${best.name} of yours? Overrated. I'll put ${stake} credits on it NOT winning its next race. You back your dog, I back the field. Unless you're scared?"`
           : `"I'm backing your ${best.name} in its next race. Tell you what: if it finishes in the first three, I'll share my winnings with you, ${stake} credits. If it doesn't, no hard feelings."`,

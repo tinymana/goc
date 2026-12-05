@@ -27,3 +27,19 @@ Family friendly, per the studio's rules:
 ## Values
 
 All odds, prices and weights are **Proposed**.
+
+## Voices
+
+The CD picked an ElevenLabs voice for each recurring character (`src/data/npcVoices.json`). Each visitor speaks as their card opens.
+
+- **Prince Tarek:** a deep voice. He also says your dog's name and his exact offer, assembled from recorded pieces: 60 name clips cover every generated name, and about 30 number words cover every amount. Dogs with other names (renamed dogs, pups named after your kennel) get "Your dog".
+- **Zizi Zaki:** a soft French accent.
+- **Lucky Lenny**, the wager man: casual British.
+- **The admirer:** Imogen Ashby (British) or Julien Morel (French).
+- **Colette Marchand:** French.
+- **Professor Magdy Hassan:** a documentary narrator.
+
+Extra voiced moments: the Prince replies to your answer ("I do not haggle", "The limousine is waiting"), and Zizi protests when the stewards catch her.
+
+Record with `npx tsx scripts/npcRecorder.ts > record-npcs.command` (116 clips, about 2,900 credits). Import with `node scripts/importAnnouncer.mjs <zip> --voice npc`. The visitors stay silent until their clips exist.
+
