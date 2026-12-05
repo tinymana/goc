@@ -19,6 +19,7 @@ import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
 import { induct } from './hall';
 import { provenBonus } from './bloodlines';
 import { rivalsOf, type Honour, type Rival } from './rivals';
+import type { EncounterState } from './encounters';
 import { capacityOf, conditionBonusOf, hasStaff, keepMaxOf, recoveryMultOf, trainingMultOf, type FacilityId, type StaffId } from './facilities';
 import type { Attributes, Greyhound, PersonalityId, RunningStyleId, SurfaceId } from '../sim/types';
 
@@ -73,6 +74,10 @@ export interface KennelDog {
   titles?: string[];
   /** Inducted into the kennel's Hall of Fame on retiring (game/hall.ts). */
   hallOfFame?: { day: number; season: number } | null;
+  /** Away from the kennel until a day (paddock encounters: with the police after a theft). */
+  away?: { until: number; why: string } | null;
+  /** Sold to someone (the Prince). */
+  soldTo?: string;
   /** Racing grade (racing.ts; missing until the dog's first graded race). */
   raceGrade?: 'maiden' | 'g4' | 'g3' | 'g2' | 'g1';
   /** Grading points in the current grade, and consecutive poor finishes. */
@@ -124,6 +129,8 @@ export interface KennelState {
   /** Rival owners (game/rivals.ts) and who won each championship each season. */
   rivals?: Rival[];
   honours?: Honour[];
+  /** Paddock encounters (game/encounters.ts). */
+  encounters?: EncounterState;
 }
 
 export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string; /** Portrait from the CD's atlas (ui/Face.tsx). */ face?: number }
@@ -577,6 +584,8 @@ export function endDay(s: KennelState): DaySummary {
     if (condBonus && d.origin !== 'stud') d.condition = clamp(d.condition + condBonus, 0, 100);
     d.nutrition = clamp(d.nutrition * (fed ? 1 : 0.85), 0, 1);
     d.mood += (K.mood.base - d.mood) * K.mood.dailyDrift;
+    if (s.encounters?.sweetheart && d.origin !== 'stud') d.mood = clamp(d.mood + 2, 0, 100);
+    if (d.away && s.day + 1 >= d.away.until) { notes.push(`${d.name} is home safe and sound.`); d.away = null; }
     const before = stageName(effAge(d));
     d.ageMonths += K.monthsPerDay;
     const after = stageName(effAge(d));
@@ -612,6 +621,7 @@ export function endDay(s: KennelState): DaySummary {
 
 export function trainBlock(d: KennelDog, ex: ExerciseId): string | null {
   if (d.status !== 'active') return `${d.name} is retired.`;
+  if (d.away) return `${d.name} is away (${d.away.why}).`;
   if (d.ageMonths < K.aging.trainMinMonths) return `${d.name} is too young to train yet.`;
   if (d.ageMonths < 12 && !K.aging.puppyExercises.includes(ex)) return 'Puppies can only do recall and hydro sessions.';
   if (ex !== 'swim' && d.fatigue >= K.welfare.maxFatigueToTrain) return `${d.name} is too tired. Rest, or try a hydro session.`;
@@ -634,7 +644,11 @@ export function applyTraining(s: KennelState, id: string, ex: ExerciseId, score:
   const mood = K.mood.trainingFactor[0] + (K.mood.trainingFactor[1] - K.mood.trainingFactor[0]) * (d.mood / 100);
   const tired = 1 - Math.max(0, d.fatigue - 30) / 150;
   const cond = 0.75 + 0.25 * (d.condition / 100);
-  const facility = trainingMultOf(s);
+  // The mentor's lesson (paddock encounters) is used up session by session.
+  const c = s.encounters?.coaching;
+  const coach = c && c.sessions > 0 ? c.mult : 1;
+  if (c && c.sessions > 0) { c.sessions--; if (c.sessions <= 0) s.encounters!.coaching = null; }
+  const facility = trainingMultOf(s) * coach;
   const diet = d.diet.sessionsLeft > 0 && d.diet.focus && (e.focus as string[]).includes(d.diet.focus) ? d.diet.mult : 1;
   const gains: Partial<Record<Trainable, number>> = {};
   const capped: Trainable[] = [];
@@ -661,6 +675,7 @@ export function applyTraining(s: KennelState, id: string, ex: ExerciseId, score:
 
 export function raceBlock(d: KennelDog): string | null {
   if (d.status !== 'active') return `${d.name} is retired.`;
+  if (d.away) return `${d.name} is away (${d.away.why}).`;
   if (d.ageMonths < K.aging.raceMinMonths) return `${d.name} is too young to race (${K.aging.raceMinMonths} months).`;
   if (d.fatigue > K.welfare.maxFatigueToRace) return `${d.name} is too tired to race. Welfare first: rest a day.`;
   if (d.condition < K.welfare.minConditionToRace) return `${d.name} isn't fit to race. Feed and rest.`;

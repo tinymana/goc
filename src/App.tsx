@@ -25,6 +25,7 @@ import { ChannelScreen } from './ui/ChannelScreen';
 import { Cutscene, raceCutscene } from './ui/Cutscene';
 import { HallScreen } from './ui/HallScreen';
 import { settleRivals, type RivalOutcome } from './game/rivals';
+import { settleWager } from './game/encounters';
 import { FacilitiesScreen } from './ui/FacilitiesScreen';
 import { RivalsScreen } from './ui/RivalsScreen';
 import { playMusic, type MusicContext } from './audio/music';
@@ -151,6 +152,8 @@ export default function App() {
       if (mine) o = kennel.update((s) => {
         const out = settleKennelRace(s, kennelDogId, mine.position, mine.time);
         if (out && setup) setRivalOut(settleRivals(s, setup, r, playerTrap, out.race, findDog(s, kennelDogId)?.name ?? ''));
+        const wager = out ? settleWager(s, kennelDogId, mine.position) : null;
+        if (out && wager) out.note = `${out.note} ${wager}`;
         return out;
       });
     }

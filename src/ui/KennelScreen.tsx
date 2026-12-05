@@ -9,6 +9,7 @@ import {
 import { Cutscene } from './Cutscene';
 import { Crest } from './Crest';
 import { Face } from './Face';
+import { EncounterCard } from './EncounterCard';
 import { OwnerForm, type OwnerDraft } from './SetupScreen';
 import { SeasonRecord } from './CalendarScreen';
 import { advanceDay } from '../game/career';
@@ -286,6 +287,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
       )}
       {toast && <div className="toast">{toast}</div>}
       <BarryBubble call={barryCall} className="floating" hideAfter={9000} />
+      {!intro && !farewell && !(k.lastSeason && !k.lastSeason.seen) && <EncounterCard />}
       {editing && <OwnerModal onClose={() => setEditing(false)} />}
       {k.lastSeason && !k.lastSeason.seen && (
         <div className="modal" onClick={() => kennel.update((s) => { if (s.lastSeason) s.lastSeason.seen = true; })}>
@@ -293,7 +295,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
             <div className="kicker">END OF SEASON {k.lastSeason.season}</div>
             <h2>SEASON REVIEW</h2>
             <SeasonRecord s={k.lastSeason} title={k.name.toUpperCase()} />
-            <p className="fine">Season {k.lastSeason.season + 1} starts today: the Puppy Cup is this week, then the Silver Collar, the Veterans' Stakes and the Derby.</p>
+            <p className="fine">Season {k.lastSeason.season + 1} starts today: the Puppy Cup and the Suez Canal Sprint this week, then the Silver Collar and the Diamond Stakes, the Veterans' Stakes and the Desert Marathon, the Derby, and the Pharaoh's Cup.</p>
             <button className="btn-start" onClick={() => kennel.update((s) => { if (s.lastSeason) s.lastSeason.seen = true; })}>ON TO SEASON {k.lastSeason.season + 1} ▶</button>
           </div>
         </div>

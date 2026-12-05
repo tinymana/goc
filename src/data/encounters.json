@@ -1,0 +1,110 @@
+{
+  "_doc": "Paddock encounters (game/encounters.ts, docs/ENCOUNTERS.md), after Vegas Stakes: people who turn up at the kennel. One may appear each new day (dailyChance; minDaysBetween apart), picked by weight from those that fit (the Prince only comes for a star dog). Each has 2-3 choices with seeded outcomes. Faces index the portrait atlas (faces.json); 'rough' and 'any' draw from pools. Family friendly: the admirer is a PG romance (dinners, flowers, heartbreak), thieves bring dogs back safe, wagers are small and in credits. Values are first guesses for the CD.",
+  "dailyChance": 0.32,
+  "minDaysBetween": 2,
+  "encounters": {
+    "prince": {
+      "weight": 8,
+      "face": 132,
+      "name": "Prince Tarek of the Golden Sands",
+      "starWins": 6,
+      "offerMult": 3.2,
+      "counterUp": 1.3,
+      "counterChance": 0.5
+    },
+    "friend": {
+      "weight": 14,
+      "face": "any",
+      "cost": 10,
+      "tipChance": 0.6
+    },
+    "scammer": {
+      "weight": 12,
+      "face": "rough",
+      "cost": 150,
+      "realChance": 0.15
+    },
+    "thief": {
+      "weight": 7,
+      "face": "rough",
+      "ransom": 200,
+      "awayDays": 3
+    },
+    "admirer": {
+      "weight": 9,
+      "face": "any",
+      "cost": 60,
+      "loveChance": 0.45,
+      "spyChance": 0.3
+    },
+    "mentor": {
+      "weight": 10,
+      "face": 6,
+      "name": "Professor Magdy Hassan",
+      "cost": 80,
+      "sessions": 3,
+      "mult": 1.25
+    },
+    "wager": {
+      "weight": 10,
+      "face": "rough",
+      "stakes": [
+        50,
+        100,
+        200
+      ]
+    }
+  },
+  "names": {
+    "any": [
+      "Mona",
+      "Sherif",
+      "Dalia",
+      "Youssef",
+      "Hana",
+      "Ibrahim",
+      "Laila",
+      "Karim",
+      "Rania",
+      "Tamer",
+      "Nour",
+      "Adel",
+      "Pippa",
+      "Rupert",
+      "Clara",
+      "Alfie",
+      "Imogen",
+      "Hugo",
+      "Sally",
+      "George"
+    ],
+    "surnames": [
+      "Fahmy",
+      "Saleh",
+      "Nasser",
+      "Ghali",
+      "Ezzat",
+      "Rashid",
+      "Lotfy",
+      "Hamza",
+      "Barton",
+      "Whitcombe",
+      "Ashby",
+      "Pennington",
+      "Hale",
+      "Crawley"
+    ],
+    "rough": [
+      "Slippery Sami",
+      "Two-Hats Tony",
+      "Fingers Fouad",
+      "Lucky Lenny",
+      "The Mongoose",
+      "Smiling Medhat",
+      "Dodgy Derek",
+      "Velvet Vic",
+      "Shifty Sherif",
+      "No-Receipts Ray"
+    ]
+  }
+}

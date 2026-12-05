@@ -8,6 +8,7 @@ import { activeDogs, endDay, newDog, nextRng, register, type DaySummary, type Ke
 import { calendarOf, scratchMissed } from './racing';
 import { capacityOf, payWages } from './facilities';
 import { rivalsSeasonEnd, rivalsWeek } from './rivals';
+import { maybeEncounter } from './encounters';
 
 const M = K.market;
 const A = K.auction;
@@ -70,7 +71,8 @@ export function advanceDay(s: KennelState): DayResult {
   const newWeek = absWeek(s.day) !== absWeek(s.day - 1);
   const wages = newWeek ? payWages(s) : [];
   if (newWeek) rivalsWeek(s);
-  const notes = [...scratched, ...sum.notes, ...wages, ...rivalNotes];
+  const visitor = maybeEncounter(s);
+  const notes = [...scratched, ...sum.notes, ...wages, ...rivalNotes, ...(visitor ? [visitor] : [])];
   if (newSeason) notes.unshift(`Season ${after.season} begins!`);
   else if (newWeek) notes.unshift(`Week ${after.week}: new dogs in the Sales Ring.`);
   return { ...sum, notes, newSeason, newWeek };
