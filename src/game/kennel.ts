@@ -77,9 +77,9 @@ export interface KennelDog {
   gradePoints?: number;
   poorRuns?: number;
   /** The championship this dog is running in, and which round is next (0 heat, 1 semi, 2 final). */
-  champ?: { id: 'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup'; round: number; day: number; season?: number } | null;
+  champ?: { id: 'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup' | 'suezSprint' | 'sharmDiamond' | 'aswanMarathon'; round: number; day: number; season?: number } | null;
   /** The season of the dog's last run in each championship (one run per championship per season). */
-  champLast?: Partial<Record<'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup', number>>;
+  champLast?: Partial<Record<'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup' | 'suezSprint' | 'sharmDiamond' | 'aswanMarathon', number>>;
   trainingLog: { day: number; exercise: ExerciseId; grade: Grade; gains: Partial<Record<Trainable, number>> }[];
   status: 'active' | 'retired' | 'rehomed';
   origin: 'foundation' | 'bred' | 'stud' | 'bought';

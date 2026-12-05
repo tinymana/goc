@@ -5,7 +5,7 @@ import H from '../data/hall.json';
 import R from '../data/racing.json';
 import type { KennelDog, KennelState } from './kennel';
 
-type ChampId = 'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup';
+type ChampId = 'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup' | 'suezSprint' | 'sharmDiamond' | 'aswanMarathon';
 interface ChampInfo { id: ChampId; name: string; short: string; icon: string }
 export const HALL_CHAMPS = R.championships.list as unknown as ChampInfo[];
 

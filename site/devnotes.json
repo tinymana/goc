@@ -4,8 +4,12 @@
     {
       "version": "0.11",
       "date": "2026-12-05",
-      "title": "The Hall of Fame and kennel upgrades",
+      "title": "New championships, the Hall of Fame and kennel upgrades",
       "items": [
+        {
+          "tag": "new",
+          "text": "Three new championships at the new raceways: the Suez Canal Sprint for young Maiden and Grade 4 dogs, the Sharm Diamond Stakes for Grade 2 and Grade 1, and the Aswan Desert Marathon, 1,020 metres of deep sand for true stayers."
+        },
         {
           "tag": "new",
           "text": "Kennel upgrades and staff: build a bigger kennel block, training gallops, a hydro and rest barn and a whelping suite, and hire a Head Trainer, a Track Vet and a Kennel Hand who feeds anyone you forget. Find it on the main menu."
