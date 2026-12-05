@@ -444,7 +444,7 @@ export function overallPotential(p: Potentials): number {
 }
 
 /** Genetic scouting report: simulate many virtual litters to estimate coat odds and trait ranges. */
-export function forecastLitter(sire: Genome, dam: Genome, seed: number, coi = 0, samples = 400): LitterForecast {
+export function forecastLitter(sire: Genome, dam: Genome, seed: number, coi = 0, samples = 400, exceptionalAt = 72): LitterForecast {
   const rng = new Rng(seed);
   const coatCount = new Map<string, { n: number; look: CoatLook }>();
   const values: Record<string, number[]> = {};
@@ -466,7 +466,7 @@ export function forecastLitter(sire: Genome, dam: Genome, seed: number, coi = 0,
   const traits = {} as LitterForecast['traits'];
   for (const t of PERF_TRAITS) traits[t] = stat(values[t]);
   const coats = [...coatCount.entries()].map(([name, v]) => ({ name, pct: (100 * v.n) / samples, look: v.look })).sort((a, b) => b.pct - a.pct);
-  return { coats, traits, exceptionalPct: (100 * overall.filter((o) => o >= 72).length) / samples, overall: stat(overall) };
+  return { coats, traits, exceptionalPct: (100 * overall.filter((o) => o >= exceptionalAt).length) / samples, overall: stat(overall) };
 }
 
 /** Converts potentials to the race-facing attribute/hidden split, scaled to how developed the dog is. */

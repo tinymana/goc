@@ -7,12 +7,15 @@ One oval track · eight animated greyhounds · starting traps · deterministic s
 **Exit criteria:** racing is genuinely fun and varied. Evidence so far: lead changes in most races, 46% of races decided by under 2 lengths, every style wins 9–15% at 480m, controls worth roughly +2 points of win rate over CPU owners for good play while mashing is punished, 28 automated tests green.
 **Before sign-off:** play-test on iPhone/iPad and confirm 30+ FPS; decide the open design questions in GAME_DESIGN.md.
 
+## Pulled forward (4 Dec 2026, CD request) ✅
+Breeding and coat genetics (Phase 3), feeding with genetic tastes, six training mini-games and aging (Phase 2/3), a local kennel save. See BREEDING.md.
+
 ## Phase 2 — Ownership RPG
-Owner creation (name, kennel name and location, logo, colours, portrait, nationality) · three starter dogs to choose from · persistent profiles (local save first) · attributes that develop · six training mini-games (S–D grades) · feeding, water and bonding screen · fatigue and recovery · career stages · fictional economy (entry fees, purses).
+Owner creation (name, kennel name and location, logo, colours, portrait, nationality) · three starter dogs to choose from · ~~local save~~ ✅ · ~~training mini-games~~ ✅ · ~~feeding, water and bonding~~ ✅ (bedding/accessories still to do) · ~~fatigue and recovery~~ ✅ · career calendar and stages · fictional economy (entry fees, purses).
 Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 
 ## Phase 3 — Kennel and Genetics
-Kennel upgrades · staff · breeding engine (dominant/recessive cosmetics, hidden potential, controlled variation, no close-relative breeding) · pedigrees across unlimited generations · aging · retirement paths · collectible career cards.
+Kennel upgrades · staff · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~aging~~ ✅ · ~~retirement paths~~ ✅ (Hall of Fame still to do) · bloodline rankings · collectible career cards.
 
 ## Phase 4 — Expanded Racing
 Three distinct tracks (e.g. Emerald Park, Neon Sands, Crown Park) · three distances (350 / 480 / 660) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.

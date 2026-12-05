@@ -15,6 +15,8 @@ Everything the game needs as an authored asset, with what is shipping now. "Plac
 | Stadium, track, crowd, palms, mountains, sky | Placeholder procedural low-poly | `render/stadium.ts` | |
 | Sponsor boards | Placeholder (original fictional brands) | generated | |
 | Sound effects, ambience | Placeholder WebAudio synthesis | `audio/sfx.ts` | |
+| Coat patterns | Procedural shader (brindle, white spotting, mask, ticking) | `render/coatShader.ts` | Replace or augment with authored coat masks per pattern (1024², R=white, G=brindle, B=mask) |
+| Menu tile icons, food icons, mini-game art | Placeholder emoji | `ui/MainMenu.tsx`, `ui/KennelScreen.tsx`, `ui/MiniGames.tsx` | Replace with `ui/menu_icons.svg`, food bowl art, trap/track/pool illustrations |
 
 ## Greyhound rig (runtime) — what an authored replacement must provide
 Each supplied mesh gets a fit table in `src/data/greyhoundModels.json` (joint positions, skin-weight regions, jacket bounds, pose corrections). Adding a new Meshy export means measuring it and adding an entry, with no code changes. The runtime rig fits 18 bones: `root, pelvis, chest, neck, head, tail, shoulderL/R, elbowL/R, wristL/R, hipL/R, stifleL/R, hockL/R` (L = dog's left = +X). 

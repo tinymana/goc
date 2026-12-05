@@ -2,6 +2,45 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.4",
+      "date": "2026-12-04",
+      "title": "Your kennel: breed, feed, train",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Main menu and My Kennel: Riverside Kennel starts with four dogs and a stud book of six proven sires. Your kennel is saved on your device."
+        },
+        {
+          "tag": "new",
+          "text": "Breeding Center: pick a sire and dam, read their coat DNA and pedigree, see the odds of every coat and the range of potential, then meet the litter in 3D."
+        },
+        {
+          "tag": "new",
+          "text": "Real inheritance: hidden colours can skip a generation, champions can throw ordinary pups, and two average dogs can produce a star. Close relatives can't be bred."
+        },
+        {
+          "tag": "new",
+          "text": "Feeding: one meal a day from six diets. Every dog has inherited likes and dislikes you discover by feeding, and well-fed mums give their pups a better start."
+        },
+        {
+          "tag": "new",
+          "text": "Training Grounds: six mini-games (Starting Traps, Sprint Track, Bend Work, Endurance Run, Recall, Hydro) graded S to D."
+        },
+        {
+          "tag": "new",
+          "text": "Aging: young dogs learn fastest, veterans slow down and their ceilings close in. Retire them to the kennel or rehome them with a family."
+        },
+        {
+          "tag": "new",
+          "text": "Race your own dog against a field at its level. Every result goes on its record."
+        },
+        {
+          "tag": "improved",
+          "text": "Welfare rules: no racing when tired or out of condition, and no overfeeding."
+        }
+      ]
+    },
+    {
       "version": "0.3",
       "date": "2026-12-04",
       "title": "Real coat genetics and cleaner race commentary",

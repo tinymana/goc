@@ -49,6 +49,25 @@ RunnerResult { trap, dogId, name, position, time, behind, lengths, distanceRun, 
 | jackets.json | trap colours and number colours |
 | names.json, coats.json | generator vocabularies and coat phenotypes |
 
+## Kennel save (implemented, localStorage `goc.kennel.v1`)
+```ts
+KennelState { version: 1, name, day, seed, counter, dogs: KennelDog[], studs: KennelDog[], registry: Registry }
+KennelDog {
+  id, name, sex, ageMonths, genome: Genome, look: CoatLook, potentials: Potentials,   // genetic ceilings
+  stats: Record<Trainable, number>,   // current, floats; races use Math.round
+  bond, personality, runningStyle, preferredDistance, preferredSurface, weightKg,
+  sireId, damId, generation, condition, fatigue, mood, fedDay, waterDay, petDay, treats,
+  knownTastes, diet: { focus, mult, sessionsLeft, name }, nutrition,
+  litters, lastLitterDay, covers, record: { starts, wins, seconds, thirds, bestTime },
+  trainingLog[], status: 'active'|'retired'|'rehomed', origin: 'foundation'|'bred'|'stud'
+}
+Genome { coat: Record<E|K|B|D|S|T, [a, b]>, coatPoly: { intensity, brindleDensity, whiteModifier }: number[],
+         perf: Record<PerfTrait, number[]>, taste: Record<Flavor, [a, b]> }
+CoatLook { name, color, pattern, base, stripe, brindle, white, mask, ticking, pigment, seed }
+Registry: Record<id, { id, name, sex, sireId, damId, generation, look }>
+```
+Random choices in the kennel come from `hash(seed, counter)`, so a save replays deterministically.
+
 ## Planned persistent schema (Phase 2+; Supabase Postgres in Phase 5)
 
 ```

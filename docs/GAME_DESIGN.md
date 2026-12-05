@@ -1,6 +1,6 @@
 # GREYHOUND OWNERS CLUB — Game Design
 
-*Tiny Mana Studios · living document · current milestone: **Phase 1 — Racing Prototype***
+*Tiny Mana Studios · living document · current milestone: **Phase 1 — Racing Prototype**, with breeding, feeding, training and aging pulled forward (see [BREEDING.md](BREEDING.md))*
 
 ## Vision
 
@@ -41,7 +41,19 @@ Phase 1 builds only the **race** step of this loop, and makes it fun on its own.
 | Attract-mode title screen and race card | ✅ (presentation extras pulled forward because they were cheap) |
 | Placeholder SFX (synthesised) and event-driven captions | ✅ (cheap stand-ins; the real commentary system is Phase 4) |
 
-Out of scope until approved: persistence, owner profiles, training, kennel, breeding, economy, multiplayer, extra tracks and distances.
+### Pulled forward at the CD's request (4 Dec 2026)
+| Feature | Status |
+|---|---|
+| Main menu (concept-art tiles; unbuilt items shown as locked with their phase) | ✅ |
+| Kennel saved on the device (Riverside Kennel: 4 foundation dogs, 6-sire stud book, 12 places) | ✅ |
+| Coat genetics (E, K, B, D, S, T + polygenes) painted on the 3D dogs | ✅ |
+| Performance genes, pedigrees, COI, eligibility rules, litter scouting report, Breeding Center | ✅ |
+| Feeding with genetic likes/dislikes, diets that support training, dam nutrition | ✅ |
+| Six training mini-games with S–D grades | ✅ |
+| Aging: learning speed and ceilings change with age; stages; retirement and rehoming | ✅ |
+| Race your own kennel dog against a matched field; results go on its record | ✅ |
+
+Details: [BREEDING.md](BREEDING.md). Still out of scope until approved: owner creation, economy, staff, facilities, career calendar and grades, multiplayer, extra tracks and distances.
 
 ## The race
 

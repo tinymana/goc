@@ -2,10 +2,13 @@ import gameData from '../data';
 import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
 import { TrapChip } from './format';
+import { CoatSwatch } from './DogViewer';
 
 interface Props {
   setup: RaceSetup;
   playerTrap: number;
+  /** Set when racing your own kennel dog: the runner can't be swapped. */
+  lockedTrap?: number | null;
   simOnly: boolean;
   onPick: (trap: number) => void;
   onSimOnly: (v: boolean) => void;
@@ -23,7 +26,7 @@ function Stars({ rating }: { rating: number }) {
   return <span className="stars" aria-label={`${stars} of 5`}>{'★'.repeat(stars)}<span className="dim">{'★'.repeat(5 - stars)}</span></span>;
 }
 
-export function RaceCard({ setup, playerTrap, simOnly, onPick, onSimOnly, onNewField, onRace, onBack }: Props) {
+export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSimOnly, onNewField, onRace, onBack }: Props) {
   const track = gameData.tracks[setup.trackId];
   const mine = setup.entries.find((e) => e.trap === playerTrap)!;
   const style = gameData.styles[mine.dog.runningStyle];
@@ -31,12 +34,12 @@ export function RaceCard({ setup, playerTrap, simOnly, onPick, onSimOnly, onNewF
   return (
     <div className="screen card-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ TITLE</button>
+        <button className="btn-ghost" onClick={onBack}>◀ BACK</button>
         <div className="header-title">
           <div className="kicker">{track.name.toUpperCase()} · {setup.distance}M · {gameData.surfaces[setup.surface].name.toUpperCase()}</div>
-          <h1>CHOOSE YOUR GREYHOUND</h1>
+          <h1>{lockedTrap ? 'RACE CARD' : 'CHOOSE YOUR GREYHOUND'}</h1>
         </div>
-        <button className="btn-ghost" onClick={onNewField}>NEW FIELD ⟳</button>
+        <button className="btn-ghost" onClick={onNewField}>{lockedTrap ? 'NEW RIVALS ⟳' : 'NEW FIELD ⟳'}</button>
       </header>
 
       <div className="card-body">
@@ -46,9 +49,10 @@ export function RaceCard({ setup, playerTrap, simOnly, onPick, onSimOnly, onNewF
             const st = gameData.styles[e.dog.runningStyle];
             const selected = e.trap === playerTrap;
             return (
-              <button key={e.trap} role="radio" aria-checked={selected} className={`runner ${selected ? 'selected' : ''}`} onClick={() => onPick(e.trap)}>
+              <button key={e.trap} role="radio" aria-checked={selected} className={`runner ${selected ? 'selected' : ''} ${lockedTrap && !selected ? 'locked' : ''}`} onClick={() => !lockedTrap && onPick(e.trap)}>
                 <div className="runner-top">
                   <TrapChip trap={e.trap} size="lg" />
+                  {e.dog.look && <CoatSwatch look={e.dog.look} size={22} />}
                   <div className="runner-name">
                     <strong>{e.dog.name}</strong>
                     <span>{st.name} · {gameData.personalities[e.dog.personality].name}</span>
@@ -74,7 +78,7 @@ export function RaceCard({ setup, playerTrap, simOnly, onPick, onSimOnly, onNewF
             <div>
               <div className="kicker">YOUR RUNNER</div>
               <h2>{mine.dog.name}</h2>
-              <div className="meta">{mine.dog.sex === 'dog' ? 'Dog' : 'Bitch'} · {Math.floor(mine.dog.ageMonths / 12)}y {mine.dog.ageMonths % 12}m · {gameData.coats.colors[mine.dog.coat.color].name} · {mine.dog.physique.weightKg}kg</div>
+              <div className="meta">{mine.dog.sex === 'dog' ? 'Dog' : 'Bitch'} · {Math.floor(mine.dog.ageMonths / 12)}y {mine.dog.ageMonths % 12}m · {mine.dog.look?.name ?? gameData.coats.colors[mine.dog.coat.color].name} · {mine.dog.physique.weightKg}kg</div>
             </div>
           </div>
           <p><b>{style.name}.</b> {style.blurb}</p>

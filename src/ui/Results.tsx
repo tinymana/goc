@@ -10,9 +10,13 @@ interface Props {
   onReplay: () => void;
   onNewField: () => void;
   onCard: () => void;
+  onMenu: () => void;
+  cardLabel: string;
+  canRematch: boolean;
+  kennelNote: string | null;
 }
 
-export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard }: Props) {
+export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote }: Props) {
   const mine = result.order.find((o) => o.trap === playerTrap)!;
   const winner = result.order[0];
   const winnerEntry = setup.entries.find((e) => e.trap === winner.trap)!;
@@ -53,11 +57,13 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
           ))}
         </tbody>
       </table>
+      {kennelNote && <p className="fine kennel-note">{kennelNote}</p>}
       <div className="results-actions">
-        <button className="btn-start" onClick={onRematch}>RACE AGAIN ▶</button>
-        <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>
-        <button className="btn-ghost" onClick={onCard}>CHANGE DOG</button>
-        <button className="btn-ghost" onClick={onNewField}>NEW FIELD</button>
+        {canRematch && <button className="btn-start" onClick={onRematch}>RACE AGAIN ▶</button>}
+        {canRematch && <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>}
+        <button className={canRematch ? 'btn-ghost' : 'btn-start'} onClick={onCard}>{cardLabel}</button>
+        {canRematch && <button className="btn-ghost" onClick={onNewField}>NEW FIELD</button>}
+        <button className="btn-ghost" onClick={onMenu}>MENU</button>
       </div>
     </div>
   );

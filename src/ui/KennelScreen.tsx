@@ -1,0 +1,222 @@
+import { useEffect, useMemo, useState } from 'react';
+import gameData from '../data';
+import {
+  KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, ceilingFactor, endDay, feed, findDog, giveTreat, giveWater, kennel,
+  pet, raceBlock, raiseToRacingAge, rating, retire, setDogName, stageName, useKennel, type FoodId, type KennelDog, type KennelState,
+} from '../game/kennel';
+import type { Flavor } from '../sim/genetics';
+import { CoatSwatch, DogViewer } from './DogViewer';
+
+interface Props {
+  onBack: () => void;
+  onTrain: (id: string) => void;
+  onRace: (id: string) => void;
+  onBreed: (id: string) => void;
+  selectedId?: string | null;
+}
+
+export const FLAVOR_ICON: Record<Flavor, string> = { chicken: '🍗', beef: '🥩', fish: '🐟', lamb: '🐑', turkey: '🦃', liver: '🦴' };
+export const TASTE_WORD: Record<string, string> = { '2': 'Loves', '1': 'Likes', '0': 'Neutral', '-1': 'Dislikes', '-2': 'Hates' };
+
+export function ageLabel(m: number) {
+  const y = Math.floor(m / 12);
+  const mo = Math.floor(m % 12);
+  return y ? `${y}y ${mo}m` : `${mo}m`;
+}
+
+export function Meter({ label, value, tone }: { label: string; value: number; tone?: 'good' | 'bad' | 'gold' }) {
+  return (
+    <div className="meter">
+      <span>{label}</span>
+      <div className="meter-bar"><i className={tone ?? ''} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>
+      <b>{Math.round(value)}</b>
+    </div>
+  );
+}
+
+export function StatBars({ dog }: { dog: KennelDog }) {
+  return (
+    <div className="statbars">
+      {TRAINABLE.map((t) => {
+        const ceil = dog.potentials[t] * ceilingFactor(dog.ageMonths);
+        // Scouted ceiling: shown to the nearest 5, not exactly (it's hidden genetics).
+        const scouted = Math.round(ceil / 5) * 5;
+        return (
+          <div className="statbar" key={t}>
+            <span>{ATTR_LABEL[t]}</span>
+            <div className="statbar-track">
+              <i className="ceil" style={{ left: `${Math.min(100, scouted)}%` }} title={`Scouted ceiling ~${scouted}`} />
+              <i className="cur" style={{ width: `${dog.stats[t]}%` }} />
+            </div>
+            <b>{Math.floor(dog.stats[t])}</b>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: Props) {
+  const k = useKennel();
+  const dogs = useMemo(() => [...k.dogs].sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1)), [k.dogs]);
+  const [sel, setSel] = useState<string>(selectedId ?? activeDogs(k)[0]?.id ?? k.dogs[0]?.id);
+  const [toast, setToast] = useState<string | null>(null);
+  const [feeding, setFeeding] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const dog = findDog(k, sel) ?? k.dogs[0];
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2800);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const act = (fn: (s: KennelState) => { message: string }) => setToast(kennel.update(fn).message);
+  if (!dog) return null;
+  const blockRace = raceBlock(dog);
+  const known = dog.knownTastes;
+  const sire = dog.sireId ? k.registry[dog.sireId] : null;
+  const dam = dog.damId ? k.registry[dog.damId] : null;
+  const fedToday = dog.fedDay === k.day;
+
+  return (
+    <div className="screen page-screen kennel-screen">
+      <header className="arcade-header">
+        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <div className="header-title">
+          <div className="kicker">{k.name.toUpperCase()} · DAY {k.day}</div>
+          <h1>MY KENNEL</h1>
+        </div>
+        <button
+          className="btn-ghost"
+          onClick={() => {
+            const sum = kennel.update((s) => endDay(s));
+            setToast(sum.notes.length ? sum.notes.slice(0, 3).join(' ') : `Day ${sum.day}. Everyone's rested.`);
+          }}
+        >
+          END DAY ☾
+        </button>
+      </header>
+
+      <div className="kennel-body">
+        <aside className="dog-list">
+          {dogs.map((d) => (
+            <button key={d.id} className={`dog-row ${d.id === dog.id ? 'selected' : ''} ${d.status !== 'active' ? 'retired' : ''}`} onClick={() => setSel(d.id)}>
+              <CoatSwatch look={d.look} size={34} />
+              <div className="dog-row-main">
+                <strong>{d.name}</strong>
+                <span>{d.sex === 'dog' ? '♂' : '♀'} {ageLabel(d.ageMonths)} · {d.status === 'active' ? stageName(d.ageMonths) : d.status === 'retired' ? 'Retired' : 'Rehomed'}</span>
+              </div>
+              <span className="dog-row-rating">{rating(d)}</span>
+            </button>
+          ))}
+          <p className="fine">{activeDogs(k).length}/{K.capacity} kennel places</p>
+        </aside>
+
+        <section className="dog-detail">
+          <div className="detail-top">
+            <DogViewer looks={[dog.look]} height={240} className="detail-viewer" />
+            <div className="detail-id">
+              {renaming ? (
+                <form onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get('n') as string; kennel.update((s) => setDogName(s, dog.id, v)); setRenaming(false); }}>
+                  <input name="n" defaultValue={dog.name} maxLength={22} autoFocus className="name-input" />
+                </form>
+              ) : (
+                <h2 onClick={() => setRenaming(true)} title="Rename">{dog.name} <small>✎</small></h2>
+              )}
+              <div className="chips">
+                <span className="chip-i">{dog.sex === 'dog' ? 'Dog' : 'Bitch'}</span>
+                <span className="chip-i">{ageLabel(dog.ageMonths)} · {stageName(dog.ageMonths)}</span>
+                <span className="chip-i">{gameData.styles[dog.runningStyle].name}</span>
+                <span className="chip-i">{gameData.personalities[dog.personality].name}</span>
+                <span className="chip-i">Gen {dog.generation}</span>
+              </div>
+              <p className="coat-name"><CoatSwatch look={dog.look} size={18} /> {dog.look.name}</p>
+              {(sire || dam) && <p className="fine">by {sire?.name ?? '?'} out of {dam?.name ?? '?'}</p>}
+              <p className="fine">Record: {dog.record.starts} starts · {dog.record.wins}-{dog.record.seconds}-{dog.record.thirds}{dog.record.bestTime ? ` · best ${dog.record.bestTime.toFixed(2)}s` : ''}{dog.sex === 'bitch' ? ` · litters ${dog.litters}/3` : ''}</p>
+            </div>
+          </div>
+
+          <div className="detail-grid">
+            <div className="panel">
+              <h3>CARE</h3>
+              <Meter label="Condition" value={dog.condition} tone={dog.condition < 50 ? 'bad' : 'good'} />
+              <Meter label="Fatigue" value={dog.fatigue} tone={dog.fatigue > 60 ? 'bad' : undefined} />
+              <Meter label="Mood" value={dog.mood} tone="gold" />
+              <Meter label="Bond" value={dog.bond} tone="gold" />
+              {dog.diet.sessionsLeft > 0 && <p className="fine">Diet boost: {dog.diet.name} ({dog.diet.focus}) · {dog.diet.sessionsLeft} sessions left</p>}
+              <div className="tastes">
+                {(Object.keys(FLAVOR_ICON) as Flavor[]).map((f) => (
+                  <span key={f} className={`taste t${known[f] ?? 'x'}`} title={known[f] !== undefined ? `${TASTE_WORD[String(known[f])]} ${f}` : `${f}: not tried yet`}>
+                    {FLAVOR_ICON[f]}<small>{known[f] !== undefined ? TASTE_WORD[String(known[f])] : '?'}</small>
+                  </span>
+                ))}
+              </div>
+              {dog.status === 'active' && (
+                <div className="care-actions">
+                  <button className="btn-ghost" disabled={fedToday} onClick={() => setFeeding(true)}>{fedToday ? 'FED TODAY' : '🍽 FEED'}</button>
+                  <button className="btn-ghost" onClick={() => act((s) => giveWater(s, dog.id))}>💧 WATER</button>
+                  <button className="btn-ghost" onClick={() => act((s) => pet(s, dog.id))}>✋ PET</button>
+                  <button className="btn-ghost" onClick={() => act((s) => giveTreat(s, dog.id))}>🦴 TREAT</button>
+                </div>
+              )}
+            </div>
+            <div className="panel">
+              <h3>ABILITIES <small>bar = now · tick = scouted ceiling</small></h3>
+              <StatBars dog={dog} />
+            </div>
+          </div>
+
+          {dog.status === 'active' && (
+            <div className="detail-actions">
+              <button className="btn-start" disabled={!!blockRace} title={blockRace ?? ''} onClick={() => onRace(dog.id)}>RACE ▶</button>
+              <button className="btn-start alt" onClick={() => onTrain(dog.id)}>TRAIN</button>
+              <button className="btn-start alt" disabled={dog.ageMonths < K.aging.raceMinMonths} onClick={() => onBreed(dog.id)}>BREED</button>
+              {dog.ageMonths < K.aging.raceMinMonths && (
+                <button className="btn-ghost" onClick={() => kennel.update((s) => raiseToRacingAge(s, dog.id))} title="Prototype shortcut until the career calendar arrives">RAISE TO RACING AGE ⏩</button>
+              )}
+              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) kennel.update((s) => retire(s, dog.id, 'retired')); }}>RETIRE</button>
+            </div>
+          )}
+          {dog.status === 'retired' && (
+            <div className="detail-actions">
+              <button className="btn-start alt" onClick={() => onBreed(dog.id)}>BREED</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Rehome ${dog.name} with a loving family?`)) kennel.update((s) => retire(s, dog.id, 'rehomed')); }}>REHOME 🏡</button>
+            </div>
+          )}
+          {blockRace && dog.status === 'active' && <p className="fine warn">{blockRace}</p>}
+        </section>
+      </div>
+
+      {feeding && (
+        <div className="modal" onClick={() => setFeeding(false)}>
+          <div className="modal-card food-card" onClick={(e) => e.stopPropagation()}>
+            <h2>FEED {dog.name.toUpperCase()}</h2>
+            <p className="fine">One meal a day. Diets support training, they don't add stats on their own.</p>
+            <div className="food-list">
+              {K.foods.map((f) => {
+                const kt = known[f.flavor as Flavor];
+                return (
+                  <button
+                    key={f.id}
+                    className="food"
+                    onClick={() => {
+                      setFeeding(false);
+                      act((s) => feed(s, dog.id, f.id as FoodId));
+                    }}
+                  >
+                    <span className="food-icon">{FLAVOR_ICON[f.flavor as Flavor]}</span>
+                    <span className="food-main"><b>{f.name}</b><small>{f.blurb}{f.focus ? ` Boosts ${f.focus} training.` : ''}</small></span>
+                    <span className={`taste t${kt ?? 'x'}`}>{kt !== undefined ? TASTE_WORD[String(kt)] : '?'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  );
+}
+

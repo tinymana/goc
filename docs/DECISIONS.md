@@ -24,3 +24,8 @@ Format: date · decision · why · status. "Proposed" items need creative-direct
 | 18 | 2026-12-04 | Photo-finish replay and the PHOTO badge trigger at < 0.1s (was 0.025s / 0.05s); slow-mo at < 1.8m | CD request: close races should get a photo | Done |
 | 19 | 2026-12-04 | Race captions moved to a single lower-third strip with a queue and de-duplication | CD feedback: captions covered the race | Done |
 | 20 | 2026-12-04 | Coats are genetic (E, K, B, D, S, T loci + polygenes) and painted by a shader | CD request for robust colour and pattern breeding | Done |
+| 21 | 2026-12-04 | Food "genetics trickle down" read as: tastes (likes/dislikes) are genetic and inherited, and a dam's nutrition gives pups a better start. Food never adds stats directly | CD request plus the brief's "food is not a magic stat booster" | Proposed |
+| 22 | 2026-12-04 | Aging: learning speed peaks at 20–40 months and reaches 0 by 78; ceilings tighten after 48 months | CD request: older dogs gain more slowly and eventually cap | Proposed |
+| 23 | 2026-12-04 | Kennel saved in localStorage until Supabase (Phase 5); one kennel day = half a month | Needed for persistent dogs now | Done |
+| 24 | 2026-12-04 | "Raise to racing age" shortcut for pups until the career calendar exists | Lets breeding be played end to end today | Proposed (temporary) |
+| 25 | 2026-12-04 | Racing a kennel dog draws a CPU field at its rating and seeds it into its style's trap | Fair, readable races before the grading system | Done |
