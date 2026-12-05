@@ -1,0 +1,13 @@
+{
+  "_doc": "Racing jackets by trap number. Numbers are always shown with the colour for accessibility.",
+  "jackets": [
+    { "trap": 1, "name": "Red",    "color": "#e5262b", "number": "#ffffff", "stripe": null },
+    { "trap": 2, "name": "Blue",   "color": "#1f5fd6", "number": "#ffffff", "stripe": null },
+    { "trap": 3, "name": "White",  "color": "#f4f4f2", "number": "#111111", "stripe": null },
+    { "trap": 4, "name": "Black",  "color": "#1a1a1d", "number": "#ffffff", "stripe": null },
+    { "trap": 5, "name": "Orange", "color": "#f2801f", "number": "#111111", "stripe": "#111111" },
+    { "trap": 6, "name": "Yellow", "color": "#f6d21c", "number": "#111111", "stripe": null },
+    { "trap": 7, "name": "Green",  "color": "#1f9a4a", "number": "#ffffff", "stripe": null },
+    { "trap": 8, "name": "Pink",   "color": "#f06bb4", "number": "#111111", "stripe": null }
+  ]
+}

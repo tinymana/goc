@@ -1,0 +1,64 @@
+import gameData from '../data';
+import type { RaceResult, RaceSetup } from '../sim/types';
+import { TrapChip, marginLabel, ordinal } from './format';
+
+interface Props {
+  setup: RaceSetup;
+  result: RaceResult;
+  playerTrap: number;
+  onRematch: () => void;
+  onReplay: () => void;
+  onNewField: () => void;
+  onCard: () => void;
+}
+
+export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard }: Props) {
+  const mine = result.order.find((o) => o.trap === playerTrap)!;
+  const winner = result.order[0];
+  const winnerEntry = setup.entries.find((e) => e.trap === winner.trap)!;
+  const record = result.events.some((e) => e.kind === 'record');
+  const upset = result.events.some((e) => e.kind === 'upset');
+  const headline = mine.position === 1 ? 'YOU WIN!' : mine.position <= 3 ? `${ordinal(mine.position)} PLACE` : `${ordinal(mine.position)}`;
+  return (
+    <div className="screen results-screen">
+      <div className={`results-hero ${mine.position === 1 ? 'win' : ''}`}>
+        <div className="kicker">{gameData.tracks[setup.trackId].name.toUpperCase()} · {setup.distance}M · RACE {result.seed.toString(16).toUpperCase()}</div>
+        <h1>{headline}</h1>
+        <div className="winner-line">
+          <TrapChip trap={winner.trap} size="lg" />
+          <span>{winner.name} <small>{gameData.styles[winnerEntry.dog.runningStyle].name}</small></span>
+          <b>{winner.time.toFixed(2)}s</b>
+        </div>
+        <div className="badges">
+          {result.photoFinish && <span className="badge">PHOTO FINISH</span>}
+          {upset && <span className="badge">UPSET</span>}
+          {record && <span className="badge gold">TRACK RECORD</span>}
+          {result.leadChanges > 1 && <span className="badge">{result.leadChanges} LEAD CHANGES</span>}
+        </div>
+      </div>
+      <table className="results-table">
+        <thead>
+          <tr><th>POS</th><th>TRAP</th><th>GREYHOUND</th><th>TIME</th><th>BTN</th><th className="hide-sm">TOP SPEED</th></tr>
+        </thead>
+        <tbody>
+          {result.order.map((r) => (
+            <tr key={r.trap} className={r.trap === playerTrap ? 'me' : ''}>
+              <td>{ordinal(r.position)}</td>
+              <td><TrapChip trap={r.trap} /></td>
+              <td>{r.name}</td>
+              <td>{r.time.toFixed(2)}</td>
+              <td>{r.position === 1 ? '—' : marginLabel(r.lengths)}</td>
+              <td className="hide-sm">{(r.topSpeed * 3.6).toFixed(1)} km/h</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="results-actions">
+        <button className="btn-start" onClick={onRematch}>RACE AGAIN ▶</button>
+        <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>
+        <button className="btn-ghost" onClick={onCard}>CHANGE DOG</button>
+        <button className="btn-ghost" onClick={onNewField}>NEW FIELD</button>
+      </div>
+    </div>
+  );
+}

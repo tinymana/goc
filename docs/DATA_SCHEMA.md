@@ -1,0 +1,69 @@
+# Data Schema
+
+Types live in `src/sim/types.ts`; balance tables in `src/data/*.json`. This document covers what exists now and the planned persistent schema.
+
+## Implemented (Phase 1)
+
+### Greyhound
+```ts
+Greyhound {
+  id: string                  // "gh_" + 12 hex
+  name: string
+  sex: 'dog' | 'bitch'
+  ageMonths: number
+  coat: { color: 'black'|'brindle'|'fawn'|'blue'|'red'|'white', pattern: 'solid'|'brindle'|'parti'|'ticked' }
+  physique: { weightKg: number, build: 'lean'|'standard'|'powerful' }
+  personality: PersonalityId  // 12 values, see personalities.json
+  runningStyle: RunningStyleId // 8 values, see runningStyles.json
+  preferredDistance: number   // one of 280..900
+  preferredSurface: 'fast'|'normal'|'slow'|'heavy'
+  attributes: { topSpeed, acceleration, trapReaction, stamina, cornering, agility,
+                raceIntelligence, consistency, confidence, focus, recovery, ownerBond }  // 1..100
+  hidden: { geneticPotential, developmentCeiling, competitiveTemperament, trafficTolerance,
+            latePotential, trackAdaptability, maturityRate }  // 1..100, revealed over time (Phase 2)
+}
+```
+Pedigree, generation, career/championship/training history and retirement status are added in Phases 2–3 (below).
+
+### Race
+```ts
+RaceSetup  { seed: uint32, trackId: string, distance: number, surface: SurfaceId, entries: RaceEntry[] }
+RaceEntry  { trap: 1..8, dog: Greyhound, controller: 'player'|'cpu'|'none' }
+RaceInput  { tick: number, trap: number, action: 'encourage'|'settle'|'burst' }
+RaceEvent  { tick, kind, trap, other?, value? }
+RaceResult { seed, trackId, distance, order: RunnerResult[], winningTime, photoFinish,
+             leadChanges, events, inputLog, ticks, hash }
+RunnerResult { trap, dogId, name, position, time, behind, lengths, distanceRun, topSpeed }
+```
+`(RaceSetup, GameData, inputLog)` fully determines a race, so a replay is stored as those three plus the result hash for verification.
+
+### Balance tables
+| File | Contents |
+|---|---|
+| physics.json | tick rate, speed/accel/grip/capacity ranges, drain, fatigue, reserve kick, traffic geometry, wide-drift, form variance |
+| runningStyles.json | effort profile, preferred lane, pass side, drain multiplier, reaction bonus, generator attribute bias |
+| personalities.json | control responsiveness, ignore chance, break variance, traffic nerves, competitive/lead boosts, training/bond multipliers |
+| controls.json | encourage/settle/burst durations, cooldowns, gains, drain, heat (diminishing returns), CPU-owner skill |
+| tracks.json | geometry (straight, radius, width, finish offset), surface, lighting, distances, records |
+| surfaces.json | speed and grip multipliers |
+| jackets.json | trap colours and number colours |
+| names.json, coats.json | generator vocabularies and coat phenotypes |
+
+## Planned persistent schema (Phase 2+; Supabase Postgres in Phase 5)
+
+```
+owners        (id uuid pk, auth_user_id, owner_name, kennel_name, location, nationality,
+               logo jsonb, colors jsonb, portrait text, funds bigint, reputation int, created_at)
+greyhounds    (id pk, owner_id fk, name, sex, born_at, generation int, sire_id fk null, dam_id fk null,
+               coat jsonb, genotype jsonb, physique jsonb, personality, running_style,
+               attributes jsonb, hidden jsonb, revealed jsonb, condition jsonb,
+               career_stage, retired_at null, retirement_route null)
+races         (id pk, seed bigint, track_id, distance, surface, grade, starts_at, status,
+               setup jsonb, result jsonb, result_hash text)
+race_entries  (race_id fk, trap, greyhound_id fk, owner_id fk null, controller, input_log jsonb,
+               position, time numeric, purse bigint, primary key (race_id, trap))
+training_log  (id, greyhound_id, exercise, grade, deltas jsonb, at)
+transactions  (id, owner_id, amount bigint, kind, ref_id, idempotency_key unique, at)   -- server-only writes
+hall_of_fame  (id, kind, greyhound_id null, owner_id null, value numeric, season, at)
+```
+Rules: currency and results are written only by server functions; `idempotency_key` prevents duplicate rewards; RLS restricts each owner to their own rows. Pedigree depth is unlimited via self-referencing `sire_id` / `dam_id`.

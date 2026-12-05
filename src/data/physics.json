@@ -1,0 +1,63 @@
+{
+  "_doc": "Race physics constants. Units: metres, seconds, m/s. Attribute-driven values are base + range * (attr / 100). See docs/BALANCE.md.",
+  "tickRate": 60,
+  "gravity": 9.81,
+  "vmax": {
+    "base": 16.9,
+    "range": 2.0
+  },
+  "accelK": {
+    "base": 0.85,
+    "range": 0.75
+  },
+  "accelMax": {
+    "base": 8.0,
+    "range": 4.0
+  },
+  "decelK": 3.0,
+  "grip": {
+    "base": 0.6,
+    "range": 0.28
+  },
+  "capacity": {
+    "base": 0.72,
+    "range": 0.56
+  },
+  "drainBase": 0.0385,
+  "drainRefSpeed": 18,
+  "fatigueThreshold": 0.2,
+  "fatigueFloor": 0.85,
+  "reaction": {
+    "base": 0.05,
+    "range": 0.2,
+    "jitter": 0.07
+  },
+  "bodyLength": 1.15,
+  "laneWidth": 0.62,
+  "lookAhead": 5,
+  "lateralSpeed": {
+    "base": 0.8,
+    "range": 0.9
+  },
+  "railMin": 0.3,
+  "outerMargin": 0.4,
+  "wideDrift": {
+    "threshold": 0.985,
+    "gain": 5.0
+  },
+  "bendAnticipation": 22,
+  "formRange": 0.03,
+  "bumpSpeedLoss": 0.9,
+  "checkedThreshold": 0.6,
+  "postFinishDecel": 0.6,
+  "maxEffort": 1.09,
+  "finishBufferSeconds": 3.5,
+  "secondsPerLength": 0.08,
+  "trapSpacing": 0.8,
+  "trapFirstOffset": 0.55,
+  "kick": {
+    "from": 0.7,
+    "need": 1.0,
+    "gain": 0.6
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_doc": "Coat appearance for rendering. Genetics (Phase 3) will map genotype -> these phenotypes.",
+  "colors": {
+    "black":   { "name": "Black",   "base": "#1c1c1f", "accent": "#2c2c31" },
+    "brindle": { "name": "Brindle", "base": "#7a5634", "accent": "#2b1d12" },
+    "fawn":    { "name": "Fawn",    "base": "#c9a16a", "accent": "#a37c49" },
+    "blue":    { "name": "Blue",    "base": "#5f6773", "accent": "#474e58" },
+    "red":     { "name": "Red",     "base": "#a3542b", "accent": "#7d3d1c" },
+    "white":   { "name": "White",   "base": "#ecebe6", "accent": "#d6d3cb" }
+  },
+  "patterns": ["solid", "brindle", "parti", "ticked"]
+}

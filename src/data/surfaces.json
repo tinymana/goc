@@ -1,0 +1,9 @@
+{
+  "_doc": "Surface conditions. speed multiplies max velocity, grip multiplies cornering grip. Hidden trackAdaptability (0-100) shrinks the penalty.",
+  "surfaces": {
+    "fast":   { "name": "Fast",   "speed": 1.006, "grip": 1.0 },
+    "normal": { "name": "Normal", "speed": 1.0,   "grip": 1.0 },
+    "slow":   { "name": "Slow",   "speed": 0.99,  "grip": 0.97 },
+    "heavy":  { "name": "Heavy",  "speed": 0.978, "grip": 0.94 }
+  }
+}

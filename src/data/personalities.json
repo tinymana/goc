@@ -1,0 +1,17 @@
+{
+  "_doc": "Personality effects. *Resp multiply control effectiveness. ignoreChance = chance a control input is shrugged off. breakVariance multiplies trap-reaction jitter. trafficNerves = extra effort lost while boxed in. competitiveBoost = effort gained when a rival is alongside late. leadBoost = effort change while leading. trainingMult/bondMult are reserved for Phase 2.",
+  "personalities": {
+    "loyal":       { "name": "Loyal",       "encourageResp": 1.15, "settleResp": 1.15, "burstResp": 1.1,  "ignoreChance": 0.0,  "breakVariance": 1.0, "trafficNerves": 0.005, "competitiveBoost": 0.006, "leadBoost": 0.0,   "trainingMult": 1.0,  "bondMult": 1.3 },
+    "stubborn":    { "name": "Stubborn",    "encourageResp": 0.9,  "settleResp": 0.6,  "burstResp": 1.0,  "ignoreChance": 0.22, "breakVariance": 1.0, "trafficNerves": 0.004, "competitiveBoost": 0.01,  "leadBoost": 0.0,   "trainingMult": 0.85, "bondMult": 0.7 },
+    "playful":     { "name": "Playful",     "encourageResp": 1.1,  "settleResp": 0.8,  "burstResp": 1.0,  "ignoreChance": 0.06, "breakVariance": 1.3, "trafficNerves": 0.004, "competitiveBoost": 0.004, "leadBoost": -0.004, "trainingMult": 1.05, "bondMult": 1.15 },
+    "nervous":     { "name": "Nervous",     "encourageResp": 0.75, "settleResp": 1.25, "burstResp": 0.85, "ignoreChance": 0.04, "breakVariance": 1.6, "trafficNerves": 0.016, "competitiveBoost": -0.004, "leadBoost": 0.004, "trainingMult": 0.95, "bondMult": 1.0 },
+    "confident":   { "name": "Confident",   "encourageResp": 1.0,  "settleResp": 0.9,  "burstResp": 1.15, "ignoreChance": 0.03, "breakVariance": 0.8, "trafficNerves": 0.002, "competitiveBoost": 0.008, "leadBoost": 0.006, "trainingMult": 1.0,  "bondMult": 1.0 },
+    "independent": { "name": "Independent", "encourageResp": 0.8,  "settleResp": 0.8,  "burstResp": 0.95, "ignoreChance": 0.12, "breakVariance": 0.9, "trafficNerves": 0.004, "competitiveBoost": 0.004, "leadBoost": 0.002, "trainingMult": 1.0,  "bondMult": 0.8 },
+    "competitive": { "name": "Competitive", "encourageResp": 1.05, "settleResp": 0.85, "burstResp": 1.1,  "ignoreChance": 0.03, "breakVariance": 1.0, "trafficNerves": 0.006, "competitiveBoost": 0.016, "leadBoost": 0.0,   "trainingMult": 1.05, "bondMult": 1.0 },
+    "lazy":        { "name": "Lazy",        "encourageResp": 1.25, "settleResp": 1.0,  "burstResp": 0.9,  "ignoreChance": 0.08, "breakVariance": 1.2, "trafficNerves": 0.002, "competitiveBoost": 0.0,   "leadBoost": -0.006, "trainingMult": 0.8,  "bondMult": 1.1 },
+    "focused":     { "name": "Focused",     "encourageResp": 1.0,  "settleResp": 1.1,  "burstResp": 1.05, "ignoreChance": 0.0,  "breakVariance": 0.6, "trafficNerves": 0.002, "competitiveBoost": 0.006, "leadBoost": 0.002, "trainingMult": 1.1,  "bondMult": 1.0 },
+    "excitable":   { "name": "Excitable",   "encourageResp": 1.2,  "settleResp": 0.65, "burstResp": 1.05, "ignoreChance": 0.05, "breakVariance": 1.4, "trafficNerves": 0.01,  "competitiveBoost": 0.01,  "leadBoost": 0.0,   "trainingMult": 1.0,  "bondMult": 1.1 },
+    "curious":     { "name": "Curious",     "encourageResp": 1.0,  "settleResp": 0.95, "burstResp": 1.0,  "ignoreChance": 0.07, "breakVariance": 1.2, "trafficNerves": 0.006, "competitiveBoost": 0.004, "leadBoost": -0.002, "trainingMult": 1.1,  "bondMult": 1.05 },
+    "gentle":      { "name": "Gentle",      "encourageResp": 0.95, "settleResp": 1.2,  "burstResp": 0.9,  "ignoreChance": 0.02, "breakVariance": 1.0, "trafficNerves": 0.012, "competitiveBoost": -0.002, "leadBoost": 0.0,   "trainingMult": 1.0,  "bondMult": 1.25 }
+  }
+}

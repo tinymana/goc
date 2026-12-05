@@ -1,0 +1,20 @@
+# Decisions Log
+
+Format: date · decision · why · status. "Proposed" items need creative-director approval; nothing proposed is treated as approved mechanics.
+
+| # | Date | Decision | Why | Status |
+|---|---|---|---|---|
+| 1 | 2026-12-04 | Docs live in `docs/`; the brief's seven files are all there | Keeps the repo root clean | Done |
+| 2 | 2026-12-04 | Sim uses rail coordinates and only IEEE-exact maths (no trig/exp/pow) | Bit-identical results across JS engines for future server/client verification | Done |
+| 3 | 2026-12-04 | Every runner reads the previous tick's snapshot of the others | Update order cannot bias races | Done |
+| 4 | 2026-12-04 | Racing-office **trap seeding** (railers inside, wide runners outside) | Unseeded draws produced a 5:1 trap-1 vs trap-8 bias; mirrors real practice | Proposed (mechanic) |
+| 5 | 2026-12-04 | Added a **reserve kick** (late surplus energy becomes speed) | Without it, saving energy (SETTLE, closer styles) had no payoff | Proposed (mechanic) |
+| 6 | 2026-12-04 | FINAL BURST window = last 140m; once per race; ≥12% energy; 3.5s max | Makes timing a skill: too early fades, too late wastes it | Proposed (tunable in controls.json) |
+| 7 | 2026-12-04 | CPU owners press the same three buttons (skill 0.6) | Keeps controls a fair skill contest rather than a buff only the player has | Proposed |
+| 8 | 2026-12-04 | **Simulation-only mode** = the player's dog gets the CPU-owner logic | Autopilot shouldn't be a handicap against CPU owners | Proposed |
+| 9 | 2026-12-04 | Use the CD-supplied Meshy greyhound, decimated, with a **runtime-fitted rig** and procedural gallop | The model came unrigged; this gets real animation now without blocking on an authored rig | Done (authored rig requested for Phase 6) |
+| 10 | 2026-12-04 | Title logo cut from the CD concept art | Matches the approved look; vector version requested | Proposed |
+| 11 | 2026-12-04 | Attract-mode title, race card, captions and synthesised SFX built in Phase 1 | Small cost, and they make the prototype feel like the cabinet it's meant to be. No Phase 2+ systems were started | Done |
+| 12 | 2026-12-04 | Photo finish declared at < 0.025s; photo replay shown at < 0.05s | 0.04s made photos 15% of races, too common to feel special | Done |
+| 13 | 2026-12-04 | GitHub Pages deploy workflow from `main` | Static hosting as the brief requires; matches the studio's other projects | Done (Pages needs enabling in repo settings) |
+| 14 | 2026-12-04 | Blob shadows instead of shadow maps | Mobile frame budget | Done |

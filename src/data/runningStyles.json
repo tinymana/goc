@@ -1,0 +1,272 @@
+{
+  "_doc": "Running archetypes. effort = [startFraction, effort] profile points (fraction of race distance), interpolated linearly. preferredLane in metres from the inside rail. passSide = which side the dog prefers to overtake. attributeBias is applied by the generator only.",
+  "styles": {
+    "explosiveStarter": {
+      "name": "Explosive Starter",
+      "short": "EXP",
+      "blurb": "Flies out of the traps and tries to win the race to the first bend.",
+      "effort": [
+        [
+          0,
+          1.045
+        ],
+        [
+          0.15,
+          1.02
+        ],
+        [
+          0.45,
+          0.985
+        ],
+        [
+          0.8,
+          0.98
+        ],
+        [
+          1,
+          0.98
+        ]
+      ],
+      "preferredLane": 0.9,
+      "passSide": "either",
+      "drainMult": 1.03,
+      "reactionBonus": 0.035,
+      "attributeBias": {
+        "trapReaction": 14,
+        "acceleration": 12,
+        "stamina": -12,
+        "raceIntelligence": -4
+      }
+    },
+    "frontRunner": {
+      "name": "Front Runner",
+      "short": "FRT",
+      "blurb": "Wants the lead and runs hard from the front, daring others to catch it.",
+      "effort": [
+        [
+          0,
+          1.02
+        ],
+        [
+          0.15,
+          1.015
+        ],
+        [
+          0.5,
+          0.995
+        ],
+        [
+          0.8,
+          0.99
+        ],
+        [
+          1,
+          0.99
+        ]
+      ],
+      "preferredLane": 0.7,
+      "passSide": "outside",
+      "drainMult": 1.02,
+      "reactionBonus": 0.015,
+      "attributeBias": {
+        "topSpeed": 6,
+        "acceleration": 6,
+        "stamina": -4,
+        "confidence": 6
+      }
+    },
+    "earlyPace": {
+      "name": "Early Pace",
+      "short": "EPC",
+      "blurb": "Quick to find a prominent position, then tries to hold it.",
+      "effort": [
+        [
+          0,
+          1.015
+        ],
+        [
+          0.2,
+          1.0
+        ],
+        [
+          0.6,
+          0.99
+        ],
+        [
+          1,
+          0.995
+        ]
+      ],
+      "preferredLane": 0.9,
+      "passSide": "either",
+      "drainMult": 1.0,
+      "reactionBonus": 0.01,
+      "attributeBias": {
+        "acceleration": 8,
+        "trapReaction": 6,
+        "consistency": 4
+      }
+    },
+    "balanced": {
+      "name": "Balanced Runner",
+      "short": "BAL",
+      "blurb": "Even pace throughout. Adapts to whatever the race throws at it.",
+      "effort": [
+        [
+          0,
+          1.0
+        ],
+        [
+          0.5,
+          0.995
+        ],
+        [
+          0.8,
+          1.005
+        ],
+        [
+          1,
+          1.01
+        ]
+      ],
+      "preferredLane": 1.1,
+      "passSide": "either",
+      "drainMult": 0.94,
+      "reactionBonus": 0,
+      "attributeBias": {
+        "consistency": 6,
+        "raceIntelligence": 4
+      }
+    },
+    "railSpecialist": {
+      "name": "Rail Specialist",
+      "short": "RLR",
+      "blurb": "Hugs the inside rail and saves ground on every bend.",
+      "effort": [
+        [
+          0,
+          1.0
+        ],
+        [
+          0.5,
+          0.99
+        ],
+        [
+          1,
+          1.0
+        ]
+      ],
+      "preferredLane": 0.35,
+      "passSide": "inside",
+      "drainMult": 0.98,
+      "reactionBonus": 0,
+      "attributeBias": {
+        "cornering": 5,
+        "agility": 4,
+        "topSpeed": -5
+      }
+    },
+    "wideRunner": {
+      "name": "Wide Runner",
+      "short": "WDE",
+      "blurb": "Likes running room out wide. Covers more ground but rarely gets boxed in.",
+      "effort": [
+        [
+          0,
+          1.0
+        ],
+        [
+          0.4,
+          0.995
+        ],
+        [
+          0.8,
+          1.005
+        ],
+        [
+          1,
+          1.01
+        ]
+      ],
+      "preferredLane": 1.9,
+      "passSide": "outside",
+      "drainMult": 0.95,
+      "reactionBonus": 0,
+      "attributeBias": {
+        "topSpeed": 8,
+        "agility": 6,
+        "cornering": -6
+      }
+    },
+    "lateCloser": {
+      "name": "Late Closer",
+      "short": "CLS",
+      "blurb": "Sits back, saves energy, and unleashes a big run down the home straight.",
+      "effort": [
+        [
+          0,
+          0.995
+        ],
+        [
+          0.3,
+          0.985
+        ],
+        [
+          0.6,
+          0.99
+        ],
+        [
+          0.8,
+          1.02
+        ],
+        [
+          1,
+          1.03
+        ]
+      ],
+      "preferredLane": 1.5,
+      "passSide": "outside",
+      "drainMult": 0.86,
+      "reactionBonus": -0.02,
+      "attributeBias": {
+        "stamina": 12,
+        "raceIntelligence": 6,
+        "trapReaction": -10,
+        "acceleration": -6
+      }
+    },
+    "enduranceSpecialist": {
+      "name": "Endurance Specialist",
+      "short": "END",
+      "blurb": "Grinds. Never fast early, never stops running.",
+      "effort": [
+        [
+          0,
+          0.98
+        ],
+        [
+          0.5,
+          0.99
+        ],
+        [
+          0.8,
+          1.005
+        ],
+        [
+          1,
+          1.015
+        ]
+      ],
+      "preferredLane": 1.0,
+      "passSide": "outside",
+      "drainMult": 0.84,
+      "reactionBonus": -0.01,
+      "attributeBias": {
+        "stamina": 18,
+        "recovery": 8,
+        "topSpeed": -6,
+        "acceleration": -6
+      }
+    }
+  }
+}

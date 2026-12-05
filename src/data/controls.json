@@ -1,0 +1,42 @@
+{
+  "_doc": "Owner encouragement controls. Durations/cooldowns in seconds. Gains are effort deltas before bond/personality/confidence scaling. heat = diminishing returns: each use adds 1 heat, each press during cooldown adds mashHeat, heat decays heatDecayPerSecond. Gain is multiplied by heatFalloff^heat.",
+  "encourage": {
+    "duration": 2.0,
+    "cooldown": 4.0,
+    "gain": 0.035,
+    "accelBoost": 0.15,
+    "drainMult": 1.9,
+    "blockedGainMult": 0.5,
+    "heatFalloff": 0.62,
+    "mashHeat": 0.35,
+    "heatDecayPerSecond": 0.18
+  },
+  "settle": {
+    "duration": 3.0,
+    "cooldown": 4.0,
+    "effortCap": 0.965,
+    "drainMult": 0.75,
+    "lateWastePoint": 0.88
+  },
+  "burst": {
+    "windowMetres": 140,
+    "minEnergy": 0.12,
+    "maxDuration": 3.5,
+    "gain": 0.055,
+    "drainMult": 2.2
+  },
+  "bond": {
+    "base": 0.5,
+    "range": 0.7
+  },
+  "confidence": {
+    "base": 0.8,
+    "range": 0.4
+  },
+  "cpuOwner": {
+    "decisionInterval": 0.5,
+    "skill": 0.6,
+    "burstPointMin": 45,
+    "burstPointMax": 80
+  }
+}

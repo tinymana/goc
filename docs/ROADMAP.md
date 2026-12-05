@@ -1,0 +1,30 @@
+# Roadmap
+
+Each phase ends with a review and needs creative-director approval before the next begins. Mechanics are never changed silently: changes are recorded in DECISIONS.md.
+
+## Phase 1 — Racing Prototype ✅ *(this build, awaiting approval)*
+One oval track · eight animated greyhounds · starting traps · deterministic sim · running styles · stamina · three-button controls · broadcast camera · HUD · finish results.
+**Exit criteria:** racing is genuinely fun and varied. Evidence so far: lead changes in most races, 46% of races decided by under 2 lengths, every style wins 9–15% at 480m, controls worth roughly +2 points of win rate over CPU owners for good play while mashing is punished, 28 automated tests green.
+**Before sign-off:** play-test on iPhone/iPad and confirm 30+ FPS; decide the open design questions in GAME_DESIGN.md.
+
+## Phase 2 — Ownership RPG
+Owner creation (name, kennel name and location, logo, colours, portrait, nationality) · three starter dogs to choose from · persistent profiles (local save first) · attributes that develop · six training mini-games (S–D grades) · feeding, water and bonding screen · fatigue and recovery · career stages · fictional economy (entry fees, purses).
+Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
+
+## Phase 3 — Kennel and Genetics
+Kennel upgrades · staff · breeding engine (dominant/recessive cosmetics, hidden potential, controlled variation, no close-relative breeding) · pedigrees across unlimited generations · aging · retirement paths · collectible career cards.
+
+## Phase 4 — Expanded Racing
+Three distinct tracks (e.g. Emerald Park, Neon Sands, Crown Park) · three distances (350 / 480 / 660) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.
+
+## Phase 5 — Online Multiplayer
+Supabase auth and persistence · eight-player rooms (public matchmaking, private join codes) · CPU fill · server-authoritative sim (same `RaceSim`) · leaderboards · spectator mode · reconnect handling · idempotent rewards.
+
+## Phase 6 — Polish
+Authored art and audio replacing the placeholders (ASSET_MANIFEST) · authored rig and animation clips · mobile optimisation · accessibility pass · performance testing · expanded content.
+
+## Milestones for Phase 1 sign-off → Phase 2 start
+1. CD plays the build on desktop and phone (the Pages URL once enabled).
+2. Answer the three open questions in GAME_DESIGN.md.
+3. Approve or adjust the controls feel (cooldowns and burst window are in `controls.json`).
+4. Green-light Phase 2.

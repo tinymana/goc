@@ -1,0 +1,64 @@
+# Balance
+
+All numbers are in `src/data/*.json`. Re-measure after any change:
+
+```
+npm run sim:batch -- 1000            # 1000 races at 480m: times, closeness, styles, traps, favourites
+npm run sim:batch -- 400 720         # same at another distance
+npm run sim:controls -- 600          # how much owner input matters
+```
+
+## Physics model (per tick, 60 Hz)
+- **Top speed:** `vmax = 16.9 + 2.0 × topSpeed/100` m/s (60.8–68 km/h), × form (seeded per race, ±3% × (1 − 0.8·consistency)) × surface.
+- **Acceleration:** approach target at `k = 0.85 + 0.75·acc` per second, capped at `8 + 4·acc` m/s².
+- **Bends:** speed capped at `√(grip · g · (R + d))`, with `grip = (0.60 + 0.28·cornering)` × surface grip. Entering above the cap drifts the dog outward ("ran wide"); smart dogs brake before the bend.
+- **Stamina:** tank `0.72 + 0.56·stamina`; drain `0.0385 · (v/18)³ · styleDrain · controlDrain` per second. Fatigue below 20% of tank, down to 86% of target speed when empty.
+- **Reserve kick:** after 70% of the race, surplus energy (`energy − remaining fraction`) × 0.6 becomes extra effort. This is what makes pacing, SETTLE and the closer styles work.
+- **Traffic:** dogs are 1.15m long and occupy a 0.62m lane. Blocked dogs are speed-limited behind the dog ahead (with a hard no-overlap guarantee), look for gaps on their preferred side, and bump on the run-up and when drifting wide.
+
+## Measured results (1000 seeded races, 480m, field quality 55)
+
+| Metric | Value | Target |
+|---|---|---|
+| Winning time | 28.63s avg (27.64–29.27) | Realistic for 480m |
+| Decided by < 2 lengths | 45.7% | Lots of close races |
+| Photo finishes (< 0.025s) | 9.6% | Rare enough to be special |
+| Lead changes | 1.37 per race | ≥ 1 |
+| First-bend leader wins | 34% | Early pace matters but isn't decisive |
+| Bumps / checks per race | 9.7 / 3.1 | Busy first bend |
+| Winner rated 5th+ in field | 9.8% | Upsets happen |
+
+**Win % by running style (fair = 12.5%)**
+
+| Rail | Early Pace | Front | Explosive | Wide | Closer | Balanced | Endurance |
+|---|---|---|---|---|---|---|---|
+| 14.9 | 15.3 | 14.9 | 14.1 | 11.2 | 10.2 | 10.1 | 9.3 |
+
+**Win % by trap:** T1 18.3 · T2 12.5 · T3 13.4 · T4 11.1 · T5 11.3 · T6 12.8 · T7 8.1 · T8 12.5 (with seeding).
+
+**Win % by paper rank in field:** #1 42.1 · #2 22.7 · #3 14.0 · #4 8.3 · #5 6.2 · #6 3.7 · #7 2.1 · #8 0.9
+
+**Other distances (style index, 1.0 = fair):** 280m: explosive starters 3.8, closers 0.02. 720m: endurance 4.0, closers 2.1, explosive 0.1. Distances clearly favour different styles; the extremes need softening before Phase 4 ships them (open question for the CD).
+
+## Controls (600 races, policy applied to one dog)
+
+| Policy | Win % | Avg pos |
+|---|---|---|
+| None | 8.5 | 5.03 |
+| CPU-owner logic (skill 0.6) | 13.2 | 4.49 |
+| Good timing | 15.3 | 4.26 |
+| Burst as soon as the window opens | 1.5 | 6.42 |
+| Masher | 0.3 | 7.46 |
+
+## Tuning history (Phase 1)
+1. First pass: early-pace styles dominated (closers 2.5%) and trap 1 won 25% vs 4.5% for trap 8. **Fix:** seeded draw, lower preferred lanes (running 3m wide around both bends cost ~1s).
+2. Every dog was exhausted for ~9s, and CPU bursts were too long and expensive. **Fix:** drain recalibrated, burst shortened to 3.5s at 2.2× drain.
+3. Closers sat 13m back at 70% with little energy saved. **Fix:** added the reserve kick and sharper style drain multipliers.
+4. Rail specialists won 29% because nobody else could corner. **Fix:** reduced their cornering bias and the wide-drift penalty.
+5. Controls were too strong (good play won 45%), and CPU owners were *hurting* their own dogs. **Fix:** smaller encourage/settle effects, and CPU owners rebuilt on the good-timing pattern with a skill roll.
+6. The best dog on paper won 50%. **Fix:** narrower speed range (2.6 → 2.0 m/s) and more form variance. Now 42%.
+
+## Watch list
+- Favourite strength (42%): consider form range 0.04 or slightly narrower attribute spread for graded fields.
+- Mashing is very punishing (0.3%). Fine for skill, but watch new players in play-tests.
+- Trap 7 is lowest at 8.1%; check over more races before acting.

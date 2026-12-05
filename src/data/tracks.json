@@ -1,0 +1,21 @@
+{
+  "_doc": "Track geometry measured along the inside rail. lap = 2*straight + 2*PI*radius. finishOffset = metres from the start of the home straight to the finish line. Phase 1 ships one track.",
+  "tracks": {
+    "palmValley": {
+      "name": "Palm Valley Raceway",
+      "location": "California desert",
+      "straight": 85,
+      "radius": 40,
+      "width": 9,
+      "finishOffset": 72,
+      "surface": "normal",
+      "lighting": "sunset",
+      "distances": [
+        480
+      ],
+      "record": {
+        "480": 27.8
+      }
+    }
+  }
+}
