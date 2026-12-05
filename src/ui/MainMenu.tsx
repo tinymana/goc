@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useKennel, activeDogs, kennel, needsSetup } from '../game/kennel';
 import { calendarOf } from '../game/racing';
 import { Crest } from './Crest';
+import { Face } from './Face';
 import { AudioPanel } from './AudioPanel';
 
 export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market' | 'careers' | 'hall' | 'facilities' | 'rivals';
@@ -30,6 +31,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
         <img className="menu-logo" src={`${import.meta.env.BASE_URL}brand/logo.webp`} alt="Greyhound Owners Club" onClick={onTitle} />
         <button className="menu-gear" aria-label="Options" title="Options" onClick={() => setOptions(true)}>⚙️</button>
         <div className="kennel-badge" role="button" tabIndex={0} title="Careers" onClick={() => onGo('careers')}>
+          {k.owner?.face !== undefined && <Face id={k.owner.face} size={40} round />}
           {k.owner ? <Crest owner={k.owner} size={34} /> : <span className="badge-emblem">🐾</span>}
           <div>
             <b>{needsSetup(k) ? 'New kennel' : k.name}</b>

@@ -8,6 +8,7 @@ import {
 } from '../game/kennel';
 import { Cutscene } from './Cutscene';
 import { Crest } from './Crest';
+import { Face } from './Face';
 import { OwnerForm, type OwnerDraft } from './SetupScreen';
 import { SeasonRecord } from './CalendarScreen';
 import { advanceDay } from '../game/career';
@@ -112,7 +113,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
           <h1>MY KENNEL</h1>
         </div>
         <div className="header-side">
-        {k.owner && <button className="owner-btn" onClick={() => setEditing(true)} aria-label="Owner profile"><Crest owner={k.owner} size={30} /></button>}
+        {k.owner && <button className="owner-btn" onClick={() => setEditing(true)} aria-label="Owner profile">{k.owner.face !== undefined ? <Face id={k.owner.face} size={34} round /> : <Crest owner={k.owner} size={30} />}</button>}
         <span className="credits" title="Credits (fictional): win races and sell pups at auction">{k.credits.toLocaleString()} cr</span>
         <button
           className="btn-ghost"

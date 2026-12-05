@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useKennel } from '../game/kennel';
-import { rivalsOf, standings } from '../game/rivals';
+import { rivalFace, rivalsOf, standings } from '../game/rivals';
+import { Face } from './Face';
 import { CHAMPIONSHIPS, calendarOf, gradeInfo } from '../game/racing';
 import { flag } from '../net/account';
 import { Crest } from './Crest';
@@ -40,7 +41,7 @@ export function RivalsScreen({ onBack }: { onBack: () => void }) {
             {table.map((r, i) => (
               <div key={r.kennel} className={`standing-row ${r.mine ? 'mine' : ''}`}>
                 <span className="standing-pos">{i + 1}</span>
-                {r.rival ? <Crest owner={r.rival} size={22} /> : k.owner ? <Crest owner={k.owner} size={22} /> : <span>🐾</span>}
+                {r.rival ? <Face id={rivalFace(r.rival)} size={34} round /> : k.owner?.face !== undefined ? <Face id={k.owner.face} size={34} round /> : k.owner ? <Crest owner={k.owner} size={22} /> : <span>🐾</span>}
                 <div className="standing-who"><b>{r.kennel}</b><span>{r.mine ? 'You' : r.name}</span></div>
                 <span className="standing-stat">🏆 {r.titles}</span>
                 <span className="standing-stat">{r.wins} W</span>
@@ -57,10 +58,10 @@ export function RivalsScreen({ onBack }: { onBack: () => void }) {
               return (
                 <div key={r.id} className="panel facility rival-card">
                   <div className="facility-top">
-                    <Crest owner={r} size={40} />
+                    <Face id={rivalFace(r)} size={58} title={r.owner} />
                     <div>
                       <b>{r.kennel}</b>
-                      <span className="fine">{flag(r.nation)} {r.owner} · {titles} title{titles === 1 ? '' : 's'}</span>
+                      <span className="fine"><Crest owner={r} size={14} /> {flag(r.nation)} {r.owner} · {titles} title{titles === 1 ? '' : 's'}</span>
                     </div>
                   </div>
                   <p className="fine rival-blurb">“{r.blurb}”</p>

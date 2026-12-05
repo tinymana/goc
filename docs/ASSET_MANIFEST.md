@@ -78,4 +78,5 @@ Each supplied mesh gets a fit table in `src/data/greyhoundModels.json` (joint po
 | `public/ads/strip-a-{luxor,cairo,alex,aswan,suez,sharm,giza}.webp` raceway name boards | Placeholder (drawn by scripts/adStrips.py) |
 | `assets/characters/barry/barry-reference.png` | CD art: Barry's locked reference look (docs/BARRY_LOOK.md) |
 | `public/barry/avatar.webp` (Barry's face on his speech bubble) and `public/barry/sasquatch.webp` (shown when he tells his sasquatch story), cut from the CD's collage `assets/characters/barry/barry-adventure-collage.jpg`. The collage's whisky, cigar and card-table panels are not used (family friendly, no gambling) | CD art |
+| `public/faces/atlas.webp` (189 portraits, 120×141, 14 per row; index in `src/data/faces.json`), cut from the CD's four character-portrait sheets (`assets/faces/source/sheet-a…d.png`). Barry's own tiles and portraits with cigars or pipes are left out (family friendly), as is one that looks under 18. Used for: the owner's portrait (new careers pick one; existing owners can pick in the profile editor), rival owners (rivals.json `face`), staff (facilities.json `face`), and pup-auction bidders | CD art |
 

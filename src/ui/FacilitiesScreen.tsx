@@ -5,6 +5,7 @@ import {
   type FacilityId, type StaffId,
 } from '../game/facilities';
 import { BarryBubble, barry } from './BarryBubble';
+import { Face } from './Face';
 import type { Call } from '../game/announcer';
 
 // Kennel upgrades and staff (docs/FACILITIES.md): build facilities level by level, hire staff on a
@@ -87,7 +88,7 @@ export function FacilitiesScreen({ onBack }: { onBack: () => void }) {
             return (
               <div key={id} className={`panel facility ${on ? 'hired' : ''}`}>
                 <div className="facility-top">
-                  <span className="facility-icon" aria-hidden>{st.icon}</span>
+                  <Face id={st.face} size={52} title={st.name} />
                   <div>
                     <b>{st.name}</b>
                     <span className="fine">{st.wage} credits a week{on ? ' · on the team' : ''}</span>

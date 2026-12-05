@@ -22,7 +22,7 @@ export interface RivalDog {
   starts: number; wins: number; vsYou: { ahead: number; behind: number }; titles: string[];
 }
 export interface Rival {
-  id: string; owner: string; kennel: string; nation: string; colours: [string, string]; crest: string; blurb: string;
+  id: string; owner: string; kennel: string; nation: string; colours: [string, string]; crest: string; blurb: string; face?: number;
   dogs: RivalDog[]; retired: { name: string; wins: number; titles: string[] }[];
   season: number; seasonWins: number;
 }
@@ -56,7 +56,7 @@ export function rivalsOf(s: KennelState): Rival[] {
   for (let i = pool.length - 1; i > 0; i--) { const j = rng.int(0, i); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   s.rivals = [];
   pool.slice(0, RV.count).forEach((p, i) => {
-    const r: Rival = { id: `r${i}`, owner: p.owner, kennel: p.kennel, nation: p.nation, colours: p.colours as [string, string], crest: p.crest, blurb: p.blurb, dogs: [], retired: [], season: seasonOf(s.day), seasonWins: 0 };
+    const r: Rival = { id: `r${i}`, owner: p.owner, kennel: p.kennel, nation: p.nation, colours: p.colours as [string, string], crest: p.crest, blurb: p.blurb, face: p.face, dogs: [], retired: [], season: seasonOf(s.day), seasonWins: 0 };
     s.rivals!.push(r);
     GRADES.forEach((g, k) => r.dogs.push(newRivalDog(s, rng.fork(`${i}-${k}`), g.id, k)));
   });
@@ -189,3 +189,7 @@ export function standings(s: KennelState): Standing[] {
   rows.push({ name: s.owner?.name ?? 'You', kennel: s.name, titles: myTitles, wins: ss?.wins ?? 0, points: myTitles * RV.titleValue + (ss?.wins ?? 0), mine: true });
   return rows.sort((a, b) => b.points - a.points || b.titles - a.titles);
 }
+
+/** A rival owner's portrait (saves from before portraits look theirs up in the pool). */
+export const rivalFace = (r: Rival): number => r.face ?? RV.pool.find((p) => p.owner === r.owner)?.face ?? 0;
+

@@ -3,8 +3,8 @@ import gameData from '../data';
 import type { Call } from '../game/announcer';
 import { BarryBubble, barry } from './BarryBubble';
 import { kennel } from '../game/kennel';
-import { rivalOfEntry } from '../game/rivals';
-import { Crest } from './Crest';
+import { rivalFace, rivalOfEntry } from '../game/rivals';
+import { Face } from './Face';
 import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
 import { TrapChip } from './format';
@@ -102,7 +102,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
                     {(() => {
                       const rv = rivalOfEntry(kennel.getState(), e.dog.id);
                       return rv
-                        ? <span className="rival-tag"><Crest owner={rv.rival} size={12} /> RIVAL · {rv.rival.kennel}{rv.dog.vsYou.ahead + rv.dog.vsYou.behind ? ` · you ${rv.dog.vsYou.behind}-${rv.dog.vsYou.ahead}` : ''}</span>
+                        ? <span className="rival-tag"><Face id={rivalFace(rv.rival)} size={18} round /> RIVAL · {rv.rival.kennel}{rv.dog.vsYou.ahead + rv.dog.vsYou.behind ? ` · you ${rv.dog.vsYou.behind}-${rv.dog.vsYou.ahead}` : ''}</span>
                         : <span>{st.name} · {gameData.personalities[e.dog.personality].name}</span>;
                     })()}
                   </div>
