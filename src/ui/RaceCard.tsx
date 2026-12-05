@@ -6,7 +6,7 @@ import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
 import { TrapChip } from './format';
 import { CoatSwatch } from './DogViewer';
-import type { NextRace } from '../game/racing';
+import { DISTANCE_NAMES, bestTrip, distanceLabel, trackDistances, type NextRace } from '../game/racing';
 
 interface Props {
   setup: RaceSetup;
@@ -21,6 +21,9 @@ interface Props {
   onBack: () => void;
   /** Kennel races: the grade or championship round this race is. */
   event?: NextRace | null;
+  /** Where and how far (graded and quick races; championship rounds have their own). */
+  venue?: { trackId: string; distIndex: number };
+  onVenue?: (v: { trackId: string; distIndex: number }) => void;
 }
 
 const BARS: [keyof Greyhound['attributes'], string][] = [
@@ -32,7 +35,7 @@ function Stars({ rating }: { rating: number }) {
   return <span className="stars" aria-label={`${stars} of 5`}>{'★'.repeat(stars)}<span className="dim">{'★'.repeat(5 - stars)}</span></span>;
 }
 
-export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSimOnly, onNewField, onRace, onBack, event }: Props) {
+export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSimOnly, onNewField, onRace, onBack, event, venue, onVenue }: Props) {
   const track = gameData.tracks[setup.trackId];
   const mine = setup.entries.find((e) => e.trap === playerTrap)!;
   const style = gameData.styles[mine.dog.runningStyle];
@@ -48,7 +51,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
       <header className="arcade-header">
         <button className="btn-ghost" onClick={onBack}>◀ BACK</button>
         <div className="header-title">
-          <div className="kicker">{event ? `${event.kind === 'graded' ? `${event.short.toUpperCase()} · ` : ''}` : ''}{track.name.toUpperCase()} · {setup.distance}M · {gameData.surfaces[setup.surface].name.toUpperCase()}</div>
+          <div className="kicker">{event ? `${event.kind === 'graded' ? `${event.short.toUpperCase()} · ` : ''}` : ''}{track.name.toUpperCase()} · {distanceLabel(setup.trackId, setup.distance).toUpperCase()} · {gameData.surfaces[setup.surface].name.toUpperCase()}</div>
           <h1 className={event?.kind === 'champ' ? 'champ-title' : ''}>{event?.kind === 'champ' ? event.label.toUpperCase() : lockedTrap ? 'RACE CARD' : 'CHOOSE YOUR GREYHOUND'}</h1>
         </div>
         {event?.kind === 'champ'
@@ -56,6 +59,24 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
           : <button className="btn-ghost" onClick={onNewField}>{lockedTrap ? 'NEW RIVALS ⟳' : 'NEW FIELD ⟳'}</button>}
       </header>
 
+      {venue && onVenue && event?.kind !== 'champ' && (
+        <div className="venue-bar" role="group" aria-label="Raceway and distance">
+          <div className="venue-row">
+            {Object.entries(gameData.tracks).map(([id, t]) => (
+              <button key={id} className={`venue-chip ${venue.trackId === id ? 'on' : ''}`} onClick={() => onVenue({ trackId: id, distIndex: venue.distIndex })}>
+                {(t as { short?: string }).short ?? t.name}
+              </button>
+            ))}
+          </div>
+          <div className="venue-row">
+            {trackDistances(venue.trackId).map((m, i) => (
+              <button key={m} className={`venue-chip dist ${venue.distIndex === i ? 'on' : ''}`} onClick={() => onVenue({ ...venue, distIndex: i })}>
+                <b>{DISTANCE_NAMES[i]}</b> {m}m{bestTrip(mine.dog.runningStyle) === i ? ' ★' : ''}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="card-body">
         <div className="runner-grid" role="radiogroup" aria-label="Runners">
           {setup.entries.map((e) => {
@@ -96,7 +117,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
               <div className="meta">{mine.dog.sex === 'dog' ? 'Dog' : 'Bitch'} · {Math.floor(mine.dog.ageMonths / 12)}y {mine.dog.ageMonths % 12}m · {mine.dog.look?.name ?? gameData.coats.colors[mine.dog.coat.color].name} · {mine.dog.physique.weightKg}kg</div>
             </div>
           </div>
-          <p><b>{style.name}.</b> {style.blurb}</p>
+          <p><b>{style.name}.</b> {style.blurb} <span className="best-trip">Best over: {DISTANCE_NAMES[bestTrip(mine.dog.runningStyle)].toLowerCase()} ★</span></p>
           <p><b>{pers.name}.</b> {personalityTip(mine.dog.personality)}</p>
           <div className="howto">
             <div><kbd>Z</kbd><b>ENCOURAGE</b> burst of effort, costs stamina</div>

@@ -80,7 +80,11 @@ KennelDog   += raceGrade?: 'maiden'|'g4'|'g3'|'g2'|'g1', gradePoints?, poorRuns?
                champ?: { id, round 0..2, day } | null, champLast?: { [champId]: day }   (racing.ts, docs/RACING.md)
                titles: `${championshipId}@${day}`
 ```
-Racing fields are filled in lazily: a dog without `raceGrade` is a maiden, or placed by rating if it already has wins.
+KennelState += owner?: { name, nation, colours: [a, b], crest }, starterOffer?: KennelDog[] | null,
+               market?: { week, lots: { id, kind, label, price, dog, sold? }[] }, seasonStats?, lastSeason? (+ seen)
+KennelDog   += champ.season, champLast: { [champId]: season }, origin 'bought'
+```
+New kennels are made by `createStarterKennel` (no dogs until a starter is chosen). Racing fields are filled in lazily: a dog without `raceGrade` is a maiden, or placed by rating if it already has wins.
 `migrateKennel` fills these in for older saves (longevity genes seeded from the dog's id, so every device agrees).
 
 ## Online schema (implemented, Supabase `tiny-mana-jams`, schema `goc`)

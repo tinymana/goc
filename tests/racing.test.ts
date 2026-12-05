@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import R from '../src/data/racing.json';
 import K from '../src/data/kennel.json';
 import { createKennel, prestige, rating } from '../src/game/kennel';
-import { championships, enterChampionship, gradeOf, kennelField, nextRace, settleKennelRace, titleName, withdraw, GRADES } from '../src/game/racing';
+import { calendarOf, champDays, championships, enterChampionship, gradeOf, kennelField, nextEdition, nextRace, settleKennelRace, titleName, GRADES } from '../src/game/racing';
+import { advanceDay } from '../src/game/career';
 
 const fresh = (seed = 11) => {
   const s = createKennel(seed);
@@ -75,7 +76,7 @@ describe('graded racing', () => {
 });
 
 describe('championships', () => {
-  it('checks eligibility: grade, age, cooldown and the entry fee', () => {
+  it('checks eligibility: grade, age and the entry fee', () => {
     const { s, d } = fresh();
     d.raceGrade = 'g3';
     d.ageMonths = 30;
@@ -89,58 +90,74 @@ describe('championships', () => {
     expect(enterChampionship(s, d.id, 'silverCollar').ok).toBe(false);
   });
 
+  it('runs on the calendar: heat Tuesday, semi Thursday, final Saturday of its week', () => {
+    expect(calendarOf(1)).toMatchObject({ season: 1, week: 1, dayName: 'Mon' });
+    expect(calendarOf(29)).toMatchObject({ season: 2, week: 1, dayName: 'Mon' });
+    expect(champDays('puppyCup', 1)).toEqual([2, 4, 6]);
+    expect(champDays('silverCollar', 1)).toEqual([9, 11, 13]);
+    expect(champDays('derby', 2)).toEqual([51, 53, 55]);
+    expect(nextEdition('silverCollar', 10)).toEqual({ season: 2, days: [37, 39, 41] });
+  });
+
   it('heat and semi top three go through; winning the final earns a title and breeding prestige', () => {
     const { s, d } = fresh();
     d.raceGrade = 'g3';
     const credits = s.credits;
     expect(enterChampionship(s, d.id, 'silverCollar').ok).toBe(true);
     expect(s.credits).toBe(credits - 100);
-    expect(nextRace(d).label).toMatch(/Silver Collar · Heat/);
-    expect(nextRace(d).quality).toBe(R.championships.list[1].quality[0]);
-    // Another championship can't be entered at the same time, nor this one twice.
+    const [heat, semi, final] = champDays('silverCollar', 1);
+    // Before the heat day, the dog runs graded races as usual.
+    expect(nextRace(d, s.day).kind).toBe('graded');
+    s.day = heat;
+    expect(nextRace(d, s.day).label).toMatch(/Silver Collar · Heat/);
+    expect(nextRace(d, s.day).quality).toBe(R.championships.list[1].quality[0]);
     expect(championships(s, d).find((x) => x.c.id === 'silverCollar')!.ok).toBe(false);
-    const heat = settleKennelRace(s, d.id, 3, 28)!;
-    expect(heat.advanced).toBe('Semi-final');
-    const semi = settleKennelRace(s, d.id, 2, 28)!;
-    expect(semi.advanced).toBe('Final');
-    expect(nextRace(d).round).toBe(2);
+    expect(settleKennelRace(s, d.id, 3, 28)!.advanced).toBe('Semi-final');
+    s.day = semi;
+    expect(settleKennelRace(s, d.id, 2, 28)!.advanced).toBe('Final');
+    s.day = final;
+    expect(nextRace(d, s.day).round).toBe(2);
     const before = prestige(d);
     const fin = settleKennelRace(s, d.id, 1, 27.9)!;
     expect(fin.title).toBe('The Silver Collar');
     expect(fin.purse).toBe(1100);
-    expect(d.titles).toHaveLength(1);
-    expect(titleName(d.titles![0])).toMatch(/^The Silver Collar \(day \d+\)$/);
+    expect(titleName(d.titles![0])).toBe('The Silver Collar (Season 1)');
     expect(prestige(d)).toBeGreaterThan(before);
     expect(d.champ).toBeNull();
+    expect(s.seasonStats?.titles).toHaveLength(1);
     // Championship races don't count toward grading points.
     expect(gradeOf(d)).toBe('g3');
     expect(d.gradePoints ?? 0).toBe(0);
-    // Cooldown before the next entry.
+    // Once a season: the next entry is next season's edition.
+    expect(championships(s, d).find((x) => x.c.id === 'silverCollar')!.season).toBe(2);
+    s.day = 29;
     const st = championships(s, d).find((x) => x.c.id === 'silverCollar')!;
-    expect(st.ok).toBe(false);
-    expect(st.nextDay).toBe(s.day + R.championships.cooldownDays);
-    s.day += R.championships.cooldownDays;
-    expect(championships(s, d).find((x) => x.c.id === 'silverCollar')!.ok).toBe(true);
+    expect(st.ok).toBe(true);
+    expect(st.season).toBe(2);
   });
 
-  it('a fourth place in the heat goes out, and withdrawing ends the run', () => {
+  it('a fourth place in the heat goes out; a missed round is scratched at the end of its day', () => {
     const { s, d } = fresh();
     d.raceGrade = 'g4';
     enterChampionship(s, d.id, 'silverCollar');
+    s.day = champDays('silverCollar', 1)[0];
     const o = settleKennelRace(s, d.id, 4, 28.5)!;
     expect(o.out).toBe(true);
     expect(d.champ).toBeNull();
-    s.day += R.championships.cooldownDays;
-    enterChampionship(s, d.id, 'silverCollar');
-    withdraw(s, d.id);
-    expect(d.champ).toBeNull();
-    expect(nextRace(d).kind).toBe('graded');
+    const e = fresh(12);
+    e.d.raceGrade = 'g4';
+    enterChampionship(e.s, e.d.id, 'silverCollar');
+    e.s.day = champDays('silverCollar', 1)[0];
+    const notes = advanceDay(e.s).notes;
+    expect(notes.some((n) => /missed the heat/.test(n))).toBe(true);
+    expect(e.d.champ).toBeNull();
   });
 
   it('a maiden that wins a championship heat is a maiden no more', () => {
     const { s, d } = fresh();
     d.ageMonths = 22;
     expect(enterChampionship(s, d.id, 'puppyCup').ok).toBe(true);
+    s.day = champDays('puppyCup', 1)[0];
     settleKennelRace(s, d.id, 1, 28.2);
     expect(gradeOf(d)).toBe('g4');
     expect(d.champ?.round).toBe(1);

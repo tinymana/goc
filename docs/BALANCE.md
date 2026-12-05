@@ -94,6 +94,13 @@ Starters (rated 40–53) mostly win their maiden in about four races; fully trai
 
 The first draft (fields 4 points higher) made the Silver Collar 1–8% for its own dogs; eased on 5 Dec. The Derby is meant to need a bred champion. Human control adds a little (see Controls).
 
+## Owner career (Dec 5)
+
+- **New owners** start with 1,200 credits and one dog chosen from three (different sexes and styles; quality 60–68, 21–26 months, 72% developed, so rated about 40–50 with room to train). Existing kennels keep their dogs.
+- **Sales Ring** (weekly): 2 pups (8–13 months), 2 young racers (21–30 months), 1 brood bitch (40–52 months). Price = (120 + (potential − 45) × 14) × kind (pup 1.0, racer 1.7, brood 1.5) × markup 1.45, so buying costs about 45% more than the pup auctions pay. In testing: pups ~300–450, young racers ~600–900.
+- **Entry fees** on graded races (8–30) are a small sink against purses 1.25–2.8× the base; a mid-field finish roughly breaks even.
+- Championship odds were calibrated at Palm Valley 480; at their new venues each favours its distance's specialists (docs/TRACKS.md).
+
 ## Watch list
 - Grades: if dogs bounce between grades, raise `promoteAt` or lengthen the relegation run. If the Derby is never won in play-tests, lower its fields by 2.
 - Favourite strength (42%): consider form range 0.04 or slightly narrower attribute spread for graded fields.

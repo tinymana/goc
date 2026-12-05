@@ -1,6 +1,6 @@
 // Headless balance report. Runs N seeded races and prints the numbers that
 // tell us whether racing is fair, varied and exciting.
-//   npm run sim:batch -- [races=500] [distance=480] [quality=55]
+//   npm run sim:batch -- [races=500] [distance=480] [quality=55] [trackId=palmValley]
 import { gameData } from '../src/data/index';
 import { generateRaceSetup } from '../src/sim/generate';
 import { runRace } from '../src/sim/race';
@@ -9,6 +9,7 @@ import type { RunningStyleId } from '../src/sim/types';
 const races = Number(process.argv[2] ?? 500);
 const distance = Number(process.argv[3] ?? 480);
 const quality = Number(process.argv[4] ?? 55);
+const trackId = process.argv[5] ?? 'palmValley';
 
 const styleWins: Record<string, number> = {};
 const styleStarts: Record<string, number> = {};
@@ -20,7 +21,7 @@ let wireToWire = 0;
 
 for (let i = 0; i < races; i++) {
   const seed = 1000 + i * 7919;
-  const setup = generateRaceSetup(seed, gameData, { distance, quality });
+  const setup = generateRaceSetup(seed, gameData, { distance, quality, trackId });
   const res = runRace(setup, gameData);
   const w = res.order[0];
   const winEntry = setup.entries.find((e) => e.trap === w.trap)!;
@@ -55,7 +56,7 @@ for (let i = 0; i < races; i++) {
 }
 
 const pct = (n: number) => `${((100 * n) / races).toFixed(1)}%`;
-console.log(`\n=== ${races} races · ${distance}m · quality ${quality} ===`);
+console.log(`\n=== ${races} races · ${trackId} ${distance}m · quality ${quality} ===`);
 console.log(`Winning time  avg ${(totalWin / races).toFixed(2)}s  min ${minWin.toFixed(2)}  max ${maxWin.toFixed(2)}`);
 console.log(`Photo finishes (<0.1s) ${pct(photo)} · close (<2 lengths) ${pct(close)} · avg lead changes ${(leadChanges / races).toFixed(2)}`);
 console.log(`First-bend leader wins ${pct(wireToWire)} · avg last-place margin ${(lastPlaceSpread / races).toFixed(2)}s`);

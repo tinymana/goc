@@ -39,3 +39,13 @@ for n, strip in enumerate(cfg['strips']):
     path = os.path.join(ROOT, f'public/ads/strip-{"ab"[n]}.webp')
     out.save(path, 'WEBP', quality=86, method=6)
     print(path, out.size, os.path.getsize(path) // 1024, 'KB')
+    # Other raceways: strip A with their own name board where Palm Valley's sits.
+    if n == 0:
+        for key, bid in cfg.get('trackStrips', {}).items():
+            if key.startswith('_'):
+                continue
+            alt = out.copy()
+            alt.paste(own(cfg['own'][bid]), (strip.index('goc:palm') * W, 0))
+            p2 = os.path.join(ROOT, f'public/ads/strip-a-{key}.webp')
+            alt.save(p2, 'WEBP', quality=86, method=6)
+            print(p2, os.path.getsize(p2) // 1024, 'KB')

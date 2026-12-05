@@ -15,7 +15,7 @@ export type GradeId = 'maiden' | 'g4' | 'g3' | 'g2' | 'g1';
 export type ChampId = 'puppyCup' | 'silverCollar' | 'veterans' | 'derby';
 export interface GradeInfo { id: GradeId; name: string; short: string; quality: number; purseMult: number; blurb: string }
 export interface Championship {
-  id: ChampId; name: string; short: string; icon: string; blurb: string;
+  id: ChampId; track: string; distanceIndex: number; week: number; name: string; short: string; icon: string; blurb: string;
   grades?: GradeId[]; maxAgeMonths?: number; minEffAgeMonths?: number;
   fee: number; quality: number[]; roundPurseMult: number[]; prize: Record<string, number>;
 }
@@ -23,6 +23,17 @@ export interface Championship {
 export const GRADES = R.grades as GradeInfo[];
 export const CHAMPIONSHIPS = R.championships.list as Championship[];
 export const ROUND_NAMES = R.roundNames;
+export const DISTANCE_NAMES = R.distanceNames;
+/** A raceway's distances (sprint, standard, stayers, marathon). */
+export const trackDistances = (trackId: string): number[] => (gameData.tracks[trackId]?.distances as number[] | undefined) ?? [480];
+/** "Stayers · 690m" */
+export const distanceLabel = (trackId: string, distance: number) => {
+  const i = trackDistances(trackId).indexOf(distance);
+  return `${i >= 0 ? `${DISTANCE_NAMES[i]} · ` : ''}${distance}m`;
+};
+/** The race length a running style wins most often: 0 sprint .. 3 marathon. */
+export const bestTrip = (style: string): number => (R.bestTrip as unknown as Record<string, number>)[style] ?? 1;
+export const champVenue = (c: Championship) => ({ trackId: c.track, distance: trackDistances(c.track)[c.distanceIndex] ?? 480 });
 const gradeIndex = (g: GradeId) => GRADES.findIndex((x) => x.id === g);
 export const gradeInfo = (g: GradeId) => GRADES[gradeIndex(g)];
 export const champInfo = (id: ChampId) => CHAMPIONSHIPS.find((c) => c.id === id)!;
@@ -40,33 +51,77 @@ export function gradeOf(d: KennelDog): GradeId {
   return g;
 }
 
-/** "Puppy Cup 2026"-style titles are stored as `${champId}@${day}`. */
+/** Titles are stored as `${champId}@S${season}` (early saves: `@${day}`). */
 export function titleName(t: string): string {
-  const [id, day] = t.split('@');
+  const [id, when] = t.split('@');
   const c = CHAMPIONSHIPS.find((x) => x.id === id);
-  return c ? `${c.name}${day ? ` (day ${day})` : ''}` : t;
+  if (!c) return t;
+  return `${c.name}${when ? (when.startsWith('S') ? ` (Season ${when.slice(1)})` : ` (day ${when})`) : ''}`;
 }
 
-/** What the dog's next kennel race is: its grade, or the next round of its championship. */
-export interface NextRace { kind: 'graded' | 'champ'; label: string; short: string; quality: number; grade: GradeId; champ?: ChampId; round?: number }
-export function nextRace(d: KennelDog): NextRace {
+// ------------------------------------------------------------------ calendar
+
+const CAL = R.calendar;
+const SEASON_DAYS = CAL.seasonWeeks * 7;
+/** Day 1 is Monday of week 1, season 1. */
+export function calendarOf(day: number) {
+  const d = Math.max(1, Math.floor(day)) - 1;
+  const season = Math.floor(d / SEASON_DAYS) + 1;
+  const inSeason = d % SEASON_DAYS;
+  const week = Math.floor(inSeason / 7) + 1;
+  const dow = inSeason % 7;
+  return { season, week, dow, dayName: CAL.dayNames[dow], seasonStart: (season - 1) * SEASON_DAYS + 1, label: `Season ${season} · Week ${week} · ${CAL.dayNames[dow]}` };
+}
+export const dayName = (day: number) => calendarOf(day).dayName;
+export const SEASON_LENGTH = SEASON_DAYS;
+/** The days a championship's heat, semi-final and final are run in a season. */
+export function champDays(id: ChampId, season: number): number[] {
+  const c = champInfo(id);
+  const weekStart = (season - 1) * SEASON_DAYS + 1 + (c.week - 1) * 7;
+  return R.championships.roundDays.map((dow) => weekStart + dow - 1);
+}
+/** The edition you can still enter: this season's if its heat hasn't passed, else next season's. */
+export function nextEdition(id: ChampId, day: number): { season: number; days: number[] } {
+  const { season } = calendarOf(day);
+  const days = champDays(id, season);
+  return day <= days[0] ? { season, days } : { season: season + 1, days: champDays(id, season + 1) };
+}
+/** The day of the dog's next championship round (if it's entered in one). */
+export function roundDay(d: KennelDog): number | null {
+  return d.champ ? champDays(d.champ.id, d.champ.season ?? calendarOf(d.champ.day).season)[d.champ.round] : null;
+}
+/** Graded-race entry fee for a grade. */
+export const entryFee = (g: GradeId) => (R.entryFees as unknown as Record<string, number>)[g] ?? 0;
+
+/** What the dog's kennel race today is: the championship round if today is its day, otherwise a race in its grade. */
+export interface NextRace { kind: 'graded' | 'champ'; label: string; short: string; quality: number; grade: GradeId; fee: number; champ?: ChampId; round?: number; trackId?: string; distance?: number }
+export function nextRace(d: KennelDog, day: number): NextRace {
   const grade = gradeOf(d);
-  if (d.champ) {
+  if (d.champ && roundDay(d) === day) {
     const c = champInfo(d.champ.id);
     const round = d.champ.round;
-    return { kind: 'champ', label: `${c.name} · ${ROUND_NAMES[round]}`, short: `${c.short} ${ROUND_NAMES[round].toLowerCase()}`, quality: c.quality[round], grade, champ: c.id, round };
+    return { kind: 'champ', label: `${c.name} · ${ROUND_NAMES[round]}`, short: `${c.short} ${ROUND_NAMES[round].toLowerCase()}`, quality: c.quality[round], grade, fee: 0, champ: c.id, round, ...champVenue(c) };
   }
   const g = gradeInfo(grade);
-  return { kind: 'graded', label: `${g.name} race`, short: g.name, quality: g.quality, grade };
+  return { kind: 'graded', label: `${g.name} race`, short: g.name, quality: g.quality, grade, fee: entryFee(grade) };
+}
+
+/** Why the dog can't take its race today for money reasons (null if it can). */
+export function feeBlock(s: KennelState, d: KennelDog): string | null {
+  const r = nextRace(d, s.day);
+  return r.fee > s.credits ? `${gradeInfo(r.grade).name} entry is ${r.fee} credits.` : null;
 }
 
 /** A field of CPU dogs for the dog's next race, with the dog drawn into the trap its style would be seeded to. */
-export function kennelField(seed: number, s: KennelState, dogId: string, simOnly: boolean): { setup: RaceSetup; trap: number; race: NextRace } | null {
+export function kennelField(seed: number, s: KennelState, dogId: string, simOnly: boolean, venue: { trackId?: string; distance?: number } = {}): { setup: RaceSetup; trap: number; race: NextRace } | null {
   const d = findDog(s, dogId);
   if (!d) return null;
-  const race = nextRace(d);
+  const race = nextRace(d, s.day);
   const dog = toGreyhound(d);
-  const setup = generateRaceSetup(seed, gameData, { quality: race.quality, qualitySpread: R.qualitySpread });
+  // Graded races run wherever you choose; championship rounds at their own venue and distance.
+  const trackId = race.trackId ?? venue.trackId ?? 'palmValley';
+  const distance = race.distance ?? (venue.distance && trackDistances(trackId).includes(venue.distance) ? venue.distance : trackDistances(trackId)[1] ?? 480);
+  const setup = generateRaceSetup(seed, gameData, { quality: race.quality, qualitySpread: R.qualitySpread, trackId, distance });
   const lane = gameData.styles[dog.runningStyle].preferredLane;
   let best = setup.entries[0];
   for (const e of setup.entries) {
@@ -79,12 +134,12 @@ export function kennelField(seed: number, s: KennelState, dogId: string, simOnly
 
 // ------------------------------------------------------------------ championships
 
-export interface ChampStatus { c: Championship; ok: boolean; reason: string | null; entered: boolean; nextDay: number | null }
+export interface ChampStatus { c: Championship; ok: boolean; reason: string | null; entered: boolean; days: number[]; season: number }
 export function championships(s: KennelState, d: KennelDog): ChampStatus[] {
   return CHAMPIONSHIPS.map((c) => {
     const entered = d.champ?.id === c.id;
-    const last = d.champLast?.[c.id];
-    const nextDay = last !== undefined && last + R.championships.cooldownDays > s.day ? last + R.championships.cooldownDays : null;
+    const ed = nextEdition(c.id, s.day);
+    const ranThis = d.champLast?.[c.id] === ed.season;
     let reason: string | null = null;
     if (d.status !== 'active' || d.origin === 'stud') reason = 'Racing dogs only.';
     else if (d.ageMonths < K.aging.raceMinMonths) reason = `Too young to race.`;
@@ -92,9 +147,9 @@ export function championships(s: KennelState, d: KennelDog): ChampStatus[] {
     else if (c.minEffAgeMonths !== undefined && effAge(d) < c.minEffAgeMonths) reason = `Veterans only (${c.minEffAgeMonths}+ months).`;
     else if (c.grades && !c.grades.includes(gradeOf(d))) reason = `${c.grades.map((g) => gradeInfo(g).name).join(' and ')} only.`;
     else if (d.champ && !entered) reason = `Already in the ${champInfo(d.champ.id).short}.`;
-    else if (nextDay !== null) reason = `Next entry on day ${nextDay}.`;
+    else if (ranThis) reason = `Run this season. Back in season ${ed.season + 1}.`;
     else if (!entered && s.credits < c.fee) reason = `Entry fee ${c.fee} credits.`;
-    return { c, ok: !reason && !entered, reason: entered ? null : reason, entered, nextDay };
+    return { c, ok: !reason && !entered, reason: entered ? null : reason, entered, days: ed.days, season: ed.season };
   });
 }
 
@@ -104,16 +159,31 @@ export function enterChampionship(s: KennelState, dogId: string, id: ChampId): {
   const st = championships(s, d).find((x) => x.c.id === id)!;
   if (!st.ok) return { ok: false, message: st.reason ?? `${d.name} is already entered.` };
   s.credits -= st.c.fee;
-  d.champ = { id, round: 0, day: s.day };
-  return { ok: true, message: `${d.name} is entered in ${theName(st.c)}. First up: the heat.` };
+  d.champ = { id, round: 0, day: s.day, season: st.season };
+  const heat = st.days[0];
+  return { ok: true, message: `${d.name} is entered in ${theName(st.c)}. The heat is ${heat === s.day ? 'today' : `on ${dayName(heat)} (day ${heat})`}.` };
 }
 
 /** Pulls out of a championship (no refund; counts as a run for the cooldown). */
 export function withdraw(s: KennelState, dogId: string): void {
   const d = findDog(s, dogId);
   if (!d?.champ) return;
-  d.champLast = { ...d.champLast, [d.champ.id]: s.day };
+  d.champLast = { ...d.champLast, [d.champ.id]: d.champ.season ?? calendarOf(s.day).season };
   d.champ = null;
+}
+
+/** End of day: dogs that missed today's championship round are scratched. Returns notes for the day summary. */
+export function scratchMissed(s: KennelState): string[] {
+  const notes: string[] = [];
+  for (const d of s.dogs) {
+    const rd = roundDay(d);
+    if (d.champ && rd !== null && rd <= s.day) {
+      const c = champInfo(d.champ.id);
+      notes.push(`${d.name} missed the ${ROUND_NAMES[d.champ.round].toLowerCase()} and is out of ${theName(c)}.`);
+      withdraw(s, d.id);
+    }
+  }
+  return notes;
 }
 
 // ------------------------------------------------------------------ after a race
@@ -141,7 +211,7 @@ const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 
 export function settleKennelRace(s: KennelState, dogId: string, position: number, time: number): RaceOutcome | null {
   const d = findDog(s, dogId);
   if (!d) return null;
-  const race = nextRace(d);
+  const race = nextRace(d, s.day);
   const before = gradeOf(d);
   const base = (K.economy.purse as Record<string, number>)[String(position)] ?? K.economy.purse.starter;
   let purse: number;
@@ -150,6 +220,15 @@ export function settleKennelRace(s: KennelState, dogId: string, position: number
     purse = race.round === 2 ? c.prize[String(position)] ?? K.economy.purse.starter : Math.round(base * c.roundPurseMult[race.round!]);
   } else purse = Math.round(base * gradeInfo(before).purseMult);
   recordRace(s, dogId, position, time, undefined, purse);
+  s.credits = Math.max(0, s.credits - race.fee);
+  // The season so far (calendar screen and the end-of-season review).
+  const season = calendarOf(s.day).season;
+  if (!s.seasonStats || s.seasonStats.season !== season) s.seasonStats = { season, starts: 0, wins: 0, places: 0, earned: 0, titles: [], promotions: 0 };
+  const ss = s.seasonStats;
+  ss.starts++;
+  if (position === 1) ss.wins++;
+  if (position <= 3) ss.places++;
+  ss.earned += purse - race.fee;
 
   const out: RaceOutcome = { purse, race, position, gradeBefore: before, gradeAfter: before, promoted: false, relegated: false, points: d.gradePoints ?? 0, note: '' };
   d.raceGrade = before;
@@ -164,18 +243,21 @@ export function settleKennelRace(s: KennelState, dogId: string, position: number
   if (race.kind === 'champ') {
     const c = champInfo(race.champ!);
     const round = race.round!;
-    d.champLast = { ...d.champLast, [c.id]: s.day };
+    const edition = d.champ?.season ?? season;
+    d.champLast = { ...d.champLast, [c.id]: edition };
     if (round === 2) {
       d.champ = null;
       if (position === 1) {
-        d.titles = [...(d.titles ?? []), `${c.id}@${s.day}`];
+        d.titles = [...(d.titles ?? []), `${c.id}@S${edition}`];
+        ss.titles.push(`${d.name}: ${c.name}`);
         out.title = c.name;
         out.note = `${d.name} wins ${theName(c)}! A title for the record books.`;
       } else out.note = `${ordinal(position)} in the final of ${theName(c)}.`;
     } else if (position <= R.championships.advance) {
-      d.champ = { id: c.id, round: round + 1, day: d.champ?.day ?? s.day };
+      d.champ = { id: c.id, round: round + 1, day: d.champ?.day ?? s.day, season: edition };
       out.advanced = ROUND_NAMES[round + 1];
-      out.note = `${ordinal(position)} in the ${ROUND_NAMES[round].toLowerCase()}: through to the ${ROUND_NAMES[round + 1].toLowerCase()}!`;
+      const next = champDays(c.id, edition)[round + 1];
+      out.note = `${ordinal(position)} in the ${ROUND_NAMES[round].toLowerCase()}: through to the ${ROUND_NAMES[round + 1].toLowerCase()} on ${dayName(next)} (day ${next})!`;
     } else {
       d.champ = null;
       out.out = true;
@@ -201,6 +283,7 @@ export function settleKennelRace(s: KennelState, dogId: string, position: number
   out.gradeAfter = d.raceGrade;
   out.points = d.gradePoints ?? 0;
   out.promoted = gradeIndex(out.gradeAfter) > gradeIndex(before);
+  if (out.promoted) ss.promotions++;
   out.relegated = gradeIndex(out.gradeAfter) < gradeIndex(before);
   const gName = gradeInfo(out.gradeAfter).name;
   const gradeNote = out.promoted

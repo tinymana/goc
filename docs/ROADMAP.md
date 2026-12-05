@@ -10,8 +10,8 @@ One oval track · eight animated greyhounds · starting traps · deterministic s
 ## Pulled forward (4 Dec 2026, CD request) ✅
 Breeding and coat genetics (Phase 3), feeding with genetic tastes, six training mini-games and aging (Phase 2/3), a local kennel save. See BREEDING.md.
 
-## Phase 2 — Ownership RPG
-Owner creation (name, kennel name and location, logo, colours, portrait, nationality) · three starter dogs to choose from · ~~local save~~ ✅ · ~~training mini-games~~ ✅ · ~~feeding, water and bonding~~ ✅ (bedding/accessories still to do) · ~~fatigue and recovery~~ ✅ · career calendar and stages · fictional economy (entry fees, purses).
+## Phase 2 — Ownership RPG *(core pulled forward, 5 Dec 2026, CD request)*
+~~Owner creation~~ ✅ (name, kennel name, country, colours, crest; portrait still to do) · ~~three starter dogs to choose from~~ ✅ · ~~Sales Ring~~ ✅ · ~~local save~~ ✅ · ~~training mini-games~~ ✅ · ~~feeding, water and bonding~~ ✅ (bedding/accessories still to do) · ~~fatigue and recovery~~ ✅ · ~~career calendar~~ ✅ (seasons, championship weeks, season review) · ~~fictional economy (entry fees, purses)~~ ✅ (currency name still a placeholder).
 Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 
 ## Phase 3 — Kennel and Genetics
@@ -19,7 +19,7 @@ Kennel upgrades · staff · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~ag
 
 ## Phase 4 — Expanded Racing *(first slice pulled forward, 5 Dec 2026, CD request)*
 ~~grades Maiden → Grade 1 with promotion and relegation~~ ✅ · ~~championships~~ ✅ (Puppy Cup, Silver Collar, Veterans' Stakes, Derby; docs/RACING.md) · ~~voiced commentary~~ ✅ (Barry Barker) ·
-Three distinct tracks (e.g. Emerald Park, Neon Sands, Crown Park) · three distances (350 / 480 / 660) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.
+~~Three distinct tracks (Emerald Park, Neon Sands, Crown Park)~~ ✅ · ~~distances~~ ✅ (four per track; 350/660 didn't fit the geometry, docs/TRACKS.md) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.
 
 ## Phase 5 — Online Multiplayer *(first slice pulled forward, 5 Dec 2026, CD request)*
 ~~Supabase auth and persistence~~ ✅ (initials + flag + 4-digit PIN; kennel saved online) · ~~eight-player rooms (public matchmaking, private join codes)~~ ✅ · ~~CPU fill~~ ✅ · ~~server-authoritative sim (same `RaceSim`)~~ ✅ (the stewards replay every race) · ~~spectator mode~~ ✅ · ~~reconnect handling~~ ✅ (host hand-over, rejoin after reload) · ~~leaderboards~~ ✅ (owners, dogs, fastest times) · idempotent rewards (with the economy) · server-owned kennels (see DECISIONS #29).

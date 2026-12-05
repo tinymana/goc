@@ -1,5 +1,5 @@
 {
-  "_doc": "Track geometry measured along the inside rail. lap = 2*straight + 2*PI*radius. finishOffset = metres from the start of the home straight to the finish line. Phase 1 ships one track.",
+  "_doc": "Track geometry measured along the inside rail. lap = 2*straight + 2*PI*radius. finishOffset = metres from the start of the home straight to the finish line. Each track's distances start on a straight about 70m from the first bend (sprint, standard, stayers, marathon); found with the geometry, then checked for trap fairness with npm run sim:batch (docs/TRACKS.md). theme drives the 3D view (render/stadium.ts).",
   "tracks": {
     "palmValley": {
       "name": "Palm Valley Raceway",
@@ -11,11 +11,95 @@
       "surface": "normal",
       "lighting": "sunset",
       "distances": [
-        480
+        270,
+        480,
+        690,
+        900
       ],
       "record": {
-        "480": 27.8
-      }
+        "270": 15.6,
+        "480": 27.8,
+        "690": 40.6,
+        "900": 54.4
+      },
+      "short": "Palm Valley",
+      "blurb": "Desert sunsets, palm trees and Harold the hare. Home of the Derby.",
+      "theme": "desert"
+    },
+    "emeraldPark": {
+      "name": "Emerald Park",
+      "short": "Emerald Park",
+      "location": "Irish countryside",
+      "straight": 100,
+      "radius": 37,
+      "width": 9,
+      "finishOffset": 80,
+      "surface": "normal",
+      "lighting": "day",
+      "theme": "park",
+      "distances": [
+        265,
+        480,
+        700,
+        915
+      ],
+      "record": {
+        "265": 15.55,
+        "480": 28.05,
+        "700": 41.7,
+        "915": 55.85
+      },
+      "blurb": "Long straights, green hills and a crowd that knows its dogs."
+    },
+    "neonSands": {
+      "name": "Neon Sands",
+      "short": "Neon Sands",
+      "location": "Desert city lights",
+      "straight": 78,
+      "radius": 33,
+      "width": 9,
+      "finishOffset": 66,
+      "surface": "fast",
+      "lighting": "night",
+      "theme": "neon",
+      "distances": [
+        240,
+        420,
+        600,
+        785
+      ],
+      "record": {
+        "240": 14.6,
+        "420": 25.35,
+        "600": 36.6,
+        "785": 48.7
+      },
+      "blurb": "A tight little bullring under the neon. Bends come fast."
+    },
+    "crownPark": {
+      "name": "Crown Park",
+      "short": "Crown Park",
+      "location": "Old English parkland",
+      "straight": 95,
+      "radius": 45,
+      "width": 9.5,
+      "finishOffset": 78,
+      "surface": "slow",
+      "lighting": "dusk",
+      "theme": "classic",
+      "distances": [
+        290,
+        525,
+        760,
+        1000
+      ],
+      "record": {
+        "290": 16.55,
+        "525": 30.2,
+        "760": 45.15,
+        "1000": 61.1
+      },
+      "blurb": "The grand old circuit: wide, sweeping bends and a long run home."
     }
   }
 }

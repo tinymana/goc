@@ -149,11 +149,12 @@ export function generateRaceSetup(seed: number, data: GameData, opts: FieldOptio
     const isPlayer = opts.playerTrap === trap;
     return { trap, dog, controller: isPlayer && !opts.simulationOnly ? 'player' : 'cpu' };
   });
+  const trackId = opts.trackId ?? 'palmValley';
   return {
     seed,
-    trackId: opts.trackId ?? 'palmValley',
+    trackId,
     distance: opts.distance ?? 480,
-    surface: opts.surface ?? 'normal',
+    surface: opts.surface ?? data.tracks[trackId]?.surface ?? 'normal',
     entries,
   };
 }

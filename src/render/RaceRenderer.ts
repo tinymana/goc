@@ -1,6 +1,7 @@
 // Three.js race view. Pure presentation: it is handed interpolated runner
 // snapshots and never influences the simulation.
 
+import { themeFor, type StadiumTheme } from './themes';
 import * as THREE from 'three';
 import type { TrackGeometry } from '../sim/track';
 import { wrap } from '../sim/track';
@@ -52,7 +53,10 @@ export class RaceRenderer {
   mode: CameraMode = 'broadcast';
   onShotChange: ((label: string) => void) | null = null;
 
-  constructor(canvas: HTMLCanvasElement, track: TrackGeometry, startS: number, distance: number, playerTrap: number | null) {
+  private theme: StadiumTheme;
+  constructor(canvas: HTMLCanvasElement, track: TrackGeometry, startS: number, distance: number, playerTrap: number | null, themeId?: string) {
+    this.theme = themeFor(themeId);
+    const T = this.theme;
     this.track = track;
     this.startS = startS;
     this.distance = distance;
@@ -62,21 +66,21 @@ export class RaceRenderer {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = T.exposure;
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 2000);
-    this.scene.fog = new THREE.Fog('#7a4f6e', 180, 900);
-    this.scene.add(new THREE.HemisphereLight('#9fb0ff', '#7a5232', 1.5));
-    const sun = new THREE.DirectionalLight('#ffc89a', 1.6);
-    sun.position.set(-200, 60, -150);
+    this.scene.fog = new THREE.Fog(T.fog[0], T.fog[1], T.fog[2]);
+    this.scene.add(new THREE.HemisphereLight(T.hemi[0], T.hemi[1], T.hemi[2]));
+    const sun = new THREE.DirectionalLight(T.sun[0], T.sun[1]);
+    sun.position.set(T.sky.sunDir[0] * 250, 60, T.sky.sunDir[2] * 250);
     this.scene.add(sun);
-    const flood = new THREE.DirectionalLight('#ffffff', 1.3);
+    const flood = new THREE.DirectionalLight('#ffffff', T.flood);
     flood.position.set(30, 120, 80);
     this.scene.add(flood);
   }
 
   async load(setup: RaceSetup, data: GameData, baseUrl: string, modelId: string): Promise<void> {
     await loadGreyhoundTemplate(modelId, baseUrl);
-    this.stadium = buildStadium(this.track, this.startS, data.jackets);
+    this.stadium = buildStadium(this.track, this.startS, data.jackets, this.theme);
     this.scene.add(this.stadium.group);
     const shadowTex = makeShadowTexture();
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.55 });

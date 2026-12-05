@@ -1,4 +1,4 @@
-// Palm Valley Raceway: procedural low-poly stadium with original placeholder
+// The raceways (Palm Valley, Emerald Park, Neon Sands, Crown Park): procedural low-poly stadium with original placeholder
 // art. Everything here is replaceable by authored assets later (see
 // docs/ASSET_MANIFEST.md); positions come from the same track geometry the sim uses.
 
@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { TrackGeometry } from '../sim/track';
 import type { JacketData } from '../sim/types';
 import { toWorld, headingYaw, type WorldPoint } from './trackPath';
+import { THEMES, type StadiumTheme } from './themes';
 
 export interface Stadium {
   group: THREE.Group;
@@ -141,28 +142,76 @@ function palmGeometry(): THREE.BufferGeometry {
   return mergeGeometries(parts)!;
 }
 
-export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketData[]): Stadium {
+/** A broadleaf tree for Emerald Park. */
+function oakGeometry(): THREE.BufferGeometry {
+  const trunk = new THREE.CylinderGeometry(0.35, 0.5, 4, 6);
+  trunk.translate(0, 2, 0);
+  const parts = [colored(trunk, '#5a4030')];
+  [[0, 6.2, 0, 3.2], [1.6, 5.2, 0.6, 2.4], [-1.5, 5.4, -0.4, 2.5], [0.3, 7.6, -0.8, 2.2]].forEach(([x, y, z, r], i) => {
+    const blob = new THREE.IcosahedronGeometry(r, 0);
+    blob.translate(x, y, z);
+    parts.push(colored(blob, i % 2 ? '#2f7a34' : '#3a8c3c'));
+  });
+  return mergeGeometries(parts)!;
+}
+/** A tall neon pylon for Neon Sands (drawn unlit, so it glows). */
+function neonGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const pole = new THREE.BoxGeometry(0.5, 12, 0.5);
+  pole.translate(0, 6, 0);
+  parts.push(colored(pole, '#1a1a2a'));
+  ['#ff4fbf', '#20f0ff', '#ffe14f'].forEach((c, i) => {
+    const ring = new THREE.TorusGeometry(1.4 - i * 0.25, 0.12, 6, 18);
+    ring.rotateX(Math.PI / 2);
+    ring.translate(0, 8 + i * 1.6, 0);
+    parts.push(colored(ring, c));
+  });
+  const cap = new THREE.OctahedronGeometry(0.9, 0);
+  cap.translate(0, 13.2, 0);
+  parts.push(colored(cap, '#ff4fbf'));
+  return mergeGeometries(parts)!;
+}
+/** A clock-tower spire for Crown Park. */
+function spireGeometry(): THREE.BufferGeometry {
+  const base = new THREE.BoxGeometry(3, 9, 3);
+  base.translate(0, 4.5, 0);
+  const band = new THREE.BoxGeometry(3.3, 0.5, 3.3);
+  band.translate(0, 9.2, 0);
+  const roof = new THREE.ConeGeometry(2.4, 6, 4);
+  roof.rotateY(Math.PI / 4);
+  roof.translate(0, 12.4, 0);
+  const face = new THREE.CylinderGeometry(0.9, 0.9, 3.05, 16);
+  face.rotateX(Math.PI / 2);
+  face.translate(0, 7, 0);
+  return mergeGeometries([colored(base, '#9a5a44'), colored(band, '#e8e2d0'), colored(roof, '#2f3a4a'), colored(face, '#f4efe0')])!;
+}
+
+export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketData[], theme: StadiumTheme = THEMES.desert): Stadium {
   const group = new THREE.Group();
   const W = g.width;
+  const T = theme;
+  const v3 = (c: number[]) => `vec3(${c.map((x) => x.toFixed(3)).join(',')})`;
 
   // ---- sky
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
-    uniforms: { sunDir: { value: new THREE.Vector3(-0.8, 0.08, -0.6).normalize() } },
+    uniforms: { sunDir: { value: new THREE.Vector3(...T.sky.sunDir).normalize() } },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `varying vec3 vDir; uniform vec3 sunDir;
       void main(){
         float h = vDir.y;
-        vec3 top = vec3(0.04,0.06,0.2);
-        vec3 mid = vec3(0.24,0.16,0.42);
-        vec3 low = vec3(0.98,0.52,0.32);
+        vec3 top = ${v3(T.sky.top)};
+        vec3 mid = ${v3(T.sky.mid)};
+        vec3 low = ${v3(T.sky.low)};
         vec3 col = mix(low, mid, smoothstep(0.0, 0.22, h));
         col = mix(col, top, smoothstep(0.2, 0.75, h));
         float sun = max(dot(vDir, sunDir), 0.0);
-        col += vec3(1.0,0.55,0.25) * pow(sun, 18.0) * 0.8 + vec3(1.0,0.8,0.5) * pow(sun, 400.0);
-        col = mix(col, vec3(0.55,0.32,0.36), smoothstep(0.02, -0.08, h));
+        col += ${v3(T.sky.sun)} * pow(sun, 18.0) * 0.8 + vec3(1.0,0.8,0.5) * pow(sun, 400.0);
+        float st = fract(sin(dot(floor(vDir * 420.0), vec3(12.9898, 78.233, 45.164))) * 43758.5453);
+        col += vec3(1.0) * step(0.9975, st) * smoothstep(0.15, 0.5, h) * ${T.sky.stars.toFixed(2)};
+        col = mix(col, ${v3(T.sky.horizon)}, smoothstep(0.02, -0.08, h));
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -171,15 +220,15 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
   group.add(sky);
 
   // ---- ground and infield
-  const sandTex = canvasTexture(256, 256, (c) => noise(c, 256, 256, '#b8875a', ['#9c6f45', '#cfa070', '#8a5f3a'], 2500, 7), true);
+  const sandTex = canvasTexture(256, 256, (c) => noise(c, 256, 256, T.ground.base, T.ground.specks, 2500, 7), true);
   sandTex.repeat.set(60, 60);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(800, 48), new THREE.MeshLambertMaterial({ map: sandTex, color: '#c79a6c' }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(800, 48), new THREE.MeshLambertMaterial({ map: sandTex, color: T.ground.tint }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.05;
   group.add(ground);
 
   const grassTex = canvasTexture(64, 64, (c) => {
-    noise(c, 64, 64, '#3d8f3c', ['#2f7a31', '#4aa346'], 300, 3);
+    noise(c, 64, 64, T.grass.base, T.grass.specks, 300, 3);
     c.fillStyle = 'rgba(255,255,255,0.06)';
     c.fillRect(0, 0, 32, 64);
   }, true);
@@ -204,11 +253,11 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
   group.add(infield);
 
   // ---- racing surface
-  const trackTex = canvasTexture(256, 256, (c) => noise(c, 256, 256, '#c98f5a', ['#b07a48', '#dca46e', '#a86f40', '#e4b07c'], 5000, 11), true);
+  const trackTex = canvasTexture(256, 256, (c) => noise(c, 256, 256, T.track.base, T.track.specks, 5000, 11), true);
   const surface = new THREE.Mesh(ribbon(g, -0.95, W + 0.7, 0.02, 1, 0.2), new THREE.MeshLambertMaterial({ map: trackTex }));
   group.add(surface);
   // Harrowed lines just off the rail.
-  const lineMat = new THREE.MeshBasicMaterial({ color: '#e8c39a', transparent: true, opacity: 0.25 });
+  const lineMat = new THREE.MeshBasicMaterial({ color: T.track.lines, transparent: true, opacity: 0.25 });
   for (const d of [1.5, 3.2, 5.0]) group.add(new THREE.Mesh(ribbon(g, d, d + 0.06, 0.025, 2), lineMat));
 
   // ---- rails
@@ -230,12 +279,7 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
 
   // Outer fence with original sponsor boards.
   const boards = canvasTexture(2048, 128, (c) => {
-    const ads: [string, string, string][] = [
-      ['PALM VALLEY RACEWAY', '#ffcc22', '#1b2a6b'],
-      ['TINY MANA STUDIOS', '#ffffff', '#d4235a'],
-      ['DESERT KIBBLE CO.', '#1b1b1b', '#ffb21f'],
-      ['GOC  •  OWNERS CLUB', '#ffffff', '#178a4a'],
-    ];
+    const ads = T.boards;
     ads.forEach(([text, fg, bg], i) => {
       c.fillStyle = bg;
       c.fillRect(i * 512, 0, 512, 128);
@@ -261,7 +305,7 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
     const geo = wall(g, W + 0.75, 0, FENCE_H, 1, half ? stripLen : 32, s0, s1);
     group.add(new THREE.Mesh(geo, mat));
     group.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#d9dbe3', side: THREE.FrontSide })));
-    loader.load(`${import.meta.env.BASE_URL}ads/strip-${id}.webp`, (tex) => {
+    loader.load(`${import.meta.env.BASE_URL}ads/strip-${id === 'a' ? T.stripA : id}.webp`, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.wrapS = THREE.RepeatWrapping;
       tex.anisotropy = 4;
@@ -320,15 +364,15 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
   for (let t = 0; t < 9; t++) {
     const tier = new THREE.BoxGeometry(standLen, 0.9, 1.6);
     tier.translate(0, 0.45 + t * 0.9, standZ + t * 1.6);
-    standParts.push(colored(tier, t % 2 ? '#2b3a8f' : '#24307a'));
+    standParts.push(colored(tier, t % 2 ? T.stand.a : T.stand.b));
   }
   const backWall = new THREE.BoxGeometry(standLen + 2, 14, 1);
   backWall.translate(0, 7, standZ + 9 * 1.6 + 0.5);
-  standParts.push(colored(backWall, '#1a2160'));
+  standParts.push(colored(backWall, T.stand.back));
   const roof = new THREE.BoxGeometry(standLen + 6, 0.6, 18);
   roof.rotateX(-0.12);
   roof.translate(0, 15.5, standZ + 7);
-  standParts.push(colored(roof, '#d8dbe6'));
+  standParts.push(colored(roof, T.stand.roof));
   for (let i = -3; i <= 3; i++) {
     const col = new THREE.CylinderGeometry(0.3, 0.3, 15, 8);
     col.translate(i * 19, 7.5, standZ + 14);
@@ -374,7 +418,7 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
     c.fillText('OWNERS CLUB', 512, 320);
     c.fillStyle = '#7fd3ff';
     c.font = 'bold 44px Arial, sans-serif';
-    c.fillText('PALM VALLEY RACEWAY', 512, 420);
+    c.fillText(T.screenSub, 512, 420);
   });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), new THREE.MeshBasicMaterial({ map: screenTex }));
   screen.position.set(0, 8, -g.radius * 0.35);
@@ -410,37 +454,86 @@ export function buildStadium(g: TrackGeometry, startS: number, jackets: JacketDa
     panelParts.push(head);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#fff3d6', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
     glow.position.set(x * 0.97, 33, z * 0.97);
-    glow.scale.set(22, 22, 1);
+    glow.scale.set(22 * T.glow, 22 * T.glow, 1);
     group.add(glow);
   }
   group.add(new THREE.Mesh(mergeGeometries(poleParts)!, new THREE.MeshLambertMaterial({ vertexColors: true })));
   group.add(new THREE.Mesh(mergeGeometries(panelParts)!, new THREE.MeshBasicMaterial({ color: '#fffbe8' })));
 
-  // ---- palms and mountains
-  const palm = palmGeometry();
+  // ---- scenery (palms, oaks, neon pylons or clock towers) and the backdrop
+  const propGeo = T.props === 'oak' ? oakGeometry() : T.props === 'neon' ? neonGeometry() : T.props === 'spire' ? spireGeometry() : palmGeometry();
   const palmSpots: [number, number, number][] = [];
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2;
+  const nProps = T.props === 'spire' ? 6 : 14;
+  for (let i = 0; i < nProps; i++) {
+    const a = (i / nProps) * Math.PI * 2;
     palmSpots.push([Math.cos(a) * (g.straight / 2 + g.radius + 34) * 1.05, Math.sin(a) * (g.radius + 36), 0.8 + (i % 3) * 0.15]);
   }
-  for (const x of [-30, -12, 12, 30]) palmSpots.push([x, -g.radius * 0.7, 0.8]);
-  const palms = new THREE.InstancedMesh(palm, new THREE.MeshLambertMaterial({ vertexColors: true }), palmSpots.length);
+  if (T.props !== 'spire') for (const x of [-30, -12, 12, 30]) palmSpots.push([x, -g.radius * 0.7, 0.8]);
+  const propMat = T.props === 'neon' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true });
+  const palms = new THREE.InstancedMesh(propGeo, propMat, palmSpots.length);
   palmSpots.forEach(([x, z, sc], i) => {
     if (z > g.radius + W && Math.abs(x) < 70) z = -Math.abs(z); // keep the grandstand clear
     m.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i * 1.7), new THREE.Vector3(sc, sc, sc));
     palms.setMatrixAt(i, m);
   });
   group.add(palms);
-  const mountainParts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2 + (i % 3) * 0.05;
-    const r = 420 + (i % 4) * 60;
-    const h = 40 + ((i * 37) % 70);
-    const cone = new THREE.ConeGeometry(70 + ((i * 13) % 50), h, 5);
-    cone.translate(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
-    mountainParts.push(colored(cone, i % 2 ? '#6b3f5e' : '#7d4a5f'));
+  const backParts: THREE.BufferGeometry[] = [];
+  const [bc1, bc2] = T.backdropColors;
+  if (T.backdrop === 'mountains') {
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2 + (i % 3) * 0.05;
+      const r = 420 + (i % 4) * 60;
+      const h = 40 + ((i * 37) % 70);
+      const cone = new THREE.ConeGeometry(70 + ((i * 13) % 50), h, 5);
+      cone.translate(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
+      backParts.push(colored(cone, i % 2 ? bc1 : bc2));
+    }
+  } else if (T.backdrop === 'hills') {
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + (i % 2) * 0.1;
+      const r = 430 + (i % 3) * 70;
+      const hill = new THREE.SphereGeometry(110 + ((i * 29) % 60), 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+      hill.scale(1.6, 0.32 + ((i * 7) % 5) * 0.05, 1);
+      hill.translate(Math.cos(a) * r, -4, Math.sin(a) * r);
+      backParts.push(colored(hill, i % 2 ? bc1 : bc2));
+    }
+  } else if (T.backdrop === 'skyline') {
+    for (let i = 0; i < 70; i++) {
+      const a = (i / 70) * Math.PI * 2;
+      const r = 380 + ((i * 53) % 140);
+      const h = 30 + ((i * 41) % 120);
+      const w = 18 + ((i * 17) % 22);
+      const tower = new THREE.BoxGeometry(w, h, w);
+      tower.translate(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
+      backParts.push(colored(tower, i % 2 ? bc1 : bc2));
+    }
+  } else {
+    for (let i = 0; i < 90; i++) {
+      const a = (i / 90) * Math.PI * 2 + (i % 3) * 0.02;
+      const r = 300 + ((i * 37) % 120);
+      const h = 26 + ((i * 23) % 22);
+      const tree = new THREE.ConeGeometry(9 + ((i * 11) % 6), h, 6);
+      tree.translate(Math.cos(a) * r, h / 2 - 1, Math.sin(a) * r);
+      backParts.push(colored(tree, i % 2 ? bc1 : bc2));
+    }
   }
-  group.add(new THREE.Mesh(mergeGeometries(mountainParts)!, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
+  group.add(new THREE.Mesh(mergeGeometries(backParts)!, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
+  // City lights on the Neon Sands skyline: lit window bands.
+  if (T.backdrop === 'skyline') {
+    const winParts: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 70; i += 2) {
+      const a = (i / 70) * Math.PI * 2;
+      const r = 380 + ((i * 53) % 140);
+      const h = 30 + ((i * 41) % 120);
+      const w = 18 + ((i * 17) % 22);
+      for (let y = 8; y < h - 4; y += 9) {
+        const band = new THREE.BoxGeometry(w * 1.01, 1.6, w * 1.01);
+        band.translate(Math.cos(a) * r, y, Math.sin(a) * r);
+        winParts.push(colored(band, ['#ffd36b', '#20f0ff', '#ff4fbf'][(i + y) % 3]));
+      }
+    }
+    group.add(new THREE.Mesh(mergeGeometries(winParts)!, new THREE.MeshBasicMaterial({ vertexColors: true })));
+  }
 
   // ---- starting traps
   const traps = new THREE.Group();

@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import gameData from '../data';
 import {
-  KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, agingRead, bloomLevel, breedingForm, buyExotic, ceilingFactor, effAge, endDay, feed,
+  KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, agingRead, bloomLevel, breedingForm, buyExotic, ceilingFactor, effAge, feed,
   feedExotic, findDog, giveTreat, giveWater, kennel, pet, raceBlock, raiseToRacingAge, rating, retire, setDogName, stageName, useKennel,
   type ExoticId, type FoodId, type KennelDog, type KennelState,
 } from '../game/kennel';
 import { Cutscene } from './Cutscene';
-import { championships, enterChampionship, gradeOf, gradeProgress, gradeInfo, nextRace, theName, titleName, withdraw, ROUND_NAMES } from '../game/racing';
+import { Crest } from './Crest';
+import { OwnerForm, type OwnerDraft } from './SetupScreen';
+import { SeasonRecord } from './CalendarScreen';
+import { advanceDay } from '../game/career';
+import { calendarOf, championships, dayName, enterChampionship, feeBlock, gradeOf, roundDay, gradeProgress, gradeInfo, nextRace, theName, titleName, withdraw, ROUND_NAMES } from '../game/racing';
 import { BarryBubble, barry } from './BarryBubble';
 import type { Call, Moment } from '../game/announcer';
 import type { Flavor } from '../sim/genetics';
@@ -80,6 +84,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
   const [intro, setIntro] = useState(() => !seenIntro());
   const [farewell, setFarewell] = useState<KennelDog | null>(null);
   const [barryCall, setBarryCall] = useState<Call | null>(null);
+  const [editing, setEditing] = useState(false);
   const barrySays = (m: Moment) => setBarryCall(barry().line(m, performance.now() / 1000));
   const dog = findDog(k, sel) ?? k.dogs[0];
 
@@ -102,15 +107,16 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
       <header className="arcade-header">
         <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
         <div className="header-title">
-          <div className="kicker">{k.name.toUpperCase()} · DAY {k.day}</div>
+          <div className="kicker">{k.name.toUpperCase()} · {(() => { const c = calendarOf(k.day); return `${c.dayName.toUpperCase()} · WK ${c.week} · S${c.season}`; })()}</div>
           <h1>MY KENNEL</h1>
         </div>
         <div className="header-side">
+        {k.owner && <button className="owner-btn" onClick={() => setEditing(true)} aria-label="Owner profile"><Crest owner={k.owner} size={30} /></button>}
         <span className="credits" title="Credits (fictional): win races and sell pups at auction">{k.credits.toLocaleString()} cr</span>
         <button
           className="btn-ghost"
           onClick={() => {
-            const sum = kennel.update((s) => endDay(s));
+            const sum = kennel.update((s) => advanceDay(s));
             setToast(sum.notes.length ? sum.notes.slice(0, 3).join(' ') : `Day ${sum.day}. Everyone's rested.`);
           }}
         >
@@ -118,6 +124,14 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
         </button>
         </div>
       </header>
+      {!k.owner && (
+        <button className="litter-banner owner-banner" onClick={() => setEditing(true)}>🛡 Set up your owner profile: your name, kennel colours and crest ▶</button>
+      )}
+      {(() => {
+        const today = k.dogs.filter((d) => d.status === 'active' && nextRace(d, k.day).kind === 'champ');
+        if (!today.length) return null;
+        return <div className="litter-banner today-banner">🏁 Championship day: {today.map((d) => `${d.name} (${nextRace(d, k.day).short})`).join(', ')}. Race before you end the day!</div>;
+      })()}
       {k.litter && (
         <button className="litter-banner" onClick={() => onBreed(k.litter!.damId)}>🐾 A litter of {k.litter.pups.length} is waiting: choose which pups to keep ▶</button>
       )}
@@ -203,7 +217,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
 
           {dog.status === 'active' && (
             <div className="detail-actions">
-              <button className="btn-start" disabled={!!blockRace} title={blockRace ?? ''} onClick={() => onRace(dog.id)}>{dog.champ ? `${nextRace(dog).short.toUpperCase()} ▶` : 'RACE ▶'}</button>
+              <button className="btn-start" disabled={!!(blockRace ?? feeBlock(k, dog))} title={blockRace ?? feeBlock(k, dog) ?? ''} onClick={() => onRace(dog.id)}>{(() => { const r = nextRace(dog, k.day); return r.kind === 'champ' ? `${r.short.toUpperCase()} ▶` : `RACE ▶${r.fee ? ` · ${r.fee} cr` : ''}`; })()}</button>
               <button className="btn-start alt" onClick={() => onTrain(dog.id)}>TRAIN</button>
               <button className="btn-start alt" disabled={dog.ageMonths < K.aging.raceMinMonths} onClick={() => onBreed(dog.id)}>BREED</button>
               {dog.ageMonths < K.aging.raceMinMonths && (
@@ -270,6 +284,18 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
       )}
       {toast && <div className="toast">{toast}</div>}
       <BarryBubble call={barryCall} className="floating" hideAfter={9000} />
+      {editing && <OwnerModal onClose={() => setEditing(false)} />}
+      {k.lastSeason && !k.lastSeason.seen && (
+        <div className="modal" onClick={() => kennel.update((s) => { if (s.lastSeason) s.lastSeason.seen = true; })}>
+          <div className="modal-card season-review" onClick={(e) => e.stopPropagation()}>
+            <div className="kicker">END OF SEASON {k.lastSeason.season}</div>
+            <h2>SEASON REVIEW</h2>
+            <SeasonRecord s={k.lastSeason} title={k.name.toUpperCase()} />
+            <p className="fine">Season {k.lastSeason.season + 1} starts today: the Puppy Cup is this week, then the Silver Collar, the Veterans' Stakes and the Derby.</p>
+            <button className="btn-start" onClick={() => kennel.update((s) => { if (s.lastSeason) s.lastSeason.seen = true; })}>ON TO SEASON {k.lastSeason.season + 1} ▶</button>
+          </div>
+        </div>
+      )}
       {intro && (
         <Cutscene
           id="trainer"
@@ -324,12 +350,12 @@ function RacingPanel({ dog, onToast }: { dog: KennelDog; onToast: (m: string) =>
         </div>
       </div>
       <div className="champ-list">
-        {champs.map(({ c, ok, reason, entered }) => (
+        {champs.map(({ c, ok, reason, entered, days, season }) => (
           <div key={c.id} className={`champ-row ${entered ? 'entered' : ok ? '' : 'closed'}`}>
             <span className="champ-icon" aria-hidden>{c.icon}</span>
             <div className="champ-main">
               <b>{c.name}</b>
-              <span className="fine">{entered ? `Entered · next: the ${ROUND_NAMES[dog.champ!.round].toLowerCase()}` : reason ?? `${c.blurb} Winner ${c.prize['1'].toLocaleString()} cr.`}</span>
+              <span className="fine">{entered ? `Entered · ${ROUND_NAMES[dog.champ!.round].toLowerCase()} on ${dayName(roundDay(dog)!)} (day ${roundDay(dog)})` : reason ?? `${c.blurb} Heat ${days[0] === k.day ? 'today' : `day ${days[0]}`}${season !== calendarOf(k.day).season ? ` (season ${season})` : ''} · winner ${c.prize['1'].toLocaleString()} cr.`}</span>
             </div>
             {entered ? (
               <button className="btn-ghost small" onClick={() => { if (confirm(`Withdraw ${dog.name} from ${theName(c)}? The entry fee isn't refunded.`)) kennel.update((s) => withdraw(s, dog.id)); }}>WITHDRAW</button>
@@ -338,6 +364,27 @@ function RacingPanel({ dog, onToast }: { dog: KennelDog; onToast: (m: string) =>
             )}
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** Edit the owner profile (name, kennel name, flag, colours, crest). */
+function OwnerModal({ onClose }: { onClose: () => void }) {
+  const k = useKennel();
+  const [draft, setDraft] = useState<OwnerDraft>(() => ({ owner: k.owner ?? { name: '', nation: 'GB', colours: ['#1e63d6', '#ffd23f'], crest: 'paw' }, kennelName: k.name }));
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="modal-card owner-modal" onClick={(e) => e.stopPropagation()}>
+        <h2>OWNER PROFILE</h2>
+        <OwnerForm draft={draft} onChange={setDraft} />
+        <div className="row-actions">
+          <button className="btn-ghost" onClick={onClose}>CANCEL</button>
+          <button className="btn-start" disabled={!draft.owner.name.trim() || !draft.kennelName.trim()} onClick={() => {
+            kennel.update((s) => { s.owner = { ...draft.owner, name: draft.owner.name.trim() }; s.name = draft.kennelName.trim(); });
+            onClose();
+          }}>SAVE</button>
+        </div>
       </div>
     </div>
   );

@@ -32,7 +32,7 @@ export function RaceView({ session, fieldKey, attract, camera, forceShot, paused
   useEffect(() => {
     const canvas = canvasRef.current!;
     const sim = session.sim;
-    const r = new RaceRenderer(canvas, sim.track, sim.startS, session.setup.distance, attract ? null : session.playerTrap);
+    const r = new RaceRenderer(canvas, sim.track, sim.startS, session.setup.distance, attract ? null : session.playerTrap, (gameData.tracks[session.setup.trackId] as { theme?: string } | undefined)?.theme);
     rendererRef.current = r;
     if (handle) handle.current.renderer = r;
     r.onShotChange = (l) => props.current.onShot?.(l);

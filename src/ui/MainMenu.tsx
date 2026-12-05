@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { useKennel, activeDogs, kennel } from '../game/kennel';
+import { useKennel, activeDogs, kennel, needsSetup } from '../game/kennel';
+import { calendarOf } from '../game/racing';
+import { Crest } from './Crest';
 import { AudioPanel } from './AudioPanel';
 
-export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel';
+export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings' | 'channel' | 'calendar' | 'market';
 
-const TILES: { id: MenuTarget | 'calendar' | 'market' | 'hall' | 'options'; label: string; icon: string; soon?: string }[] = [
+const TILES: { id: MenuTarget | 'hall' | 'options'; label: string; icon: string; soon?: string }[] = [
   { id: 'race', label: 'RACE NOW', icon: '🏁' },
   { id: 'kennel', label: 'MY KENNEL', icon: '🏠' },
   { id: 'training', label: 'TRAINING', icon: '⏱️' },
   { id: 'breeding', label: 'BREEDING', icon: '🧬' },
-  { id: 'calendar', label: 'RACE CALENDAR', icon: '📅', soon: 'Phase 4' },
-  { id: 'market', label: 'MARKETPLACE', icon: '🛒', soon: 'Phase 2' },
+  { id: 'calendar', label: 'RACE CALENDAR', icon: '📅' },
+  { id: 'market', label: 'SALES RING', icon: '🛒' },
   { id: 'online', label: 'MULTIPLAYER', icon: '👥' },
   { id: 'channel', label: 'RACE CHANNEL', icon: '📺' },
   { id: 'rankings', label: 'RANKINGS', icon: '🏆' },
@@ -26,10 +28,10 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
       <header className="menu-top">
         <img className="menu-logo" src={`${import.meta.env.BASE_URL}brand/logo.webp`} alt="Greyhound Owners Club" onClick={onTitle} />
         <div className="kennel-badge">
-          <span className="badge-emblem">🐾</span>
+          {k.owner ? <Crest owner={k.owner} size={34} /> : <span className="badge-emblem">🐾</span>}
           <div>
-            <b>{k.name}</b>
-            <span>Day {k.day} · {activeDogs(k).length} dogs</span>
+            <b>{needsSetup(k) ? 'New kennel' : k.name}</b>
+            <span>{needsSetup(k) ? 'Tap My Kennel to begin' : `${calendarOf(k.day).label} · ${activeDogs(k).length} dog${activeDogs(k).length === 1 ? '' : 's'}`}</span>
           </div>
         </div>
       </header>
