@@ -4,7 +4,7 @@ import { generateRaceSetup } from './sim/generate';
 import { randomSeed } from './sim/rng';
 import type { RaceResult, RaceSetup } from './sim/types';
 import { initAudio } from './audio/sfx';
-import { findDog, kennel, raceBlock, rating, recordRace, toGreyhound } from './game/kennel';
+import { barryContext, findDog, kennel, raceBlock, rating, recordRace, toGreyhound } from './game/kennel';
 import { TitleScreen } from './ui/TitleScreen';
 import { MainMenu, type MenuTarget } from './ui/MainMenu';
 import { RaceCard } from './ui/RaceCard';
@@ -153,6 +153,7 @@ export default function App() {
           setup={setup}
           playerTrap={playerTrap}
           simOnly={simOnly}
+          barry={kennelDog ? barryContext(kennelDog) : undefined}
           onFinished={(r) => {
             // The finish fires every frame until the screen changes: handle it once per race.
             if (finishedKey.current === raceKey) return;

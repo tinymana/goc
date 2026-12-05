@@ -55,7 +55,7 @@ export interface KennelDog {
   litters: number;
   lastLitterDay: number | null;
   covers: { day: number; n: number };
-  record: { starts: number; wins: number; seconds: number; thirds: number; bestTime: number | null; onlineWins?: number; earnings?: number };
+  record: { starts: number; wins: number; seconds: number; thirds: number; bestTime: number | null; onlineWins?: number; earnings?: number; form?: number[] };
   /** Inherited longevity, 1..100 (50 = average). Hidden until the dog reaches veteran age. */
   longevity: number;
   /** Months this dog's decline is moved later (+) or earlier (-): genes, birth luck, and how it ages. */
@@ -134,6 +134,12 @@ export function effAge(d: Pick<KennelDog, 'ageMonths' | 'lifeShift'>): number {
   const phase = Math.min(1, (a - 30) / K.longevity.phaseInMonths);
   return Math.max(30, a - (d.lifeShift ?? 0) * phase);
 }
+/** What the announcer knows about a dog before it races. */
+export function barryContext(d: KennelDog) {
+  const form = d.record.form ?? [];
+  return { firstRace: d.record.starts === 0, streak: form.length >= 2 && form[0] === 1 && form[1] === 1, veteran: effAge(d) >= 54, lostLast: form.length > 0 && form[0] !== 1 };
+}
+
 /** Plain-words read on how a dog is ageing, once it's old enough to tell. */
 export function agingRead(d: KennelDog): string | null {
   if (effAge(d) < (K.aging.stages[K.aging.stages.length - 1][0] as number) && d.ageMonths < 48) return null;
@@ -561,6 +567,7 @@ export function recordRace(s: KennelState, id: string, position: number, time: n
   s.credits = (s.credits ?? 0) + purse;
   d.record.earnings = (d.record.earnings ?? 0) + purse;
   d.record.starts++;
+  d.record.form = [position, ...(d.record.form ?? [])].slice(0, 6);
   if (position === 1) d.record.wins++;
   if (position === 1 && roomId) d.record.onlineWins = (d.record.onlineWins ?? 0) + 1;
   if (position === 2) d.record.seconds++;

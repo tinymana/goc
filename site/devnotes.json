@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.7.1",
+      "date": "2026-12-05",
+      "title": "Barry's stories",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Barry introduces the runners: tap a dog on the race card and he'll tell you what it's about. On the Race Channel he walks you through the whole field."
+        },
+        {
+          "tag": "new",
+          "text": "After every race Barry tells a story: real greyhound history (Mick the Miller, Ballyregan Bob, the first mechanical hare), the legends of Palm Valley, and his own life with Mum, Uncle Clive's dachshund and his greyhound Biscuit. They carry on from race to race."
+        },
+        {
+          "tag": "new",
+          "text": "He notices things: a rare coat in the field, your dog's first race, a winning streak, an old pro, a comeback."
+        }
+      ]
+    },
+    {
       "version": "0.7",
       "date": "2026-12-05",
       "title": "Barry Barker, the Race Channel, rare coats and music",

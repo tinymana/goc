@@ -2,24 +2,143 @@
   "_doc": "The track announcer's script. Barry Barker (named by the CD, Dec 5), the voice of Palm Valley, with a British voice (classic greyhound commentary). {a} and {b} are dogs, called by trap number or jacket colour (never by name, so each spoken line is recorded once per number). {1} {2} {3} {last} are running-order places; {gap} is lengths. Lines are listed best first: the first `voice.voiced[category]` lines of each category are recorded (and they never use {b} or {gap}). Family-friendly, and never about betting.",
   "name": "Barry Barker",
   "title": "The Voice of Palm Valley",
-  "numbers": ["", "one", "two", "three", "four", "five", "six", "seven", "eight"],
-  "colours": ["", "Red", "Blue", "White", "Black", "Orange", "Yellow", "Green", "Pink"],
-  "mentions": ["the {num}", "the {num}", "number {num}", "the {colour}", "the {colour}, the {num},"],
+  "numbers": [
+    "",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight"
+  ],
+  "colours": [
+    "",
+    "Red",
+    "Blue",
+    "White",
+    "Black",
+    "Orange",
+    "Yellow",
+    "Green",
+    "Pink"
+  ],
+  "mentions": [
+    "the {num}",
+    "the {num}",
+    "number {num}",
+    "the {colour}",
+    "the {colour}, the {num},"
+  ],
   "voice": {
     "_doc": "Recording plan for ElevenLabs (scripts/announcerRecorder.ts). A British voice chosen by the CD (Dec 5); the recorder asks, so another voice ID can be pasted for a take. Audio tags direct Eleven v4's delivery and count as characters.",
     "voiceId": "a7I9d1Ry5iJrFlEm3pZG",
     "model": "eleven_v4",
-    "clipMentions": ["the {num}", "number {num}", "the {colour}"],
+    "clipMentions": [
+      "the {num}",
+      "number {num}",
+      "the {colour}"
+    ],
     "voiced": {
-      "intro": 7, "traps": 4, "trapsOpen": 5, "fastBreak": 5, "slowBreak": 5, "firstBend": 4, "leaderChange": 6, "bump": 2, "checked": 3, "wide": 3, "overtake": 4, "clear": 2, "backStraight": 3, "homeStraight": 4, "lateCharge": 5, "playerBurst": 3, "ignored": 3, "photoFinish": 4, "winner": 5, "winnerPhoto": 3, "winnerEasy": 3, "record": 2, "upset": 2, "playerWin": 3, "playerPlace": 2, "lull": 6, "after": 4
+      "intro": 7,
+      "traps": 4,
+      "trapsOpen": 5,
+      "fastBreak": 2,
+      "slowBreak": 2,
+      "firstBend": 2,
+      "leaderChange": 3,
+      "bump": 2,
+      "checked": 1,
+      "wide": 1,
+      "overtake": 2,
+      "clear": 1,
+      "backStraight": 3,
+      "homeStraight": 3,
+      "lateCharge": 3,
+      "playerBurst": 2,
+      "ignored": 1,
+      "photoFinish": 4,
+      "winner": 3,
+      "winnerPhoto": 2,
+      "winnerEasy": 1,
+      "record": 2,
+      "upset": 2,
+      "playerWin": 3,
+      "playerPlace": 2,
+      "lull": 6,
+      "after": 4,
+      "paradeOpen": 3,
+      "paradeTrap": 8,
+      "greyhoundLore": 19,
+      "palmLore": 14,
+      "barryLife": 13,
+      "rareCoats": 14,
+      "firstRace": 2,
+      "streak": 2,
+      "comeback": 2,
+      "veteran": 2,
+      "channelOpen": 3,
+      "channelFav": 1,
+      "channelClosing": 2,
+      "style_explosiveStarter": 2,
+      "style_frontRunner": 2,
+      "style_earlyPace": 2,
+      "style_balanced": 2,
+      "style_railSpecialist": 2,
+      "style_wideRunner": 2,
+      "style_lateCloser": 2,
+      "style_enduranceSpecialist": 2
     },
     "tags": {
-      "intro": "[warm, booming]", "traps": "[building excitement]", "trapsOpen": "[shouting]", "fastBreak": "[excited]",
-      "slowBreak": "[chuckles]", "firstBend": "[excited]", "leaderChange": "[excited]", "bump": "[surprised]", "checked": "[urgent]",
-      "wide": "[amused]", "overtake": "[excited]", "clear": "[amazed]", "backStraight": "[fast]", "homeStraight": "[shouting]",
-      "lateCharge": "[shouting]", "playerBurst": "[excited]", "ignored": "[laughs]", "photoFinish": "[shouting]", "winner": "[roaring]",
-      "winnerPhoto": "[relieved, excited]", "winnerEasy": "[laughing]", "record": "[amazed]", "upset": "[shocked]",
-      "playerWin": "[warmly]", "playerPlace": "[kindly]", "lull": "[conversational]", "after": "[warm, out of breath]"
+      "intro": "[warm, booming]",
+      "traps": "[building excitement]",
+      "trapsOpen": "[shouting]",
+      "fastBreak": "[excited]",
+      "slowBreak": "[chuckles]",
+      "firstBend": "[excited]",
+      "leaderChange": "[excited]",
+      "bump": "[surprised]",
+      "checked": "[urgent]",
+      "wide": "[amused]",
+      "overtake": "[excited]",
+      "clear": "[amazed]",
+      "backStraight": "[fast]",
+      "homeStraight": "[shouting]",
+      "lateCharge": "[shouting]",
+      "playerBurst": "[excited]",
+      "ignored": "[laughs]",
+      "photoFinish": "[shouting]",
+      "winner": "[roaring]",
+      "winnerPhoto": "[relieved, excited]",
+      "winnerEasy": "[laughing]",
+      "record": "[amazed]",
+      "upset": "[shocked]",
+      "playerWin": "[warmly]",
+      "playerPlace": "[kindly]",
+      "lull": "[conversational]",
+      "after": "[warm, out of breath]",
+      "paradeOpen": "[warm, booming]",
+      "paradeTrap": "[announcing]",
+      "greyhoundLore": "[storytelling, warm]",
+      "palmLore": "[storytelling, fond]",
+      "barryLife": "[chatty, chuckling]",
+      "rareCoats": "[amazed]",
+      "firstRace": "[encouraging]",
+      "streak": "[excited]",
+      "comeback": "[delighted]",
+      "veteran": "[respectful, warm]",
+      "channelOpen": "[upbeat]",
+      "channelFav": "[informative]",
+      "channelClosing": "[urgent, friendly]",
+      "style_explosiveStarter": "[amused]",
+      "style_frontRunner": "[amused]",
+      "style_earlyPace": "[amused]",
+      "style_balanced": "[amused]",
+      "style_railSpecialist": "[amused]",
+      "style_wideRunner": "[amused]",
+      "style_lateCloser": "[amused]",
+      "style_enduranceSpecialist": "[amused]"
     },
     "order": {
       "lead": "{a} leads,",
@@ -190,20 +309,170 @@
       "Lovely evening for it. I'm wearing my lucky socks. Both of them!",
       "That's a fast pace. Faster than me getting to the snack bar, and that's saying something."
     ],
-    "rareCoat": [
-      "And would you look at that coat! A {coat} greyhound in the field tonight!",
-      "Folks, we have a {coat} running tonight. I've only ever seen a handful!",
-      "Is that a {coat}? Somebody pinch me!"
-    ],
-    "miniHorse": [
-      "Wait. Is that... a horse? No, it's a greyhound in a racehorse coat! Only at Palm Valley!",
-      "We've got a Mini Horse tonight! I always wanted to call the horses. Close enough!"
-    ],
     "after": [
       "That's the race! I'm going for a pie.",
       "What a race! My voice has gone. Mostly.",
       "Brilliant stuff at Palm Valley. Same time next race!",
       "Right, I need a sit down. I am sitting down. I need a lie down."
+    ],
+    "paradeOpen": [
+      "Let's meet the runners!",
+      "Here's tonight's field. Have a good look, folks.",
+      "Into the parade they come. Aren't they gorgeous?"
+    ],
+    "paradeTrap": [
+      "In trap one, in the red,",
+      "In trap two, in the blue,",
+      "In trap three, in the white,",
+      "In trap four, in the black,",
+      "In trap five, in the orange,",
+      "In trap six, in the yellow,",
+      "In trap seven, in the green,",
+      "In trap eight, in the pink,"
+    ],
+    "style_explosiveStarter": [
+      "an explosive starter. Blink and you'll miss the break.",
+      "an explosive starter. Out of those traps like a cork from a bottle."
+    ],
+    "style_frontRunner": [
+      "a front runner. Likes the view from the front, and the view is lovely.",
+      "a front runner. Catch me if you can, that's the plan."
+    ],
+    "style_earlyPace": [
+      "plenty of early pace. Gets on with it, no messing about.",
+      "an early-pace dog. Always first to the dinner bowl, I'm told."
+    ],
+    "style_balanced": [
+      "a balanced runner. Does a bit of everything, and does it well.",
+      "a balanced type. Steady, sensible, sneaky good."
+    ],
+    "style_railSpecialist": [
+      "a rail specialist. Hugs that inside like it owes him money.",
+      "a rail specialist. Never met a short cut it didn't like."
+    ],
+    "style_wideRunner": [
+      "a wide runner. Likes a bit of room, and takes the scenic route.",
+      "a wide runner. Goes round the outside, waves at the crowd."
+    ],
+    "style_lateCloser": [
+      "a late closer. Saves it all for the run home. Patience, folks.",
+      "a late closer. Starts slow, finishes like a freight train."
+    ],
+    "style_enduranceSpecialist": [
+      "a stayer. Could run all night, and might.",
+      "an endurance specialist. The further, the better."
+    ],
+    "greyhoundLore": [
+      "Here's one for you. A greyhound can hit about forty-five miles an hour, and it gets there in just six strides.",
+      "Greyhounds run what's called a double-suspension gallop. Twice in every stride, all four feet are off the ground. They're basically flying.",
+      "Over a hundred metres, a top greyhound takes about five and a third seconds. The fastest human ever took nine and a half. Sorry, humans.",
+      "Greyhounds are sighthounds. Those wide-set eyes see a lot of what's going on behind them. Very handy for spotting the snack trolley.",
+      "For all that speed, retired greyhounds are famous couch potatoes. Forty-five mile an hour couch potatoes.",
+      "When a greyhound sleeps on its back with its legs in the air, owners call it roaching. Very dignified.",
+      "Greyhounds have hardly any body fat, which is why you'll see them in little coats on chilly days. Fashion and function.",
+      "Despite the name, hardly any greyhounds are actually grey. Fawn, brindle, black, white, red... take your pick.",
+      "A greyhound's heart is big for its size, and they've got more fast-twitch muscle than any other breed. That's the get-up-and-go.",
+      "The mechanical hare was the idea of an American called Owen Patrick Smith. His first track opened in Emeryville, California, in 1919. Harold owes him everything.",
+      "Britain's first race round an oval track was at Belle Vue in Manchester, on the twenty-fourth of July, 1926. About seventeen hundred people turned up.",
+      "Long before tracks, greyhounds were coursing dogs. The first official coursing meeting was held at Swaffham, in Norfolk, in 1776.",
+      "Back in Queen Elizabeth the First's day, the Duke of Norfolk drew up the first rules for judging coursing. Very official. Very Tudor.",
+      "Mick the Miller was the first greyhound to win the English Derby twice, in 1929 and 1930. A brindle, like half of tonight's field.",
+      "In 1929, Mick the Miller became the first greyhound to run five hundred and twenty-five yards in under thirty seconds.",
+      "Mick the Miller even starred in a film, Wild Boy, in 1934. And you can still go and see him, at the Natural History Museum at Tring.",
+      "Ballyregan Bob won thirty-two races in a row, in 1985 and '86. Still the world record. I can't do thirty-two of anything in a row.",
+      "When Ballyregan Bob went for win number thirty-two at Hove, they interrupted the BBC Nine O'Clock News to show the race live. Imagine that!",
+      "In Britain, most greyhound races have six runners. Here at Palm Valley we run eight, because we like a crowd."
+    ],
+    "palmLore": [
+      "Palm Valley Raceway's opening night, the floodlights fused, so the first race was run by car headlights. It's true. It's in the brochure.",
+      "Harold the hare has been running the rail here since opening night. Never caught. We've repainted him four times. He's very vain.",
+      "Every palm tree along the back straight was planted by our first groundskeeper, Big Dot. One for every champion. She ran out of room years ago.",
+      "Old-timers still talk about Comet Annie, the queen of Palm Valley. Forty wins, and she never once took the inside rail. Did it the hard way, every time.",
+      "The night Harold broke down, the whole field stopped, sat, and waited for him. Best-behaved race I've ever called.",
+      "Some say trap four is unlucky. Nonsense. Mind you, I never stand next to it.",
+      "The commentary box used to be the old feed store. On warm nights it still smells of biscuits. I'm not complaining.",
+      "Our photo-finish camera is older than me. Still has its original lens cap. We lost the original lens.",
+      "The finish line here was painted by hand. It's a little bit wobbly. Don't tell the stewards.",
+      "The Palm Valley Derby trophy is so big, it has its own kennel.",
+      "If you listen closely on the back straight, you can hear Harold humming. It's the motor. But I like to think it's Harold.",
+      "First rule of Palm Valley: nobody touches Barry's lucky microphone. Second rule: see rule one.",
+      "Comet Annie's great-great-granddaughter raced here last season. Same white socks. Gave me goosebumps.",
+      "Big Dot always said the track knows a champion before the owner does. I've never once seen her wrong."
+    ],
+    "barryLife": [
+      "When I was a lad, I wanted to be a racing driver. Turns out I just liked shouting about fast things.",
+      "My first ever race call was at a village fete. Two dogs and a goat. The goat won. Nobody's ever explained how.",
+      "Mum Maureen has listened to every race I've ever called. She rates me seven out of ten. Eight on a good night.",
+      "Uncle Clive once tried to enter his dachshund here. We had to have a little word.",
+      "I've got a retired greyhound at home called Biscuit. Eleven years old. Owns the sofa. Owns me, really.",
+      "Biscuit's new trick is sleeping upside down. Roaching, they call it. I call it showing off.",
+      "My lucky socks were knitted by Mum. One red, one blue. Trap one and trap two. I'm superstitious, not daft.",
+      "I lost my voice once, right before a big final. Called the whole race in a whisper. Best ratings we ever had.",
+      "Mum's texted. Uncle Clive's dachshund has entered a show. Wish him luck, everybody.",
+      "Update from Mum: the dachshund came second. Out of two. Very proud family.",
+      "People ask what I do on my nights off. I watch replays of these races. Don't tell anyone.",
+      "Biscuit's pinched my seat on the sofa again. She says it's hers. She's probably right.",
+      "One day I'll retire somewhere quiet, with a sofa and a greyhound. Oh, hang on. I've already got both."
+    ],
+    "rareCoats": [
+      "A Blue Merle in the field tonight! Like a stormy sky with legs.",
+      "Look at that Tricolour coat! Black, tan and white. Very smart.",
+      "Is that a Dalmatian? No, it's a greyhound in a Dalmatian coat! Count the spots if you can catch it.",
+      "A Silver greyhound tonight. Shines like a trophy under these lights.",
+      "We've got a Tiger-striped greyhound! Somebody check it's not an actual tiger.",
+      "A Panda greyhound! Black and white and quick all over.",
+      "A Zebra-striped greyhound tonight! Stripes do make you faster, I'm told. By me.",
+      "Look at those rosettes! A Leopard coat in the field tonight!",
+      "A Snow Leopard greyhound! Cool as ice, quick as anything.",
+      "A Golden greyhound! Legendary! I need to sit down.",
+      "A Ghost greyhound in the field. Pale as moonlight. Gives me the shivers, in a good way.",
+      "Look at that! A Galaxy coat! Stars and all! Out of this world!",
+      "Tie-Dye! A Tie-Dye greyhound! In all my years! Somebody take a picture!",
+      "Wait. Is that... a horse? No! It's a greyhound in a racehorse coat! The Mini Horse is here!"
+    ],
+    "firstRace": [
+      "A first race tonight for one of our owners' dogs. Big moment! Deep breaths, everyone.",
+      "Somebody's dog is making its debut tonight. First race nerves! Good luck, youngster."
+    ],
+    "streak": [
+      "One of tonight's runners is on a winning streak. Can it keep it going?",
+      "We've got a dog on a hot streak tonight. Everyone's watching that one."
+    ],
+    "comeback": [
+      "And that's a comeback! Lost last time out, won tonight. That's the spirit!",
+      "Back to winning ways! Lovely stuff, owner."
+    ],
+    "veteran": [
+      "A veteran in the field tonight. Wise old legs. Never count them out.",
+      "There's an old pro in this race. Seen it all, done it all. Still loves it."
+    ],
+    "channelOpen": [
+      "Welcome to the Race Channel! Barry Barker here, and there's a race every ninety seconds.",
+      "Another race coming up on the Race Channel. Have a look at the card!",
+      "Race Channel, live from Palm Valley. Let's see who's running."
+    ],
+    "channelFav": [
+      "{a} is the favourite for this one."
+    ],
+    "channelClosing": [
+      "The card's closing in a moment! Last chance to make your picks.",
+      "Nearly time! The dogs are heading to the traps."
     ]
-  }
+  },
+  "rareCoatOrder": [
+    "merle",
+    "tricolour",
+    "dalmatian",
+    "silver",
+    "tiger",
+    "panda",
+    "zebra",
+    "leopard",
+    "snowLeopard",
+    "golden",
+    "ghost",
+    "galaxy",
+    "tiedye",
+    "miniHorse"
+  ]
 }

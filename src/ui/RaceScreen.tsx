@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
 import { RaceSession, COUNTDOWN_SECONDS } from '../game/RaceSession';
 import { CutsceneArt, loadingArt } from './Cutscene';
-import { Announcer, type Call } from '../game/announcer';
+import { Announcer, type BarryContext, type Call } from '../game/announcer';
 import { hush, prefetch, recordings, say, voiceOn } from '../audio/voice';
 import type { ControlStatus } from '../sim/race';
 import type { RaceAction, RaceResult, RaceSetup } from '../sim/types';
@@ -22,6 +22,8 @@ interface Props {
   externalSession?: RaceSession;
   spectating?: boolean;
   onlineLabel?: string;
+  /** What Barry knows about your dog (first race, streak, veteran, lost last time). */
+  barry?: BarryContext;
 }
 
 interface HudState {
@@ -37,7 +39,7 @@ interface HudState {
 
 const CAMERA_CYCLE: CameraMode[] = ['broadcast', 'side', 'elevated', 'trackside', 'player', 'leader'];
 
-export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, externalSession, spectating, onlineLabel }: Props) {
+export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, externalSession, spectating, onlineLabel, barry }: Props) {
   const online = !!externalSession;
   const session = useMemo(() => {
     if (externalSession) return externalSession;
@@ -54,7 +56,7 @@ export function RaceScreen({ setup, playerTrap, simOnly, onFinished, onQuit, ext
   const [hud, setHud] = useState<HudState | null>(null);
   const [caption, setCaption] = useState<Call | null>(null);
   // Barry calls the race: one line at a time, voiced when the voice is on.
-  const announcer = useMemo(() => new Announcer(setup, simOnly && !externalSession ? null : playerTrap, recordings()), [setup, playerTrap, simOnly, externalSession]);
+  const announcer = useMemo(() => new Announcer(setup, simOnly && !externalSession ? null : playerTrap, recordings(), barry), [setup, playerTrap, simOnly, externalSession]);
   useEffect(() => {
     // Warm up the openers so the first calls are instant.
     const r = recordings();

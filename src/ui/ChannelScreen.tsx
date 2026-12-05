@@ -9,6 +9,8 @@ import { playMusic } from '../audio/music';
 import { initAudio } from '../audio/sfx';
 import { CoatSwatch } from './DogViewer';
 import { RaceScreen } from './RaceScreen';
+import { BarryBubble, barry } from './BarryBubble';
+import type { Call } from '../game/announcer';
 import { TrapChip, ordinal } from './format';
 
 // The Race Channel: a CPU race every 90 seconds, the same for every player. Bet credits on the
@@ -67,6 +69,40 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     setPicks([]);
   }, [slot, kind]);
+
+  // Barry hosts the card: welcome, the parade of runners, the favourite, then "last chance".
+  const [barryCall, setBarryCall] = useState<Call | null>(null);
+  const [script, setScript] = useState<{ slot: number; step: number; next: number }>({ slot: -1, step: 0, next: 0 });
+  useEffect(() => {
+    if (watching !== null) return;
+    if (script.slot !== slot) {
+      setScript({ slot, step: 0, next: now + 600 });
+      return;
+    }
+    if (now < script.next || now >= times.raceStart) return;
+    const b = barry();
+    const t = now / 1000;
+    const order = [...setup.entries].sort((a, c) => a.trap - c.trap);
+    let call: Call | null = null;
+    let wait = 6000;
+    if (now >= times.closes - 6000 && script.step < 100) {
+      setBarryCall(b.line('channelClosing', t));
+      setScript({ slot, step: 100, next: Infinity });
+      return;
+    }
+    if (script.step === 0) call = b.line('channelOpen', t);
+    else if (script.step <= order.length) {
+      const e = order[script.step - 1];
+      call = b.parade(e.trap, e.dog.runningStyle, t);
+      wait = 4200;
+    } else if (script.step === order.length + 1) call = b.favourite(fav, t);
+    else wait = Infinity;
+    if (call) setBarryCall(call);
+    if (script.step < 100) setScript({ slot, step: script.step + 1, next: now + wait });
+  }, [now, slot, watching]);
+  useEffect(() => {
+    if (finished === slot) setTimeout(() => setBarryCall(barry().story(Date.now() / 1000)), 1500);
+  }, [finished, slot]);
 
   useEffect(() => {
     playMusic(watching !== null ? 'race' : finished === slot ? 'results' : 'card');
@@ -165,6 +201,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
         </div>
 
         <aside className="lobby-side">
+          <BarryBubble call={barryCall} />
           {phase === 'betting' && !result && (
             <div className="panel bet-slip">
               <h3>BET SLIP</h3>

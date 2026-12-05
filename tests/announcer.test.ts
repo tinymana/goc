@@ -67,7 +67,7 @@ describe('the announcer', () => {
   it('the recording plan fits the ElevenLabs budget, one clip per number for lines that name a dog', () => {
     const clips = allClips();
     const credits = clips.reduce((t, c) => t + recordingText(c).length, 0);
-    expect(credits).toBeLessThan(30000); // CD has 40k credits; leave room for retakes
+    expect(credits).toBeLessThan(27000); // CD's whole balance is 30k
     expect(new Set(clips.map((c) => c.id)).size).toBe(clips.length);
     expect(clips.filter((c) => c.id.startsWith('winner-0-')).length).toBe(8);
     for (const c of clips) expect(c.text).not.toMatch(/\{|\}/);
@@ -89,5 +89,40 @@ describe('the announcer', () => {
     const order = ann.next(500)!;
     rnd.mockRestore();
     expect(order.clips).toEqual(['order-lead-3', 'order-from-5', 'order-third-1']);
+  });
+
+  it('Barry parades the runners by trap and style, tells stories in order, and spots rare coats', () => {
+    const ann = new Announcer(null, null, null);
+    const p = ann.parade(3, 'railSpecialist', 1);
+    expect(p.say).toMatch(/^In trap three, in the white, a rail specialist/);
+    expect(p.segments[0]).toEqual({ trap: 3 });
+    // Stories take turns between the three pools and carry on where they left off.
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) });
+    const a = ann.story(1).say, b = ann.story(2).say, c = ann.story(3).say, d = ann.story(4).say;
+    expect(a).toBe(A.lines.greyhoundLore[0]);
+    expect(b).toBe(A.lines.palmLore[0]);
+    expect(c).toBe(A.lines.barryLife[0]);
+    expect(d).toBe(A.lines.greyhoundLore[1]);
+    vi.unstubAllGlobals();
+    // A Tie-Dye in the field gets its own line before the off.
+    const setup = generateRaceSetup(12, gameData, {});
+    setup.entries[2].dog.look = { ...setup.entries[2].dog.look!, rare: { id: 'tiedye', tier: 'ultra' } };
+    const r = new Announcer(setup, null, null, { firstRace: true });
+    r.update(0, 'countdown', 3.6, [], { backStraight: false, homeStraight: false }, 0);
+    const says = [r.next(0), r.next(0.01), r.next(0.02)].map((x) => x?.say ?? '');
+    expect(says.some((x) => /Tie-Dye/.test(x))).toBe(true);
+    expect(says.some((x) => /first race/i.test(x))).toBe(true);
+  });
+
+  it('records every parade, lore and rare-coat line within the whole-balance budget', () => {
+    const ids = new Set(allClips().map((c) => c.id));
+    for (let t = 0; t < 8; t++) expect(ids.has(`paradeTrap-${t}`)).toBe(true);
+    expect(ids.has('style_lateCloser-1')).toBe(true);
+    expect(ids.has(`greyhoundLore-${A.lines.greyhoundLore.length - 1}`)).toBe(true);
+    expect(ids.has(`rareCoats-${A.lines.rareCoats.length - 1}`)).toBe(true);
+    expect(ids.has('channelFav-0-8')).toBe(true);
+    const credits = allClips().reduce((t, c) => t + recordingText(c).length, 0);
+    expect(credits).toBeLessThan(27000); // CD's whole balance is 30k: leave room for retakes
   });
 });

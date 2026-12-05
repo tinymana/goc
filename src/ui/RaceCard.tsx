@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import gameData from '../data';
+import type { Call } from '../game/announcer';
+import { BarryBubble, barry } from './BarryBubble';
 import { overallRating } from '../sim/generate';
 import type { Greyhound, RaceSetup } from '../sim/types';
 import { TrapChip } from './format';
@@ -31,6 +34,12 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
   const mine = setup.entries.find((e) => e.trap === playerTrap)!;
   const style = gameData.styles[mine.dog.runningStyle];
   const pers = gameData.personalities[mine.dog.personality];
+  // Barry's parade: he introduces whichever runner you're looking at.
+  const [call, setCall] = useState<Call | null>(null);
+  useEffect(() => {
+    const t = performance.now() / 1000;
+    setCall(barry().parade(playerTrap, mine.dog.runningStyle, t));
+  }, [playerTrap, setup.seed]);
   return (
     <div className="screen card-screen">
       <header className="arcade-header">
@@ -73,6 +82,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
         </div>
 
         <aside className="profile">
+          <BarryBubble call={call} className="in-card" />
           <div className="profile-head">
             <TrapChip trap={mine.trap} size="lg" />
             <div>

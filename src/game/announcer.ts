@@ -25,6 +25,29 @@ type Category = keyof typeof A.lines;
 const STALE: Record<number, number> = { 0: 1.6, 1: 2.2, 2: 3.2, 3: 99 };
 let nextId = 1;
 
+export interface BarryContext { firstRace?: boolean; streak?: boolean; veteran?: boolean; lostLast?: boolean }
+
+// Stories carry on from race to race (Palm Valley's history and Barry's life are told in order).
+const STORY_KEY = 'goc.barry.v1';
+type Pools = 'greyhoundLore' | 'palmLore' | 'barryLife';
+const POOLS: Pools[] = ['greyhoundLore', 'palmLore', 'barryLife'];
+function storyState(): { turn: number; at: Record<Pools, number> } {
+  try {
+    const v = JSON.parse(localStorage.getItem(STORY_KEY) ?? 'null');
+    if (v?.at) return v;
+  } catch {
+    /* fresh */
+  }
+  return { turn: 0, at: { greyhoundLore: 0, palmLore: 0, barryLife: 0 } };
+}
+function saveStory(v: ReturnType<typeof storyState>) {
+  try {
+    localStorage.setItem(STORY_KEY, JSON.stringify(v));
+  } catch {
+    /* fine */
+  }
+}
+
 export class Announcer {
   private queue: Call[] = [];
   private used = new Map<Category, number[]>();
@@ -38,8 +61,9 @@ export class Announcer {
   private clearCalled = false;
   private finished = false;
 
-  /** `recorded`: the clip ids that exist. With recordings, the announcer only says lines he's recorded. */
-  constructor(private setup: RaceSetup, private playerTrap: number | null, private recorded: Set<string> | null = null) {}
+  /** `recorded`: the clip ids that exist. With recordings, the announcer only says lines he's recorded.
+   *  `context`: what Barry knows about your dog before the off (first race, a streak, a veteran, lost last time). */
+  constructor(private setup: RaceSetup | null, private playerTrap: number | null, private recorded: Set<string> | null = null, private context: BarryContext = {}) {}
 
   private clipFor(cat: Category, i: number, trap: number | null): string | null {
     if (!this.recorded || !isVoiced(cat, i)) return null;
@@ -68,7 +92,7 @@ export class Announcer {
   }
 
   /** Builds a call from a template: {a} {b} {1} {2} {3} {last} are dogs, {gap} lengths. */
-  private make(cat: Category, priority: Call['priority'], at: number, dogs: Record<string, number> = {}, extra: Record<string, string> = {}, tone: Call['tone'] = 'info'): Call {
+  private make(cat: Category, priority: Call['priority'], at: number, dogs: Record<string, number> = {}, extra: Record<string, string> = {}, tone: Call['tone'] = 'info', fixedLine?: number): Call {
     if (cat === 'order' && this.recorded && dogs[1] && dogs[2] && dogs[3]) {
       const ids = [`order-lead-${dogs[1]}`, `order-from-${dogs[2]}`, `order-third-${dogs[3]}`];
       if (ids.every((x) => this.recorded!.has(x))) {
@@ -80,7 +104,7 @@ export class Announcer {
         };
       }
     }
-    const lineIdx = this.pick(cat, dogs.a ?? null);
+    const lineIdx = fixedLine ?? this.pick(cat, dogs.a ?? null);
     const tpl = (A.lines[cat] as string[])[lineIdx];
     const clip = this.clipFor(cat, lineIdx, dogs.a ?? null);
     const segments: Segment[] = [];
@@ -180,7 +204,7 @@ export class Announcer {
     if (photo) this.push(this.make('photoFinish', 3, t, {}, {}, 'hot'));
     const cat: Category = photo ? 'winnerPhoto' : marginSeconds / secondsPerLength >= 4 ? 'winnerEasy' : 'winner';
     this.push(this.make(cat, 3, t + 0.01, { a: trap }, {}, 'hot'));
-    if (trap === this.playerTrap) this.push(this.make('playerWin', 3, t + 0.02, {}, {}, 'player'));
+    if (trap === this.playerTrap) this.push(this.make(this.context.lostLast ? 'comeback' : 'playerWin', 3, t + 0.02, {}, {}, 'player'));
   }
 
   /** Every frame: pre-race patter, running-order calls and lulls. `gapLengths` is the leader's lead. */
@@ -191,12 +215,15 @@ export class Announcer {
         this.push(this.make('intro', 0, t));
         this.queue[this.queue.length - 1].priority = 2; // let him finish his hello
         // A rare coat in the field gets a mention (text and device voice; not in the recorded set).
-        const rare = this.setup.entries.find((e) => e.dog.look?.rare);
-        if (rare?.dog.look?.rare) {
-          const horse = rare.dog.look.rare.id === 'miniHorse';
-          this.push(this.make(horse ? 'miniHorse' : 'rareCoat', 1, t + 0.01, {}, { coat: rare.dog.look.name }));
-          this.queue[this.queue.length - 1].priority = 2;
+        const rare = this.setup?.entries.find((e) => e.dog.look?.rare);
+        const idx = rare?.dog.look?.rare ? A.rareCoatOrder.indexOf(rare.dog.look.rare.id) : -1;
+        if (idx >= 0) {
+          this.push(this.make('rareCoats', 2, t + 0.01, {}, {}, 'hot', idx));
         }
+        // What Barry knows about your dog.
+        const c = this.context;
+        const sit: Category | null = c.firstRace ? 'firstRace' : c.streak ? 'streak' : c.veteran ? 'veteran' : null;
+        if (sit) this.push(this.make(sit, 2, t + 0.02, {}, {}, 'player'));
       }
       if (!this.trapsCalled && countdownLeft <= 2.2) {
         this.trapsCalled = true;
@@ -218,7 +245,7 @@ export class Announcer {
       this.lastOrder = t;
       if (this.lulls < 1 && quiet > 3.5 && Math.random() < 0.3) {
         this.lulls++;
-        this.push(this.make('lull', 0, t));
+        this.push(Math.random() < 0.4 ? this.story(t) : this.make('lull', 0, t));
       } else {
         this.push(this.make('order', 0, t, { 1: order[0].trap, 2: order[1].trap, 3: order[2].trap, last: order[order.length - 1].trap }));
       }
@@ -228,6 +255,42 @@ export class Announcer {
   /** After the result is in (and any photo has been read): a closing quip. */
   signOff(t: number): void {
     this.push(this.make('after', 0, t), 'after', 99);
+  }
+
+  /** A story: real greyhound lore, Palm Valley's history or Barry's life, taking turns and told in order. */
+  story(t: number): Call {
+    const st = storyState();
+    // With recordings, skip to the next recorded line in each pool.
+    const pool = POOLS[st.turn % POOLS.length];
+    const lines = A.lines[pool] as string[];
+    let i = st.at[pool] % lines.length;
+    if (this.recorded) for (let n = 0; n < lines.length && !this.clipFor(pool, i, null); n++) i = (i + 1) % lines.length;
+    st.at[pool] = i + 1;
+    st.turn++;
+    saveStory(st);
+    const c = this.make(pool, 0, t, {}, {}, 'info', i);
+    c.excite = 0.25;
+    return c;
+  }
+
+  /** Introduces a runner by trap and running style (the parade). */
+  parade(trap: number, style: string, t: number): Call {
+    const cat = `style_${style}` as Category;
+    const styleLines = (A.lines[cat] as string[] | undefined) ?? ['a fine-looking dog.'];
+    const si = Math.floor(Math.random() * styleLines.length);
+    const trapLine = (A.lines.paradeTrap as string[])[trap - 1];
+    const ids = [`paradeTrap-${trap - 1}`, `${cat}-${si}`];
+    const clips = this.recorded && ids.every((x) => this.recorded!.has(x)) ? ids : undefined;
+    return { id: nextId++, priority: 1, at: t, tone: trap === this.playerTrap ? 'player' : 'info', excite: 0.45, clips,
+      segments: [{ trap }, ` ${trapLine.replace(/^In trap \w+, /, '')} ${styleLines[si]}`], say: `${trapLine} ${styleLines[si]}` };
+  }
+
+  /** Single lines for the screens around the races (parade opener, the Race Channel). */
+  line(cat: 'paradeOpen' | 'channelOpen' | 'channelClosing', t: number): Call {
+    return this.make(cat, 1, t);
+  }
+  favourite(trap: number, t: number): Call {
+    return this.make('channelFav', 1, t, { a: trap });
   }
 
   /** The next call to make now, if any (drops anything that's gone stale). */

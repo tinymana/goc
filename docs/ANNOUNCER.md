@@ -4,6 +4,14 @@
 
 **Personality:** loud, warm, over-caffeinated, superstitious (lucky socks that don't match), forever losing his hot dog, a mum (Maureen) who texts him mid-race, and a feud with Harold the mechanical hare ("never been caught, very smug about it"). Family-friendly; he never talks about betting odds or money.
 
+## Away from the race
+- **The parade:** on the race card he introduces the runner you're looking at ("In trap four, in the black, plenty of early pace..."), one recorded take per trap plus two per running style, joined at the comma. On the Race Channel he hosts the card: welcome, all eight runners, the favourite, then "last chance".
+- **Stories:** after every race (and now and then in a quiet stretch) he tells one, taking turns between three pools, and each pool carries on where it left off (saved on the device), so they unfold over many races:
+  - *Greyhound lore*, real and checked: 45 mph in six strides, the double-suspension gallop, "45-mph couch potatoes", roaching, O.P. Smith's mechanical hare (Emeryville, 1919), Belle Vue 1926, Swaffham 1776, the Duke of Norfolk's coursing rules, Mick the Miller (back-to-back Derbies 1929–30, the film *Wild Boy*, Tring), Ballyregan Bob's 32 in a row (the BBC Nine O'Clock News interrupted for the 32nd).
+  - *Palm Valley lore* (ours): opening night by car headlights, Harold the hare, Big Dot's palm trees, Comet Annie, the wobbly finish line.
+  - *Barry's life*: the village-fete goat, Mum Maureen's ratings, Uncle Clive's dachshund saga, his retired greyhound Biscuit.
+- **Situational calls:** each of the 15 rare coats by name, your dog's first race, a winning streak, a veteran, and a comeback win.
+
 ## How he calls a race
 
 - Dogs are called by **trap number or jacket colour** ("the three", "number five", "the Red"), never by name. That keeps every spoken line recordable once per number (8 clips).
@@ -22,12 +30,12 @@
 The plan records the first N lines of each category (`voice.voiced`; now every line that names at most one dog), each once per trap number when it names a dog, plus the running-order pieces ("the five leads," / "from the two," / "and the one third."). Each line is preceded by the category's audio tag (`voice.tags`, e.g. `[shouting]`), which Eleven v4 uses for delivery.
 
 ```bash
-npx tsx scripts/announcerRecorder.ts --dry                        # 532 clips, ~28,300 credits
+npx tsx scripts/announcerRecorder.ts --dry                        # 408 clips, ~26,000 credits
 npx tsx scripts/announcerRecorder.ts > record-announcer.command   # send to the CD's Mac, double-click
 node scripts/importAnnouncer.mjs goc-announcer-voices.zip         # trims, levels, 64 kbps mono -> public/voice/announcer + manifest
 npx tsx scripts/announcerRecorder.ts --only winner-0-3,winner-1-5 > retake.command   # retakes
 ```
 
-Budget: 40,000 credits available (CD, Dec 5). Every line that can be recorded is in the plan (~28,300), leaving ~11,700 for retakes and new lines. A test keeps the plan under 30,000.
+Budget: the CD's whole balance is 30,000 credits (Dec 5). The plan trims race calls to the best 1–3 lines per moment (×8 numbers) and spends the rest on stories, the parade and situational calls: 408 clips, ~26,000 credits, leaving ~4,000 for retakes. A test keeps it under 27,000.
 
 To add a line: add it to the category in `announcer.json` (a voiced line must not use `{b}`, `{gap}` or places), raise that category's `voiced` count if it should be recorded, and record just the new clips with `--only`.

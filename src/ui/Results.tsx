@@ -20,6 +20,10 @@ interface Props {
   verified?: boolean | null;
 }
 
+import { useEffect, useState } from 'react';
+import type { Call } from '../game/announcer';
+import { BarryBubble, barry } from './BarryBubble';
+
 export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewField, onCard, onMenu, cardLabel, canRematch, kennelNote, online, owners, verified }: Props) {
   const ownerOf = (trap: number) => owners?.find((o) => o.trap === trap)?.ownerName;
   const mine = result.order.find((o) => o.trap === playerTrap) ?? result.order[0];
@@ -28,6 +32,12 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
   const record = result.events.some((e) => e.kind === 'record');
   const upset = result.events.some((e) => e.kind === 'upset');
   const watching = online && !owners?.some((o) => o.trap === playerTrap);
+  // After the race, Barry tells a story (they carry on in order from race to race).
+  const [story, setStory] = useState<Call | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setStory(barry().story(performance.now() / 1000)), 2500);
+    return () => clearTimeout(t);
+  }, [result.hash]);
   const headline = watching ? `${ownerOf(result.order[0].trap) ?? 'CPU'} WINS` : mine.position === 1 ? 'YOU WIN!' : mine.position <= 3 ? `${ordinal(mine.position)} PLACE` : `${ordinal(mine.position)}`;
   return (
     <div className="screen results-screen">
@@ -67,6 +77,7 @@ export function Results({ setup, result, playerTrap, onRematch, onReplay, onNewF
         </tbody>
       </table>
       {kennelNote && <p className="fine kennel-note">{kennelNote}</p>}
+      <BarryBubble call={story} className="in-results" />
       <div className="results-actions">
         {canRematch && <button className="btn-start" onClick={onRematch}>{online ? 'QUICK RACE AGAIN ▶' : 'RACE AGAIN ▶'}</button>}
         {canRematch && !online && <button className="btn-ghost" onClick={onReplay} title="Same seed, same dogs: a rerun shows how your inputs changed the result">RERUN SAME SEED</button>}

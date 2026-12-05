@@ -683,3 +683,12 @@ tr.me .owner-tag { color: inherit; opacity: 0.75; }
 input, textarea, select { -webkit-user-select: text; user-select: text; font-size: max(16px, 1em); }
 .arcade-header { padding-left: calc(1rem + var(--safe-l)); padding-right: calc(1rem + var(--safe-r)); }
 .page-screen > :not(.arcade-header):not(.modal) { padding-left: max(var(--safe-l), 0px); padding-right: max(var(--safe-r), 0px); }
+
+/* ---------------------------------------------------------------- Barry's bubble */
+.barry-bubble { display: flex; align-items: flex-start; gap: 0.45rem; flex-wrap: wrap; padding: 0.55rem 0.75rem; border-radius: 12px 12px 12px 3px; background: linear-gradient(180deg, rgba(40,30,90,0.95), rgba(16,12,44,0.95)); border: 1px solid rgba(255,200,60,0.5); box-shadow: 0 4px 14px rgba(0,0,0,0.35); font-size: 0.8rem; line-height: 1.4; animation: cap-in 0.25s ease-out both; }
+.barry-mic { font-size: 1rem; }
+.barry-who { font-family: var(--display); font-size: 0.6rem; letter-spacing: 0.12em; color: var(--gold); padding-top: 0.2rem; }
+.barry-line { flex: 1 1 100%; }
+.barry-line .trap-chip { display: inline-flex; vertical-align: -0.2em; margin-right: 0.15rem; }
+.barry-bubble.in-results { max-width: 640px; margin: 0.6rem auto 0; }
+.barry-bubble.in-card { margin-bottom: 0.3rem; }
