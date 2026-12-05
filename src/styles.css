@@ -832,3 +832,6 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .title-logo.hidden { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .title-art.on { animation: none; } }
 
+/* The CD's litter art on the pick-of-the-litter screens */
+.litter-art { width: 100%; max-height: 180px; object-fit: cover; object-position: 50% 45%; border-radius: 14px; border: 1px solid rgba(255,200,60,0.35); box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+
