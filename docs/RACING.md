@@ -31,10 +31,13 @@ Each has three rounds, run as the dog's next three kennel races: **heat → semi
 | 🥈 The Silver Collar | Grade 4 and Grade 3 | 100 | 49, 51, 53 | 1,100 |
 | 🎖 The Veterans' Stakes | Veterans (54+ months, effective age), any grade | 80 | 48, 50, 52 | 900 |
 | 🏆 The Palm Valley Derby | Grade 2 and Grade 1 | 250 | 61, 63, 65 | 3,000 |
-| 𓂀 **The Pharaoh's Cup** (week 5, the season finale, at the Pharaoh's Oval, Giza) | Grade 1 dogs and title holders | 500 | 66, 68, 70 | 10,000 |
+| 𓂀 **The Pharaoh's Cup** (week 5, the season finale, at the Pharaoh's Crown Stadium, Giza) | Grade 1 dogs and title holders | 500 | 66, 68, 70 | 10,000 |
+| ⚓ The Suez Canal Sprint (week 1, Suez 260m) | Maiden and Grade 4 | 40 | 45, 47, 49 | 500 |
+| 💎 The Sharm Diamond Stakes (week 2, Sharm 475m) | Grade 2 and Grade 1 | 200 | 59, 61, 63 | 2,200 |
+| 🐪 The Aswan Desert Marathon (week 3, Aswan 1,020m) | Grade 3 and up | 150 | 54, 56, 58 | 1,600 |
 
-- **Calendar (added the same day):** seasons are 35 days. Each championship runs once a season in its own week (Puppy Cup week 1, Silver Collar 2, Veterans' Stakes 3, Derby 4, the Pharaoh's Cup 5; docs/WORLD.md): heat Tuesday, semi-final Thursday, final Saturday. Enter any time before the heat; run the dog on its round day or it's scratched at the end of that day. Between rounds the dog can still run graded races.
-- **Venues:** Puppy Cup at Emerald Park (sprint), Silver Collar at Neon Sands (420m), Veterans' Stakes at Crown Park (760m stayers), Derby at Palm Valley (480m). docs/TRACKS.md.
+- **Calendar (added the same day):** seasons are 35 days. Each championship runs once a season in its own week (Puppy Cup week 1, Silver Collar 2, Veterans' Stakes 3, Derby 4, the Pharaoh's Cup 5; docs/WORLD.md): heat Tuesday, semi-final Thursday, final Saturday. The three cups at the new raceways (added Dec 5 with the Egyptian raceways) share weeks 1–3 but run Monday, Wednesday and Friday, so they never clash with the week's main championship. Enter any time before the heat; run the dog on its round day or it's scratched at the end of that day. Between rounds the dog can still run graded races.
+- **Venues:** Puppy Cup at Luxor (sprint), Silver Collar at Cairo (420m), Veterans' Stakes at Alexandria (760m stayers), Derby at Giza Royal (480m), Suez Canal Sprint at Suez (260m), Diamond Stakes at Sharm (475m), Desert Marathon at Aswan (1,020m), the Pharaoh's Cup at the Pharaoh's Crown Stadium (480m). docs/TRACKS.md.
 - One championship at a time per dog; you can withdraw (no refund).
 - Heats and semis pay the usual purse × 1.3–3.2; the final pays the prize table (second and third too).
 - Championship races don't earn grading points (a maiden that wins one still stops being a maiden).

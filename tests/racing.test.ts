@@ -99,6 +99,10 @@ describe('championships', () => {
     expect(champDays('pharaohsCup', 1)).toEqual([30, 32, 34]);
     expect(champDays('derby', 2)).toEqual([58, 60, 62]);
     expect(nextEdition('silverCollar', 10)).toEqual({ season: 2, days: [44, 46, 48] });
+    // The new raceways' cups share a week on Monday, Wednesday and Friday.
+    expect(champDays('suezSprint', 1)).toEqual([1, 3, 5]);
+    expect(champDays('sharmDiamond', 1)).toEqual([8, 10, 12]);
+    expect(champDays('aswanMarathon', 1)).toEqual([15, 17, 19]);
   });
 
   it('heat and semi top three go through; winning the final earns a title and breeding prestige', () => {
@@ -112,7 +116,7 @@ describe('championships', () => {
     expect(nextRace(d, s.day).kind).toBe('graded');
     s.day = heat;
     expect(nextRace(d, s.day).label).toMatch(/Silver Collar · Heat/);
-    expect(nextRace(d, s.day).quality).toBe(R.championships.list[1].quality[0]);
+    expect(nextRace(d, s.day).quality).toBe(R.championships.list.find((c) => c.id === 'silverCollar')!.quality[0]);
     expect(championships(s, d).find((x) => x.c.id === 'silverCollar')!.ok).toBe(false);
     expect(settleKennelRace(s, d.id, 3, 28)!.advanced).toBe('Semi-final');
     s.day = semi;

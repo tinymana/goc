@@ -12,11 +12,11 @@ import type { RaceSetup } from '../sim/types';
 import { effAge, findDog, rating, recordRace, toGreyhound, type KennelDog, type KennelState } from './kennel';
 
 export type GradeId = 'maiden' | 'g4' | 'g3' | 'g2' | 'g1';
-export type ChampId = 'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup';
+export type ChampId = 'puppyCup' | 'silverCollar' | 'veterans' | 'derby' | 'pharaohsCup' | 'suezSprint' | 'sharmDiamond' | 'aswanMarathon';
 export interface GradeInfo { id: GradeId; name: string; short: string; quality: number; purseMult: number; blurb: string }
 export interface Championship {
   id: ChampId; track: string; distanceIndex: number; week: number; name: string; short: string; icon: string; blurb: string;
-  grades?: GradeId[]; titleHolders?: boolean; maxAgeMonths?: number; minEffAgeMonths?: number;
+  grades?: GradeId[]; titleHolders?: boolean; maxAgeMonths?: number; minEffAgeMonths?: number; roundDays?: number[];
   fee: number; quality: number[]; roundPurseMult: number[]; prize: Record<string, number>;
 }
 
@@ -78,7 +78,7 @@ export const SEASON_LENGTH = SEASON_DAYS;
 export function champDays(id: ChampId, season: number): number[] {
   const c = champInfo(id);
   const weekStart = (season - 1) * SEASON_DAYS + 1 + (c.week - 1) * 7;
-  return R.championships.roundDays.map((dow) => weekStart + dow - 1);
+  return (c.roundDays ?? R.championships.roundDays).map((dow) => weekStart + dow - 1);
 }
 /** The edition you can still enter: this season's if its heat hasn't passed, else next season's. */
 export function nextEdition(id: ChampId, day: number): { season: number; days: number[] } {
