@@ -10,6 +10,7 @@ import { Cutscene } from './Cutscene';
 import { Crest } from './Crest';
 import { Face } from './Face';
 import { EncounterCard } from './EncounterCard';
+import { StandingBadge } from './StandingBadge';
 import { OwnerForm, type OwnerDraft } from './SetupScreen';
 import { SeasonRecord } from './CalendarScreen';
 import { advanceDay } from '../game/career';
@@ -127,6 +128,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
         </button>
         </div>
       </header>
+      <div className="kennel-strip"><StandingBadge onBarry={setBarryCall} /></div>
       {!k.owner && (
         <button className="litter-banner owner-banner" onClick={() => setEditing(true)}>🛡 Set up your owner profile: your name, kennel colours and crest ▶</button>
       )}

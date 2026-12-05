@@ -28,7 +28,8 @@ export type Moment =
   | 'pickWon' | 'pickLost' | 'pickOutsider'
   | 'champThrough' | 'titleWon' | 'promoted'
   | 'hallInduct' | 'hallOpen' | 'upgradeBuilt' | 'staffHired'
-  | 'rivalInField' | 'rivalBeaten' | 'rivalWon';
+  | 'rivalInField' | 'rivalBeaten' | 'rivalWon'
+  | 'standingUp' | 'standingDown';
 
 const STALE: Record<number, number> = { 0: 1.6, 1: 2.2, 2: 3.2, 3: 99 };
 let nextId = 1;

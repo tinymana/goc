@@ -10,6 +10,7 @@ import gameData from '../data';
 import { generateRaceSetup } from '../sim/generate';
 import type { RaceSetup } from '../sim/types';
 import { injectRivals } from './rivals';
+import { adjustStanding } from './standing';
 import { effAge, findDog, rating, recordRace, toGreyhound, type KennelDog, type KennelState } from './kennel';
 
 export type GradeId = 'maiden' | 'g4' | 'g3' | 'g2' | 'g1';
@@ -253,6 +254,7 @@ export function settleKennelRace(s: KennelState, dogId: string, position: number
         d.titles = [...(d.titles ?? []), `${c.id}@S${edition}`];
         ss.titles.push(`${d.name}: ${c.name}`);
         out.title = c.name;
+        adjustStanding(s, 'title');
         out.note = `${d.name} wins ${theName(c)}! A title for the record books.`;
       } else out.note = `${ordinal(position)} in the final of ${theName(c)}.`;
     } else if (position <= R.championships.advance) {
