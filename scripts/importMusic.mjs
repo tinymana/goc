@@ -25,7 +25,7 @@ for (const f of files.sort()) {
   const m = basename(f).toLowerCase().match(/^([a-z]+)-(\d+)\.(mp3|wav|m4a|flac)$/);
   if (!m || !CONTEXTS.includes(m[1])) { console.warn(`skipped ${basename(f)} (name it <context>-<n>.mp3; contexts: ${CONTEXTS.join(', ')})`); continue; }
   const id = `${m[1]}-${m[2]}`;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-b:a', '160k', `public/music/theme-${id}.mp3`]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-b:a', '112k', `public/music/theme-${id}.mp3`]);
   cfg.tracks[id] = `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}`;
   (added[m[1]] ??= []).push(id);
 }
