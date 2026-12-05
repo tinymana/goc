@@ -25,7 +25,7 @@ let n = 0;
 const id = () => `m-${++n}-${Math.random().toString(36).slice(2, 8)}`;
 
 function botRoom() {
-  const bots: [string, string][] = [['SpeedyPete', 'IE'], ['RailQueen', 'AU'], ['NeonNana', 'GB']];
+  const bots: [string, string][] = [['SPD', 'IE'], ['RQ', 'AU'], ['NNA', 'GB']];
   const field = generateRaceSetup(4242, gameData, {}).entries;
   const room: MRoom = { id: id(), kind: 'public', pin: null, host_owner: null, status: 'open', track: 'palmValley', distance: 480,
     starts_at: new Date(Date.now() + 75_000).toISOString(), setup: null, seats: null, entries: [], race: null, started_at: null };
@@ -65,17 +65,18 @@ export async function mockApi(op: string, b: Record<string, unknown>): Promise<u
   await new Promise((r) => setTimeout(r, 120));
   switch (op) {
     case 'signup': {
-      if (owners.some((o) => o.name.toLowerCase() === String(b.name).toLowerCase())) throw err(409, 'That owner name is taken. Sign in, or pick another.');
-      const o = { id: id(), name: String(b.name), nationality: String(b.nationality ?? 'US'), pin: String(b.pin) };
+      const ini = String(b.initials).toUpperCase();
+      if (!/^[A-Z]{2,3}$/.test(ini)) throw err(400, 'Initials are 2 or 3 letters.');
+      if (owners.some((o) => o.name === ini && o.pin === b.pin)) throw err(409, 'Those initials and PIN are taken. Pick a different PIN.');
+      const o = { id: id(), name: ini, nationality: String(b.nationality ?? 'US'), pin: String(b.pin) };
       owners.push(o);
       const t = crypto.randomUUID();
       tokens.set(t, o.id);
       return { token: t, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: null };
     }
     case 'login': {
-      const o = owners.find((x) => x.name.toLowerCase() === String(b.name).toLowerCase());
-      if (!o) throw err(404, 'No owner by that name. Create one?');
-      if (o.pin !== b.pin) throw err(403, 'Wrong PIN.');
+      const o = owners.find((x) => x.name === String(b.initials).toUpperCase() && x.pin === b.pin);
+      if (!o) throw err(403, 'No owner with those initials and PIN.');
       const t = crypto.randomUUID();
       tokens.set(t, o.id);
       return { token: t, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: kennelSave ? { state: kennelSave, version: 1, updated_at: new Date().toISOString() } : null };
@@ -157,6 +158,36 @@ export async function mockApi(op: string, b: Record<string, unknown>): Promise<u
         r.status = 'finished';
       }
       return r.race;
+    }
+    case 'myRoom': {
+      const o = me(b);
+      const r = [...rooms].reverse().find((x) => x.entries.some((e) => e.owner_id === o.id) && ['open', 'racing', 'finished'].includes(x.status));
+      return { room: r ? { id: r.id, status: r.status } : null };
+    }
+    case 'rankings': {
+      const rows: { owner: MOwner | undefined; dogId: string; dog: string; look: unknown; position: number; time: number }[] = [];
+      for (const r of rooms) {
+        if (!r.race) continue;
+        const seats = (r.seats ?? []) as { ownerId: string; trap: number }[];
+        const setup = r.setup as { entries: { trap: number; dog: Greyhound }[] };
+        for (const row of r.race.result.order) {
+          const ownerId = seats.find((x) => x.trap === row.trap)?.ownerId;
+          if (!ownerId) continue;
+          rows.push({ owner: owners.find((x) => x.id === ownerId), dogId: row.dogId, dog: row.name, look: setup.entries.find((e) => e.trap === row.trap)?.dog.look, position: row.position, time: row.time });
+        }
+      }
+      const group = <K,>(key: (x: (typeof rows)[number]) => K) => {
+        const m = new Map<K, (typeof rows)>();
+        for (const x of rows) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
+        return [...m.values()];
+      };
+      const stat = (xs: typeof rows) => ({ races: xs.length, wins: xs.filter((x) => x.position === 1).length, places: xs.filter((x) => x.position <= 3).length, best: Math.min(...xs.map((x) => x.time)) });
+      const ownersOut = group((x) => x.owner?.id).map((xs) => ({ id: xs[0].owner?.id, name: xs[0].owner?.name, nationality: xs[0].owner?.nationality, ...stat(xs) })).sort((a, b) => b.wins - a.wins || b.places - a.places);
+      const dogs = group((x) => x.dogId).map((xs) => ({ dog_id: xs[0].dogId, name: xs[0].dog, look: xs[0].look, owner: xs[0].owner?.name, nationality: xs[0].owner?.nationality, ...stat(xs) })).sort((a, b) => b.wins - a.wins || a.best - b.best);
+      const fastest = [...rows].sort((a, b) => a.time - b.time).slice(0, 10).map((x) => ({ name: x.dog, look: x.look, owner: x.owner?.name, nationality: x.owner?.nationality, time: x.time }));
+      const tok = tokens.get(String(b.token));
+      const mine = tok ? { id: tok, ...stat(rows.filter((x) => x.owner?.id === tok)) } : null;
+      return { owners: ownersOut, dogs, fastest, mine };
     }
     default:
       throw err(400, `Unknown op ${op}`);

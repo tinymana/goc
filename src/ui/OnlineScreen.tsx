@@ -18,7 +18,8 @@ import { TrapChip } from './format';
 type View = 'lobby' | 'room' | 'race' | 'results';
 interface Seat { ownerId: string; ownerName: string; trap: number }
 interface RoomData {
-  room: { id: string; kind: 'private' | 'public'; pin: string | null; host_owner: string | null; status: string; starts_at: string | null; setup: RaceSetup | null; seats: Seat[] | null };
+  room: { id: string; kind: 'private' | 'public'; pin: string | null; host_owner: string | null; status: string; starts_at: string | null; started_at: string | null; setup: RaceSetup | null; seats: Seat[] | null };
+  race: { result: RaceResult; hash: string } | null;
   entries: { owner_id: string; name: string; nationality: string; role: string; dog_name: string | null; dog_look: CoatLook | null; dog_style: string | null }[];
   now: string;
 }
@@ -56,6 +57,7 @@ function PinPad({ value, onChange }: { value: string; onChange: (v: string) => v
 function SignIn({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<'new' | 'back'>('new');
   const [name, setName] = useState('');
+  const ini = name.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3);
   const [nat, setNat] = useState('US');
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -66,10 +68,10 @@ function SignIn({ onDone }: { onDone: () => void }) {
     setMsg(null);
     try {
       if (mode === 'new') {
-        await signUp(name.trim(), nat, pin);
+        await signUp(ini, nat, pin);
         onDone();
       } else {
-        const r = await signIn(name.trim(), pin);
+        const r = await signIn(ini, pin);
         if (r.kennel && !isFreshKennel(kennel.getState())) setCloud(r.kennel);
         else {
           if (r.kennel) adoptCloudKennel(r.kennel);
@@ -101,7 +103,9 @@ function SignIn({ onDone }: { onDone: () => void }) {
         <button className={mode === 'new' ? 'on' : ''} onClick={() => setMode('new')}>NEW OWNER</button>
         <button className={mode === 'back' ? 'on' : ''} onClick={() => setMode('back')}>SIGN IN</button>
       </div>
-      <label className="field"><span>OWNER NAME</span><input value={name} maxLength={16} autoCapitalize="words" onChange={(e) => setName(e.target.value)} placeholder="e.g. Riverside Rob" /></label>
+      <label className="field"><span>YOUR INITIALS</span>
+        <input className="initials" value={ini} maxLength={3} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} placeholder="AAA" aria-label="Initials, 2 or 3 letters" />
+      </label>
       {mode === 'new' && (
         <label className="field"><span>NATIONALITY</span>
           <select value={nat} onChange={(e) => setNat(e.target.value)}>
@@ -111,13 +115,13 @@ function SignIn({ onDone }: { onDone: () => void }) {
       )}
       <div className="field"><span>{mode === 'new' ? 'CHOOSE A 4-DIGIT PIN' : 'PIN'}</span><PinPad value={pin} onChange={setPin} /></div>
       {msg && <p className="fine warn">{msg}</p>}
-      <button className="btn-start" disabled={busy || name.trim().length < 2 || pin.length !== 4} onClick={submit}>{busy ? '…' : mode === 'new' ? 'CREATE OWNER ▶' : 'SIGN IN ▶'}</button>
-      <p className="fine">Your kennel is saved online with your owner, so it follows you to any device.</p>
+      <button className="btn-start" disabled={busy || ini.length < 2 || pin.length !== 4} onClick={submit}>{busy ? '…' : mode === 'new' ? 'CREATE OWNER ▶' : 'SIGN IN ▶'}</button>
+      <p className="fine">{mode === 'new' ? 'Your initials and PIN are your key, like a cabinet card. Remember both: your kennel is saved online with them and follows you to any device.' : 'Enter the initials and PIN you made your owner with.'}</p>
     </div>
   );
 }
 
-export function OnlineScreen({ onBack }: { onBack: () => void }) {
+export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRankings: () => void }) {
   const owner = useOwner();
   const k = useKennel();
   const [view, setView] = useState<View>('lobby');
@@ -134,7 +138,7 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [room, setRoom] = useState<RoomData | null>(null);
   const transport = useRef<Transport | null>(null);
-  const [race, setRace] = useState<{ setup: RaceSetup; seats: Seat[]; session: NetRaceSession; myTrap: number | null; key: number } | null>(null);
+  const [race, setRace] = useState<{ setup: RaceSetup; seats: Seat[]; session: NetRaceSession | null; myTrap: number | null; key: number } | null>(null);
   const [result, setResult] = useState<{ local: RaceResult; official: RaceResult | null; ok: boolean | null; myDog: string | null } | null>(null);
   const [now, setNow] = useState(Date.now());
   const starting = useRef(false);
@@ -145,6 +149,20 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
+
+  // ---------------------------------------------------------------- rejoin
+  // Back after a reload or a dropped connection: go straight back to the room you were in.
+  const checkedRejoin = useRef(false);
+  useEffect(() => {
+    if (!owner || checkedRejoin.current) return;
+    checkedRejoin.current = true;
+    api<{ room: { id: string; status: string } | null }>('myRoom').then((r) => {
+      if (!r.room) return;
+      if (r.room.status === 'finished' && (kennel.getState().creditedRooms ?? []).includes(r.room.id)) return;
+      void enterRoom(r.room.id).catch(() => {});
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner]);
 
   // ---------------------------------------------------------------- lobby
   useEffect(() => {
@@ -196,12 +214,12 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
     setView('lobby');
   };
 
-  const startNetRace = useCallback((p: { setup: RaceSetup; seats: Seat[]; hostOwner: string }) => {
+  const startNetRace = useCallback((p: { setup: RaceSetup; seats: Seat[]; hostOwner: string }, rejoin = false) => {
     // One session per room visit (built outside a state updater, which StrictMode runs twice).
     if (raceStarted.current || !owner || !transport.current) return;
     raceStarted.current = true;
     const myTrap = p.seats.find((s) => s.ownerId === owner.id)?.trap ?? null;
-    const session = new NetRaceSession(p.setup, gameData, { me: owner.id, myTrap, hostOwner: p.hostOwner, seats: p.seats, transport: transport.current });
+    const session = new NetRaceSession(p.setup, gameData, { me: owner.id, myTrap, hostOwner: p.hostOwner, seats: p.seats, transport: transport.current, rejoin });
     setRace({ setup: p.setup, seats: p.seats, session, myTrap, key: Date.now() });
     setView('race');
   }, [owner]);
@@ -226,7 +244,12 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
       if (!alive) return;
       setRoom(d);
       setSkew(Date.parse(d.now) - Date.now());
-      if (d.room.status === 'racing' && d.room.setup && d.room.seats) startNetRace({ setup: d.room.setup, seats: d.room.seats, hostOwner: d.room.host_owner ?? '' });
+      if (d.room.status === 'racing' && d.room.setup && d.room.seats) {
+        // Well past the off: this phone is coming back to (or dropping in on) a race already running.
+        const running = d.room.started_at ? Date.parse(d.now) - Date.parse(d.room.started_at) > 4500 : false;
+        startNetRace({ setup: d.room.setup, seats: d.room.seats, hostOwner: d.room.host_owner ?? '' }, running);
+      }
+      if (d.room.status === 'finished' && d.race && d.room.setup && d.room.seats && !raceStarted.current) showOfficial(d);
       if (d.room.status === 'abandoned') { setMsg('That room closed.'); void leaveRoom(); }
     }).catch((e) => alive && setMsg(errText(e)));
     load();
@@ -243,6 +266,21 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
     if ((left <= 0 && room.room.host_owner === owner.id) || (left <= -6000 && iRace)) void callStart();
   }, [now, room, view, owner, skew, callStart]);
 
+  // A race that finished while this phone was away: show the stewards' result and credit the dog.
+  const showOfficial = (d: RoomData) => {
+    if (!owner || !d.race || !d.room.setup || !d.room.seats || finished.current) return;
+    raceStarted.current = true;
+    finished.current = true;
+    const seats = d.room.seats;
+    const myTrap = seats.find((x) => x.ownerId === owner.id)?.trap ?? null;
+    const myDog = myTrap ? d.room.setup.entries.find((e) => e.trap === myTrap)?.dog.id ?? null : null;
+    const row = myTrap ? d.race.result.order.find((o) => o.trap === myTrap) : null;
+    if (myDog && row) kennel.update((s) => recordRace(s, myDog, row.position, row.time, d.room.id));
+    setRace({ setup: d.room.setup, seats, session: null, myTrap, key: Date.now() });
+    setResult({ local: d.race.result, official: d.race.result, ok: false, myDog });
+    setView('results');
+  };
+
   // ---------------------------------------------------------------- finish
   const finish = async (local: RaceResult) => {
     if (!race || !roomId || !owner || finished.current) return;
@@ -251,7 +289,7 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
     setResult({ local, official: null, ok: null, myDog });
     setView('results');
     try {
-      const r = await api<{ result: RaceResult; hash: string }>('submitRace', { roomId, inputLog: race.session.confirmed });
+      const r = await api<{ result: RaceResult; hash: string }>('submitRace', { roomId, inputLog: race.session?.confirmed ?? [] });
       const ok = r.hash === local.hash;
       if (myDog) {
         const row = r.result.order.find((o) => o.trap === race.myTrap);
@@ -277,7 +315,7 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
     );
   }
 
-  if (view === 'race' && race) {
+  if (view === 'race' && race && race.session) {
     const watch = race.myTrap === null;
     return (
       <RaceScreen
@@ -424,6 +462,7 @@ export function OnlineScreen({ onBack }: { onBack: () => void }) {
               </div>
             );
           })}
+          <button className="btn-ghost" onClick={onRankings}>🏆 RANKINGS</button>
           {(lobby?.recent ?? []).length > 0 && (
             <>
               <h3>LATEST WINNERS</h3>

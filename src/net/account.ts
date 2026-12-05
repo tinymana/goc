@@ -1,4 +1,4 @@
-// Owner accounts (name + nationality + 4-digit PIN, like an arcade high-score
+// Owner accounts (initials + nationality + 4-digit PIN, like an arcade high-score
 // entry) and the cloud copy of the kennel. Everything goes through the `goc`
 // edge function; the session token lives on this device.
 
@@ -87,15 +87,15 @@ export async function api<T>(op: string, body: Record<string, unknown> = {}): Pr
   return json;
 }
 
-export async function signUp(name: string, nationality: string, pin: string): Promise<{ owner: Owner }> {
-  const r = await api<{ token: string; owner: Owner }>('signup', { name, nationality, pin });
+export async function signUp(initials: string, nationality: string, pin: string): Promise<{ owner: Owner }> {
+  const r = await api<{ token: string; owner: Owner }>('signup', { initials, nationality, pin });
   setSession({ token: r.token, owner: r.owner });
   await pushKennel(); // this device's kennel becomes the owner's cloud kennel
   return r;
 }
 
-export async function signIn(name: string, pin: string): Promise<{ owner: Owner; kennel: CloudKennel | null }> {
-  const r = await api<{ token: string; owner: Owner; kennel: CloudKennel | null }>('login', { name, pin });
+export async function signIn(initials: string, pin: string): Promise<{ owner: Owner; kennel: CloudKennel | null }> {
+  const r = await api<{ token: string; owner: Owner; kennel: CloudKennel | null }>('login', { initials, pin });
   setSession({ token: r.token, owner: r.owner });
   return r;
 }

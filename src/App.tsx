@@ -14,8 +14,9 @@ import { KennelScreen } from './ui/KennelScreen';
 import { TrainingScreen } from './ui/TrainingScreen';
 import { BreedingScreen } from './ui/BreedingScreen';
 import { OnlineScreen } from './ui/OnlineScreen';
+import { RankingsScreen } from './ui/RankingsScreen';
 
-type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online';
+type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings';
 
 // Dev/test hooks: ?screen=race&trap=3&seed=123&raceSeed=9&ff=12&hold=1, ?screen=card|menu|kennel|training|breeding|online (online: add &net=mock to test without a server)
 const params = new URLSearchParams(location.search);
@@ -38,7 +39,7 @@ function kennelField(seed: number, dogId: string, simOnly: boolean): { setup: Ra
 
 export default function App() {
   const initial = params.get('screen');
-  const [screen, setScreen] = useState<Screen>(() => (['card', 'menu', 'kennel', 'training', 'breeding', 'online'].includes(initial ?? '') ? (initial as Screen) : 'title'));
+  const [screen, setScreen] = useState<Screen>(() => (['card', 'menu', 'kennel', 'training', 'breeding', 'online', 'rankings'].includes(initial ?? '') ? (initial as Screen) : 'title'));
   const [fieldSeed, setFieldSeed] = useState(() => (params.get('seed') ? Number(params.get('seed')) >>> 0 : randomSeed()));
   const [playerTrap, setPlayerTrap] = useState<number>(1);
   const [simOnly, setSimOnly] = useState(false);
@@ -112,7 +113,8 @@ export default function App() {
           }}
         />
       )}
-      {screen === 'online' && <OnlineScreen onBack={() => setScreen('menu')} />}
+      {screen === 'online' && <OnlineScreen onBack={() => setScreen('menu')} onRankings={() => setScreen('rankings')} />}
+      {screen === 'rankings' && <RankingsScreen onBack={() => setScreen('menu')} />}
       {screen === 'training' && <TrainingScreen preselect={focusDog} onBack={() => setScreen('menu')} />}
       {screen === 'breeding' && (
         <BreedingScreen preselect={focusDog} onBack={() => setScreen('menu')} onKennel={(id) => { if (id) setFocusDog(id); setScreen('kennel'); }} />

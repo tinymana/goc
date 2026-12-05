@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.5.1",
+      "date": "2026-12-05",
+      "title": "Initials, rankings and rejoining",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "Sign in arcade-style: your initials and a 4-digit PIN, like a cabinet card. Your kennel follows them to any device."
+        },
+        {
+          "tag": "new",
+          "text": "Rankings: top owners, top dogs and the fastest times at Palm Valley, all-time or this week. Only races checked by the stewards count."
+        },
+        {
+          "tag": "new",
+          "text": "Dropped out mid-race? Open Multiplayer again and you're straight back in the race, still riding your dog. If it finished while you were away, you get the official result."
+        },
+        {
+          "tag": "fixed",
+          "text": "The race clock no longer swaps between phones at the start of an online race."
+        }
+      ]
+    },
+    {
       "version": "0.5",
       "date": "2026-12-05",
       "title": "Multiplayer: race up to 8 owners",

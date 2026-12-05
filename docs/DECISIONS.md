@@ -33,5 +33,7 @@ Format: date · decision · why · status. "Proposed" items need creative-direct
 | 27 | 2026-12-05 | Runs on the studio's shared Supabase project `tiny-mana-jams` in its own `goc` schema, through one edge function | CD choice; no new paid project | Done |
 | 28 | 2026-12-05 | Lockstep races (host clock, inputs stamped ~100ms ahead, host hand-over) with a server replay as the official result | Deterministic sim makes this cheap and fair; the server never trusts a phone's result | Done |
 | 29 | 2026-12-05 | Kennels stay client-authoritative (synced online, stats clamped) until the economy exists | Moving every kennel rule server-side is its own milestone; nothing of value can be won yet | Known risk |
-| 30 | 2026-12-05 | Public races go off on a timer (40s after the first owner); empty traps are CPU dogs at the owners' average rating | Nobody waits for a full field, like the cabinet | Proposed (mechanic) |
-| 31 | 2026-12-05 | Online accounts are owner name + nationality + 4-digit PIN, no email | Quick to start on a phone, like the studio's other jams; PINs are hashed and rate-limited | Proposed |
+| 30 | 2026-12-05 | Public races go off on a timer (40s after the first owner); empty traps are CPU dogs at the owners' average rating | Nobody waits for a full field, like the cabinet | Approved by CD (5 Dec) |
+| 31 | 2026-12-05 | Online owners sign in with **initials + 4-digit PIN** (and pick a flag), no email. Initials can be shared; the pair is the key | CD direction (5 Dec), arcade style | Done |
+| 32 | 2026-12-05 | Online rankings (owners, dogs, fastest 480m) from official races only; all-time and this week | Phase 5 leaderboards | Done |
+| 33 | 2026-12-05 | Rejoining a running race skips the countdown and waits for the live host; the "host is silent" timer starts at the off | Fixes reloads and a start-of-race host grab found in testing | Done |

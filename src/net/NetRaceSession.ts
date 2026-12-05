@@ -6,7 +6,7 @@
 // quiet, the next connected owner (by id) takes over the clock.
 // The server later replays the confirmed inputs to write the official result.
 
-import { RaceSession } from '../game/RaceSession';
+import { COUNTDOWN_SECONDS, RaceSession } from '../game/RaceSession';
 import type { GameData, RaceAction, RaceInput, RaceSetup } from '../sim/types';
 import type { Member, Transport } from './transport';
 
@@ -22,6 +22,9 @@ export interface NetOptions {
   seats: { ownerId: string; trap: number }[];
   transport: Transport;
   now?: () => number;
+  /** Coming back to a race already running (reload, dropped connection): skip the countdown and
+   *  don't trust the stored host, which may be this phone's old self; wait to hear the clock. */
+  rejoin?: boolean;
 }
 
 interface TickMsg {
@@ -44,6 +47,7 @@ export class NetRaceSession extends RaceSession {
   private lastFull = 0;
   private finalSent = false;
   private lastHeard: number;
+  private listening = false;
   private readonly now: () => number;
   private readonly opts: NetOptions;
   onHostChange: ((host: string) => void) | null = null;
@@ -51,7 +55,11 @@ export class NetRaceSession extends RaceSession {
   constructor(setup: RaceSetup, data: GameData, opts: NetOptions) {
     super(setup, data);
     this.opts = opts;
-    this.host = opts.hostOwner;
+    this.host = opts.rejoin ? '' : opts.hostOwner;
+    if (opts.rejoin) {
+      this.countdown = COUNTDOWN_SECONDS;
+      this.phase = 'racing';
+    }
     this.now = opts.now ?? (() => performance.now());
     this.lastHeard = this.now();
     const t = opts.transport;
@@ -95,6 +103,11 @@ export class NetRaceSession extends RaceSession {
     super.advance(realDt);
     if (this.phase === 'countdown') return;
     const now = this.now();
+    // The host can't be "silent" before the off: start listening for it when the race goes.
+    if (!this.listening) {
+      this.listening = true;
+      this.lastHeard = Math.max(this.lastHeard, now);
+    }
     if (this.isHost) {
       if (this.t0 === null) this.t0 = now;
       if (!this.raceOver()) {

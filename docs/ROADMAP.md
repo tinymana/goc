@@ -21,7 +21,7 @@ Kennel upgrades · staff · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~ag
 Three distinct tracks (e.g. Emerald Park, Neon Sands, Crown Park) · three distances (350 / 480 / 660) · grades Maiden → Grade 1 with promotion and relegation · championships · voiced commentary system (ElevenLabs-ready manifest) · full replays · track records.
 
 ## Phase 5 — Online Multiplayer *(first slice pulled forward, 5 Dec 2026, CD request)*
-~~Supabase auth and persistence~~ ✅ (owner name + nationality + 4-digit PIN; kennel saved online) · ~~eight-player rooms (public matchmaking, private join codes)~~ ✅ · ~~CPU fill~~ ✅ · ~~server-authoritative sim (same `RaceSim`)~~ ✅ (the stewards replay every race) · ~~spectator mode~~ ✅ · reconnect handling (host hand-over done; rejoining a race in progress still to do) · leaderboards · idempotent rewards (with the economy) · server-owned kennels (see DECISIONS #29).
+~~Supabase auth and persistence~~ ✅ (initials + flag + 4-digit PIN; kennel saved online) · ~~eight-player rooms (public matchmaking, private join codes)~~ ✅ · ~~CPU fill~~ ✅ · ~~server-authoritative sim (same `RaceSim`)~~ ✅ (the stewards replay every race) · ~~spectator mode~~ ✅ · ~~reconnect handling~~ ✅ (host hand-over, rejoin after reload) · ~~leaderboards~~ ✅ (owners, dogs, fastest times) · idempotent rewards (with the economy) · server-owned kennels (see DECISIONS #29).
 
 ## Phase 6 — Polish
 Authored art and audio replacing the placeholders (ASSET_MANIFEST) · authored rig and animation clips · mobile optimisation · accessibility pass · performance testing · expanded content.

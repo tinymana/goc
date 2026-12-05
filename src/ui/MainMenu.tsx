@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useKennel, activeDogs, kennel } from '../game/kennel';
 import { isMuted, setMuted } from '../audio/sfx';
 
-export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online';
+export type MenuTarget = 'race' | 'kennel' | 'training' | 'breeding' | 'online' | 'rankings';
 
-const TILES: { id: MenuTarget | 'calendar' | 'market' | 'rankings' | 'hall' | 'options'; label: string; icon: string; soon?: string }[] = [
+const TILES: { id: MenuTarget | 'calendar' | 'market' | 'hall' | 'options'; label: string; icon: string; soon?: string }[] = [
   { id: 'race', label: 'RACE NOW', icon: '🏁' },
   { id: 'kennel', label: 'MY KENNEL', icon: '🏠' },
   { id: 'training', label: 'TRAINING', icon: '⏱️' },
@@ -12,7 +12,7 @@ const TILES: { id: MenuTarget | 'calendar' | 'market' | 'rankings' | 'hall' | 'o
   { id: 'calendar', label: 'RACE CALENDAR', icon: '📅', soon: 'Phase 4' },
   { id: 'market', label: 'MARKETPLACE', icon: '🛒', soon: 'Phase 2' },
   { id: 'online', label: 'MULTIPLAYER', icon: '👥' },
-  { id: 'rankings', label: 'RANKINGS', icon: '🏆', soon: 'Phase 5' },
+  { id: 'rankings', label: 'RANKINGS', icon: '🏆' },
   { id: 'hall', label: 'HALL OF FAME', icon: '⭐', soon: 'Phase 3' },
   { id: 'options', label: 'OPTIONS', icon: '⚙️' },
 ];

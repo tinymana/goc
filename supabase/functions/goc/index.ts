@@ -1,5 +1,6 @@
 // GREYHOUND OWNERS CLUB — server (Supabase edge function `goc`, project tiny-mana-jams).
-// Owners sign in with a name, nationality and 4-digit PIN (bcrypt, lockout after 5 misses),
+// Owners sign in arcade-style with initials (2-3 letters) and a 4-digit PIN; the pair identifies
+// them (bcrypt; wrong PINs throttled per initials and per network address),
 // keep their kennel in the cloud, meet in race rooms (private PIN rooms and public races on a
 // timer), and the server builds every field and replays every race from the owners' button
 // presses to write the official result. Clients never submit a result.
@@ -46,8 +47,29 @@ async function auth(b: Body) {
   return rows[0] as { id: string; name: string; nationality: string };
 }
 
-function checkName(name: string) {
-  if (!/^[A-Za-z0-9][A-Za-z0-9 ._'-]{1,15}$/.test(name)) fail(400, 'Owner names are 2–16 letters or numbers.');
+function initialsOf(b: Body) {
+  const i = str(b, 'initials').toUpperCase();
+  if (!/^[A-Z]{2,3}$/.test(i)) fail(400, 'Initials are 2 or 3 letters.');
+  return i;
+}
+
+// Wrong-PIN throttle: 10 misses on one set of initials, or 20 from one address, in 10 minutes
+// locks that key for 10 minutes. Initials + PIN is the whole secret, so this is what stops guessing.
+const LIMITS: Record<string, number> = { i: 10, ip: 20 };
+async function guard(keys: string[]) {
+  const [l] = await sql`select 1 from goc.pin_attempts where key = any(${keys}) and locked_until > now() limit 1`;
+  if (l) fail(429, 'Too many wrong tries. Wait a few minutes and try again.');
+}
+async function miss(keys: string[]) {
+  for (const key of keys) {
+    const limit = LIMITS[key.split(':')[0]] ?? 10;
+    await sql`
+      insert into goc.pin_attempts as a (key, fails) values (${key}, 1)
+      on conflict (key) do update set
+        fails = case when a.window_start < now() - interval '10 minutes' then 1 when a.fails + 1 >= ${limit} then 0 else a.fails + 1 end,
+        window_start = case when a.window_start < now() - interval '10 minutes' then now() else a.window_start end,
+        locked_until = case when a.window_start >= now() - interval '10 minutes' and a.fails + 1 >= ${limit} then now() + interval '10 minutes' else a.locked_until end`;
+  }
 }
 function checkPin(pin: string) {
   if (!/^\d{4}$/.test(pin)) fail(400, 'Your PIN is 4 digits.');
@@ -82,41 +104,43 @@ async function join(roomId: string, ownerId: string, dog: unknown, spectator: bo
     on conflict (room_id, owner_id) do update set role = excluded.role, dog = excluded.dog, left_at = null, joined_at = now()`;
 }
 
-async function handle(b: Body) {
+async function handle(b: Body, ip: string) {
   const op = str(b, 'op');
   switch (op) {
     case 'signup': {
-      const name = str(b, 'name'), pin = str(b, 'pin');
+      const initials = initialsOf(b), pin = str(b, 'pin');
       const nat = (str(b, 'nationality') || 'US').toUpperCase().slice(0, 2);
-      checkName(name);
       checkPin(pin);
-      try {
-        const [o] = await sql`
+      const keys = [`i:${initials}`, `ip:${ip}`];
+      await guard(keys);
+      const o = await sql.begin(async (tx) => {
+        await tx`select pg_advisory_xact_lock(hashtext(${'goc-initials:' + initials}))`;
+        const [taken] = await tx`select 1 from goc.owners where upper(name) = ${initials} and pin_hash = extensions.crypt(${pin}, pin_hash) limit 1`;
+        if (taken) return null;
+        const [row] = await tx`
           insert into goc.owners (name, nationality, pin_hash)
-          values (${name}, ${nat}, extensions.crypt(${pin}, extensions.gen_salt('bf', 8)))
+          values (${initials}, ${nat}, extensions.crypt(${pin}, extensions.gen_salt('bf', 8)))
           returning id, name, nationality`;
-        const [s] = await sql`insert into goc.sessions (owner_id) values (${o.id}) returning token`;
-        return { token: s.token, owner: o, kennel: null };
-      } catch (e) {
-        if (String((e as Error).message).includes('goc_owners_name_ci')) fail(409, 'That owner name is taken. Sign in, or pick another.');
-        throw e;
+        return row;
+      });
+      if (!o) {
+        await miss(keys);
+        fail(409, 'Those initials and PIN are taken. Pick a different PIN.');
       }
+      const [s] = await sql`insert into goc.sessions (owner_id) values (${o!.id}) returning token`;
+      return { token: s.token, owner: o, kennel: null };
     }
     case 'login': {
-      const name = str(b, 'name'), pin = str(b, 'pin');
-      checkName(name);
+      const initials = initialsOf(b), pin = str(b, 'pin');
       checkPin(pin);
-      const [o] = await sql`select id, name, nationality, locked_until, (pin_hash = extensions.crypt(${pin}, pin_hash)) as ok from goc.owners where lower(name) = lower(${name})`;
-      if (!o) fail(404, 'No owner by that name. Create one?');
-      if (o.locked_until && new Date(o.locked_until) > new Date()) fail(429, 'Too many wrong PINs. Try again in a few minutes.');
-      if (!o.ok) {
-        await sql`update goc.owners
-                     set failed_pins = case when failed_pins + 1 >= 5 then 0 else failed_pins + 1 end,
-                         locked_until = case when failed_pins + 1 >= 5 then now() + interval '10 minutes' else null end
-                   where id = ${o.id}`;
-        fail(403, 'Wrong PIN.');
+      const keys = [`i:${initials}`, `ip:${ip}`];
+      await guard(keys);
+      const [o] = await sql`select id, name, nationality from goc.owners where upper(name) = ${initials} and pin_hash = extensions.crypt(${pin}, pin_hash) order by created_at limit 1`;
+      if (!o) {
+        await miss(keys);
+        fail(403, 'No owner with those initials and PIN.');
       }
-      await sql`update goc.owners set failed_pins = 0, locked_until = null, last_seen = now() where id = ${o.id}`;
+      await sql`update goc.owners set last_seen = now() where id = ${o.id}`;
       const [s] = await sql`insert into goc.sessions (owner_id) values (${o.id}) returning token`;
       const [k] = await sql`select state, version, updated_at from goc.kennels where owner_id = ${o.id}`;
       return { token: s.token, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: k ?? null };
@@ -272,11 +296,74 @@ async function handle(b: Body) {
                  on conflict (room_id) do nothing`;
         await tx`update goc.rooms set status = 'finished', finished_at = now() where id = ${roomId}`;
       });
+      await recordResults(roomId);
       const [stored] = await sql`select result, hash from goc.races where room_id = ${roomId}`;
       return { result: stored.result, hash: stored.hash };
     }
+    case 'myRoom': {
+      // The room this owner is still in, for rejoining after a reload or a dropped connection.
+      const me = await auth(b);
+      const [r] = await sql`
+        select r.id, r.status, e.role from goc.room_entries e join goc.rooms r on r.id = e.room_id
+         where e.owner_id = ${me.id} and e.left_at is null
+           and (r.status = 'open' or (r.status = 'racing' and r.started_at > now() - interval '3 minutes')
+                or (r.status = 'finished' and r.finished_at > now() - interval '10 minutes'))
+         order by e.joined_at desc limit 1`;
+      return { room: r ?? null };
+    }
+    case 'rankings': {
+      // Open to anyone; a signed-in owner also gets their own line.
+      const token = str(b, 'token');
+      const me = /^[0-9a-f-]{36}$/i.test(token) ? (await sql`select owner_id from goc.sessions where token = ${token}`)[0]?.owner_id ?? null : null;
+      const since = str(b, 'period') === 'week' ? sql`and x.finished_at > now() - interval '7 days'` : sql``;
+      const owners = await sql`
+        select o.id, o.name, o.nationality, count(*)::int as races,
+               count(*) filter (where x.position = 1)::int as wins,
+               count(*) filter (where x.position <= 3)::int as places,
+               min(x.time)::float as best
+          from goc.race_results x join goc.owners o on o.id = x.owner_id
+         where x.owner_id is not null ${since}
+         group by o.id order by wins desc, places desc, races desc, best limit 50`;
+      const dogs = await sql`
+        select x.dog_id, (array_agg(x.dog_name order by x.finished_at desc))[1] as name,
+               (array_agg(x.dog_look order by x.finished_at desc))[1] as look,
+               o.name as owner, o.nationality, count(*)::int as races,
+               count(*) filter (where x.position = 1)::int as wins, min(x.time)::float as best
+          from goc.race_results x join goc.owners o on o.id = x.owner_id
+         where x.owner_id is not null ${since}
+         group by x.dog_id, o.id order by wins desc, best limit 50`;
+      const fastest = await sql`
+        select x.dog_name as name, x.dog_look as look, o.name as owner, o.nationality, x.time::float as time, x.finished_at
+          from goc.race_results x join goc.owners o on o.id = x.owner_id
+         where x.owner_id is not null and x.track = 'palmValley' and x.distance = 480 ${since}
+         order by x.time limit 10`;
+      let mine = null;
+      if (me) {
+        const [m] = await sql`
+          select count(*)::int as races, count(*) filter (where x.position = 1)::int as wins,
+                 count(*) filter (where x.position <= 3)::int as places, min(x.time)::float as best
+            from goc.race_results x where x.owner_id = ${me} ${since}`;
+        mine = { id: me, ...m };
+      }
+      return { owners, dogs, fastest, mine };
+    }
     default:
       fail(400, `Unknown op ${op}`);
+  }
+}
+
+async function recordResults(roomId: string) {
+  const [x] = await sql`select r.setup, r.result, m.seats, m.track, m.distance from goc.races r join goc.rooms m on m.id = r.room_id where r.room_id = ${roomId}`;
+  if (!x) return;
+  const seats = (x.seats ?? []) as { ownerId: string; trap: number }[];
+  const entries = (x.setup.entries ?? []) as { trap: number; dog: { id: string; name: string; look?: unknown } }[];
+  for (const row of x.result.order as { trap: number; dogId: string; name: string; position: number; time: number }[]) {
+    const owner = seats.find((s) => s.trap === row.trap)?.ownerId ?? null;
+    const look = entries.find((e) => e.trap === row.trap)?.dog.look ?? null;
+    await sql`
+      insert into goc.race_results (room_id, trap, owner_id, dog_id, dog_name, dog_look, position, time, track, distance, field_owners)
+      values (${roomId}, ${row.trap}, ${owner}, ${row.dogId}, ${row.name}, ${look ? sql.json(look as object) : null}, ${row.position}, ${row.time}, ${x.track}, ${x.distance}, ${seats.length})
+      on conflict (room_id, trap) do nothing`;
   }
 }
 
@@ -284,7 +371,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const body = (await req.json()) as Body;
-    const out = await handle(body);
+    const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
+    const out = await handle(body, ip);
     return new Response(JSON.stringify(out), { headers: { ...CORS, 'Content-Type': 'application/json' } });
   } catch (e) {
     const status = e instanceof HttpError ? e.status : 500;

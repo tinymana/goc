@@ -69,11 +69,12 @@ Registry: Record<id, { id, name, sex, sireId, damId, generation, look }>
 Random choices in the kennel come from `hash(seed, counter)`, so a save replays deterministically.
 
 ## Online schema (implemented, Supabase `tiny-mana-jams`, schema `goc`)
-RLS is on with no policies: only the `goc` edge function (service connection) reads or writes.
+RLS is on with no policies: only the `goc` edge function (service connection) reads or writes. Migrations: `supabase/migrations/`.
 
 ```
-owners        (id uuid pk, name text unique-ci, nationality char(2), pin_hash text (bcrypt),
-               failed_pins int, locked_until timestamptz, created_at, last_seen_at)
+owners        (id uuid pk, name text (initials, 2-3 letters, not unique), nationality char(2),
+               pin_hash text (bcrypt), created_at, last_seen)   -- initials + PIN identify an owner
+pin_attempts  (key text pk ('i:<initials>' | 'ip:<address>'), fails int, window_start, locked_until)
 sessions      (token uuid pk, owner_id fk, created_at, last_used_at)
 kennels       (owner_id pk fk, state jsonb (the kennel save), version int, updated_at)   -- last write wins, 3MB cap
 rooms         (id uuid pk, kind private|public, pin char(4) null (unique while open), host_owner fk,
@@ -82,6 +83,8 @@ rooms         (id uuid pk, kind private|public, pin char(4) null (unique while o
 room_entries  (room_id fk, owner_id fk, role racer|spectator, dog jsonb (race snapshot, no genome),
                joined_at, left_at, primary key (room_id, owner_id))
 races         (room_id pk fk, setup jsonb, input_log jsonb, result jsonb, hash text, submitted_by, created_at)
+race_results  (room_id fk, trap, owner_id fk null (CPU), dog_id, dog_name, dog_look jsonb, position, time,
+               track, distance, field_owners, finished_at, primary key (room_id, trap))   -- feeds rankings
 goc.expire_rooms()  -- rooms older than an hour become abandoned
 ```
 
