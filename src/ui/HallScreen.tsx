@@ -8,13 +8,15 @@ import H from '../data/hall.json';
 import gameData from '../data';
 import { currentRecord } from '../game/records';
 import { CoatSwatch, RareBadge } from './DogViewer';
+import { CardAlbum } from './CareerCard';
+import { album } from '../game/cards';
 import { BarryBubble, barry } from './BarryBubble';
 import type { Call } from '../game/announcer';
 
 // The Hall of Fame (docs/HALL_OF_FAME.md): your kennel's legends on brass plaques, the trophy room
 // with every championship you've won, and the kennel record book. One per career save.
 
-type Tab = 'hall' | 'trophies' | 'records' | 'lines';
+type Tab = 'hall' | 'trophies' | 'records' | 'lines' | 'cards';
 
 export function HallScreen({ onBack }: { onBack: () => void }) {
   const k = useKennel();
@@ -44,7 +46,7 @@ export function HallScreen({ onBack }: { onBack: () => void }) {
         </div>
       </div>
       <div className="hall-tabs" role="tablist">
-        {([['hall', '⭐ LEGENDS'], ['trophies', '🏆 TROPHY ROOM'], ['records', '📜 RECORDS'], ['lines', '🧬 BLOODLINES']] as const).map(([id, label]) => (
+        {([['hall', '⭐ LEGENDS'], ['cards', '🃏 CARDS'], ['trophies', '🏆 TROPHY ROOM'], ['records', '📜 RECORDS'], ['lines', '🧬 BLOODLINES']] as const).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={`venue-chip ${tab === id ? 'on' : ''}`} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -92,6 +94,12 @@ export function HallScreen({ onBack }: { onBack: () => void }) {
           </div>
         )}
         {tab === 'lines' && <Bloodlines />}
+        {tab === 'cards' && (
+          <>
+            <p className="fine hall-sub-note">A card is struck at every milestone: a first win, each promotion, Grade 1, a title, a track record, a first online win, retirement and the Hall of Fame. {(k.cards ?? []).length} collected. Rare coats come up holographic.</p>
+            <CardAlbum cards={album(k)} empty="No cards yet. Win a race to strike your first." />
+          </>
+        )}
         {tab === 'records' && (
           <>
             <div className="panel record-totals">
@@ -133,7 +141,7 @@ function Plaque({ dog, waiting }: { dog: KennelDog; waiting?: boolean }) {
         <span><b>{fame(dog)}</b> fame</span>
       </div>
       {(dog.titles?.length ?? 0) > 0 && <div className="plaque-titles">{dog.titles!.map((t) => <span key={t}>🏆 {titleName(t)}</span>)}</div>}
-      {(r.earnings ?? 0) > 0 && <div className="fine">{r.earnings!.toLocaleString()} credits in prize money</div>}
+      {(r.earnings ?? 0) > 0 && <div className="fine">{r.earnings!.toLocaleString()} guineas in prize money</div>}
     </div>
   );
 }

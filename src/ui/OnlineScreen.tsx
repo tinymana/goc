@@ -401,7 +401,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
         online
         owners={race.seats}
         verified={result.ok}
-        kennelNote={result.myDog ? (result.official ? `Result added to your dog's record.${purse ? ` +${purse} credits.` : ''}` : 'Checking the result with the stewards…') : 'You watched this race.'}
+        kennelNote={result.myDog ? (result.official ? `Result added to your dog's record.${purse ? ` +${purse} guineas.` : ''}` : 'Checking the result with the stewards…') : 'You watched this race.'}
         canRematch={!!dogId}
         onRematch={() => { void leaveRoom().then(() => act(() => api('quickRace', { dogId }))); }}
         onReplay={() => {}}

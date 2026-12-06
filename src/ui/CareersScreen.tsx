@@ -34,10 +34,10 @@ export function CareersScreen({ onBack, onPlay }: { onBack: () => void; onPlay: 
                 <div className="career-main">
                   <b>{c.empty ? 'New career' : c.name}</b>
                   {c.empty ? (
-                    <span className="fine">Start a new kennel: one dog, 1,200 credits, a dream.</span>
+                    <span className="fine">Start a new kennel: one dog, 1,200 guineas, a dream.</span>
                   ) : (
                     <span className="fine">
-                      {c.owner ? `${flag(c.owner.nation)} ${c.owner.name} · ` : ''}Season {cal!.season} · Week {cal!.week} · {c.dogs} dog{c.dogs === 1 ? '' : 's'} · {c.credits.toLocaleString()} cr{c.titles ? ` · 🏆 ${c.titles}` : ''}
+                      {c.owner ? `${flag(c.owner.nation)} ${c.owner.name} · ` : ''}Season {cal!.season} · Week {cal!.week} · {c.dogs} dog{c.dogs === 1 ? '' : 's'} · {c.credits.toLocaleString()} gns{c.titles ? ` · 🏆 ${c.titles}` : ''}
                     </span>
                   )}
                   {c.slot === 1 && <span className="fine">{cloud ? 'Your online kennel: kept by the club, on every device.' : 'Becomes your online kennel when you sign in to Multiplayer.'}</span>}
@@ -51,7 +51,7 @@ export function CareersScreen({ onBack, onPlay }: { onBack: () => void; onPlay: 
                 )}
                 {!c.empty && (
                   <button className="btn-ghost small" onClick={() => {
-                    if (confirm(`Delete ${c.name} for good? Its dogs, titles and credits are gone forever.`)) {
+                    if (confirm(`Delete ${c.name} for good? Its dogs, titles and guineas are gone forever.`)) {
                       // The online kennel is the club's: it starts again on the server too.
                       if (c.slot === 1 && cloud) void resetOnlineKennel().then(() => bump((x) => x + 1)).catch(() => alert('No connection. Try again when you are online.'));
                       else {

@@ -42,11 +42,11 @@ export function standingWeek(s: KennelState): string[] {
   if (!w) return [];
   const notes: string[] = [];
   if (w.patrons) { s.credits += w.patrons; notes.push(`Club patrons send ${w.patrons} credits: they like to be seen with an honourable kennel.`); }
-  if (w.underworld) { s.credits += w.underworld; notes.push(`An envelope under the door: ${w.underworld} credits from your "friends". No questions asked.`); }
+  if (w.underworld) { s.credits += w.underworld; notes.push(`An envelope under the door: ${w.underworld} guineas from your "friends". No questions asked.`); }
   if (w.inquiryChance && new Rng(hashSeed(s.seed, `inquiry-${s.day}`)).chance(w.inquiryChance)) {
     const fine = Math.min(s.credits, w.fine ?? 0);
     s.credits -= fine;
-    notes.push(`The stewards hold an inquiry into your kennel. Fined ${fine} credits.`);
+    notes.push(`The stewards hold an inquiry into your kennel. Fined ${fine} guineas.`);
   }
   return notes;
 }

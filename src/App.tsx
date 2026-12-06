@@ -28,6 +28,7 @@ import { Cutscene, raceCutscene } from './ui/Cutscene';
 import { HallScreen } from './ui/HallScreen';
 import type { RivalOutcome } from './game/rivals';
 import { currentRecord } from './game/records';
+import type { CareerCard } from './game/cards';
 import { FacilitiesScreen } from './ui/FacilitiesScreen';
 import { RivalsScreen } from './ui/RivalsScreen';
 import { playMusic, type MusicContext } from './audio/music';
@@ -155,8 +156,9 @@ export default function App() {
       // The kennel replays the race from your button presses and pays out from its own result
       // (the club's server does the same for an online kennel).
       try {
-        const ran = act<{ outcome: RaceOutcome | null; rivals: RivalOutcome | null }>({ t: 'race', dogId: kennelDogId, venue, simOnly, inputs: r.inputLog, quit });
+        const ran = act<{ outcome: RaceOutcome | null; rivals: RivalOutcome | null; cards: CareerCard[] }>({ t: 'race', dogId: kennelDogId, venue, simOnly, inputs: r.inputLog, quit });
         o = ran.outcome;
+        if (o && ran.cards.length) o.note = `${o.note} 🃏 New career card${ran.cards.length === 1 ? '' : 's'}: ${ran.cards.map((c) => c.label).join(', ')}.`;
         setRivalOut(ran.rivals);
       } catch {
         o = null;
@@ -259,7 +261,7 @@ export default function App() {
           setup={setup}
           result={result}
           playerTrap={playerTrap}
-          kennelNote={kennelDog ? `${purse ? `+${purse} credits. ` : ''}${outcome?.note ? `${outcome.note} ` : ''}${kennelBlock ? kennelBlock : `${kennelDog.name} can race again today.`}` : null}
+          kennelNote={kennelDog ? `${purse ? `+${purse} guineas. ` : ''}${outcome?.note ? `${outcome.note} ` : ''}${kennelBlock ? kennelBlock : `${kennelDog.name} can race again today.`}` : null}
           barryMoment={outcome?.title ? 'titleWon' : outcome?.promoted && outcome.gradeBefore !== 'maiden' ? 'promoted' : outcome?.advanced ? 'champThrough' : rivalOut?.lostTo.length && rivalOut.rivalWon ? 'rivalWon' : rivalOut?.beat.length && !rivalOut.lostTo.length ? 'rivalBeaten' : null}
           canRematch={!kennelBlock}
           canRerun={!kennelDogId}

@@ -68,7 +68,7 @@ function greeting(e: Encounter, dogName: string): string[] {
   switch (e.kind) {
     case 'prince': {
       const name = nameClips(dogName);
-      return [...(name ? [...name, 'prince-offer'] : ['prince-offer-generic']), 'prince-price', ...numberClips(e.amount ?? 0), 'num-credits', 'prince-close'];
+      return [...(name ? [...name, 'prince-offer'] : ['prince-offer-generic']), 'prince-price', ...numberClips(e.amount ?? 0), '?num-guineas', 'prince-close'];
     }
     case 'scammer': return [`zizi-intro-${e.day % 2}`, `zizi-product-${e.product ?? 0}`, 'zizi-price'];
     case 'wager': return [`wager-${e.side}-${e.stake}`];

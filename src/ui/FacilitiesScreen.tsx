@@ -40,7 +40,7 @@ export function FacilitiesScreen({ onBack }: { onBack: () => void }) {
           <div className="kicker">{k.name.toUpperCase()}</div>
           <h1>KENNEL UPGRADES</h1>
         </div>
-        <span className="credits-pill">💰 {k.credits.toLocaleString()}</span>
+        <span className="credits-pill">💰 {k.credits.toLocaleString()} gns</span>
       </header>
       <div className="hall-hero">
         <img src={`${import.meta.env.BASE_URL}title/art-giza-trainer.webp`} alt="" draggable={false} />
@@ -72,7 +72,7 @@ export function FacilitiesScreen({ onBack }: { onBack: () => void }) {
                 <p className="fine">{fac.blurb}</p>
                 <div className="facility-now">Now: <b>{fac.levels[lv].label}</b>{next && <> → <b>{next.label}</b></>}</div>
                 {next
-                  ? <button className="btn-start small" disabled={k.credits < cost} onClick={() => build(f)}>UPGRADE · {cost.toLocaleString()} cr</button>
+                  ? <button className="btn-start small" disabled={k.credits < cost} onClick={() => build(f)}>UPGRADE · {cost.toLocaleString()} gns</button>
                   : <span className="facility-done">✓ FULLY BUILT</span>}
               </div>
             );
@@ -89,13 +89,13 @@ export function FacilitiesScreen({ onBack }: { onBack: () => void }) {
                   <Face id={st.face} size={52} title={st.name} />
                   <div>
                     <b>{st.name}</b>
-                    <span className="fine">{st.wage} credits a week{on ? ' · on the team' : ''}</span>
+                    <span className="fine">{st.wage} guineas a week{on ? ' · on the team' : ''}</span>
                   </div>
                 </div>
                 <p className="fine">{st.blurb}</p>
                 {on
                   ? <button className="btn-ghost small" onClick={() => release(id)}>LET GO</button>
-                  : <button className="btn-start small" disabled={k.credits < st.wage} onClick={() => hire(id)}>HIRE · {st.wage} cr first week</button>}
+                  : <button className="btn-start small" disabled={k.credits < st.wage} onClick={() => hire(id)}>HIRE · {st.wage} gns first week</button>}
               </div>
             );
           })}

@@ -19,7 +19,9 @@ import {
   type ExerciseId, type ExoticId, type FoodId, type KennelDog, type KennelState, type OwnerProfile,
 } from './kennel';
 import { runKennelRace, validVenue, type Venue } from './kennelRace';
-import { CHAMPIONSHIPS, calendarOf, enterChampionship, settleKennelRace, withdraw, type ChampId } from './racing';
+import { buyKit } from './kit';
+import { cardsAfterRace, retiredTier, strikeCard } from './cards';
+import { CHAMPIONSHIPS, calendarOf, enterChampionship, gradeInfo, settleKennelRace, withdraw, type ChampId } from './racing';
 import { generateRaceSetup } from '../sim/generate';
 import { runRace } from '../sim/race';
 import { sanitizeInputs } from '../sim/multiplayer';
@@ -58,7 +60,8 @@ export type KennelAction =
   | { t: 'newRivals' }
   | { t: 'race'; dogId: string; venue: Venue; simOnly: boolean; inputs: RaceInput[]; quit?: boolean }
   | { t: 'quickRace'; fieldSeed: number; raceSeed: number; trackId: string; distance: number; playerTrap: number; simOnly: boolean; inputs: RaceInput[]; quit?: boolean }
-  | { t: 'onlineRace'; dogId: string; roomId: string };
+  | { t: 'onlineRace'; dogId: string; roomId: string }
+  | { t: 'buyKit'; dogId: string; item: string };
 
 export interface ActionCtx {
   /** Milliseconds since 1970: the phone's clock, or the server's when it replays. */
@@ -161,9 +164,14 @@ export function applyAction(s: KennelState, a: KennelAction, ctx: ActionCtx): un
       return null;
     }
     case 'retire': {
-      dogOf(s, a.dogId, { active: true });
+      const d = dogOf(s, a.dogId, { active: false });
       if (a.route !== 'retired' && a.route !== 'rehomed') no('Retire or rehome?');
-      return retire(s, a.dogId, a.route);
+      if (d.status === 'rehomed' || (d.status === 'retired' && a.route === 'retired')) no(`${d.name} has already retired.`);
+      const wasRacing = d.status === 'active';
+      const hall = retire(s, a.dogId, a.route);
+      if (wasRacing) strikeCard(s, d, 'retired', 'Retirement', retiredTier(d));
+      if (hall) strikeCard(s, d, 'legend');
+      return hall;
     }
     case 'name': {
       dogOf(s, a.dogId);
@@ -235,13 +243,18 @@ export function applyAction(s: KennelState, a: KennelAction, ctx: ActionCtx): un
       const ran = runKennelRace(s, a.dogId, { simOnly: !!a.simOnly, venue: validVenue(a.venue), inputs: a.inputs, quit: !!a.quit });
       if (!ran) no(`${d.name} can't race today.`);
       const { setup, trap, result } = ran!;
-      updateRecord(s, setup, result, trap, true, calendarOf(s.day).season);
+      const winsBefore = d.record.wins;
+      const rec = updateRecord(s, setup, result, trap, true, calendarOf(s.day).season);
       const mine = result.order.find((x) => x.trap === trap)!;
       const outcome = settleKennelRace(s, a.dogId, mine.position, mine.time);
       const rivals = outcome ? settleRivals(s, setup, result, trap, outcome.race, d.name) : null;
       const wager = outcome ? settleWager(s, a.dogId, mine.position) : null;
       if (outcome && wager) outcome.note = `${outcome.note} ${wager}`;
-      return { setup, trap, result, outcome, rivals };
+      const cards = cardsAfterRace(s, a.dogId, {
+        winsBefore, record: !!rec?.mine, title: outcome?.title ?? null,
+        promotedTo: outcome?.promoted ? gradeInfo(outcome.gradeAfter).name : null, topGrade: !!outcome?.promoted && outcome.gradeAfter === 'g1',
+      });
+      return { setup, trap, result, outcome, rivals, cards };
     }
     case 'quickRace': {
       // A race with nobody's dog: it can only set a track record in this career.
@@ -258,7 +271,17 @@ export function applyAction(s: KennelState, a: KennelAction, ctx: ActionCtx): un
       dogOf(s, a.dogId);
       const r = ctx.online?.(String(a.roomId)) ?? null;
       if (!r || r.dogId !== a.dogId) no('No official result for that race.');
-      return recordRace(s, a.dogId, r!.position, r!.time, String(a.roomId));
+      const d = findDog(s, a.dogId)!;
+      const winsBefore = d.record.wins, onlineWinsBefore = d.record.onlineWins ?? 0;
+      const won = recordRace(s, a.dogId, r!.position, r!.time, String(a.roomId));
+      cardsAfterRace(s, a.dogId, { winsBefore, onlineWinsBefore });
+      return won;
+    }
+    case 'buyKit': {
+      const d = dogOf(s, a.dogId, { active: false });
+      if (d.status === 'rehomed') no(`${d.name} has a loving home now.`);
+      if (!isStr(a.item, 24)) no('Not in the shop.');
+      return buyKit(s, d, a.item);
     }
     default:
       return no(`Unknown action ${(a as { t: string }).t}`);

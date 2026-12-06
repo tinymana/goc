@@ -105,7 +105,7 @@ export function raceCutscene(result: RaceResult, trap: number | null, opts: { pu
   if (!me) return null;
   const winner = result.order[0];
   const second = result.order[1];
-  const purse = opts.purse ? `+${opts.purse} credits` : null;
+  const purse = opts.purse ? `+${opts.purse} guineas` : null;
   const t = gameData.tracks[opts.trackId ?? 'palmValley'] as { name: string; short?: string } | undefined;
   const track = t?.name ?? 'Giza Royal Raceway';
   const short = t?.short ?? 'Giza Royal';

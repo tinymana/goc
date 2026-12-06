@@ -65,7 +65,7 @@
   ],
   "zizi-price": [
    "zizi",
-   "For you? One hundred and fifty credits."
+   "For you? One hundred and fifty guineas."
   ],
   "zizi-caught": [
    "zizi",
@@ -73,27 +73,27 @@
   ],
   "wager-against-50": [
    "wager",
-   "That dog of yours? Overrated. I'll put fifty credits on it not winning its next race. Unless you're scared?"
+   "That dog of yours? Overrated. I'll put fifty guineas on it not winning its next race. Unless you're scared?"
   ],
   "wager-against-100": [
    "wager",
-   "That dog of yours? Overrated. A hundred credits says it doesn't win next time out. Go on, back your dog."
+   "That dog of yours? Overrated. A hundred guineas says it doesn't win next time out. Go on, back your dog."
   ],
   "wager-against-200": [
    "wager",
-   "That dog of yours? Overrated. Two hundred credits says it loses its next race. Unless you're scared?"
+   "That dog of yours? Overrated. Two hundred guineas says it loses its next race. Unless you're scared?"
   ],
   "wager-with-50": [
    "wager",
-   "I'm backing your dog next race. If it finishes in the first three, I'll share my winnings with you. Fifty credits."
+   "I'm backing your dog next race. If it finishes in the first three, I'll share my winnings with you. Fifty guineas."
   ],
   "wager-with-100": [
    "wager",
-   "I'm backing your dog next race. First three, and I'll share my winnings. A hundred credits. No hard feelings if not."
+   "I'm backing your dog next race. First three, and I'll share my winnings. A hundred guineas. No hard feelings if not."
   ],
   "wager-with-200": [
    "wager",
-   "I'm backing your dog next race. If it makes the first three, two hundred credits of my winnings are yours."
+   "I'm backing your dog next race. If it makes the first three, two hundred guineas of my winnings are yours."
   ],
   "admirerF-0": [
    "admirerF",
@@ -343,6 +343,6 @@
   "num-100": "hundred",
   "num-1000": "thousand",
   "num-and": "and",
-  "num-credits": "credits."
+  "num-guineas": "guineas."
  }
 }

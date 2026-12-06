@@ -50,7 +50,7 @@ function Picker({ title, dogs, value, onPick, note }: { title: string; dogs: Ken
           <CoatSwatch look={d.look} size={30} />
           <div className="dog-row-main">
             <strong>{d.name}{isProven(kennel.getState(), d.id) && <span className="proven-badge" title="Proven parent: offspring have won titles or races. Adds to a litter's breeding form.">⭐ PROVEN</span>}</strong>
-            <span>{ageLabel(d.ageMonths)} · {d.origin === 'stud' ? `Stud fee ${studFee(d)} cr` : d.status === 'retired' ? 'Retired' : gameData.styles[d.runningStyle].name}</span>
+            <span>{ageLabel(d.ageMonths)} · {d.origin === 'stud' ? `Stud fee ${studFee(d)} gns` : d.status === 'retired' ? 'Retired' : gameData.styles[d.runningStyle].name}</span>
           </div>
           <span className="dog-row-rating" title="Genetic potential (scouted)">{stars(overallPotential(d.potentials))}</span>
         </button>
@@ -108,7 +108,7 @@ export function BreedingScreen({ onBack, onKennel, preselect }: { onBack: () => 
           <h1>BREEDING CENTER</h1>
         </div>
         <div className="header-side">
-          <span className="credits">{k.credits.toLocaleString()} cr</span>
+          <span className="credits">{k.credits.toLocaleString()} gns</span>
           <button className="btn-ghost" onClick={() => onKennel()}>KENNEL ▶</button>
         </div>
       </header>
@@ -200,7 +200,7 @@ export function BreedingScreen({ onBack, onKennel, preselect }: { onBack: () => 
               setCut({ sire: sire.name, dam: dam.name, pups: l.pups.length, boost: l.boost });
             }}
           >
-            BREED ▶{fee ? ` · ${fee} cr fee` : ''}
+            BREED ▶{fee ? ` · ${fee} gns fee` : ''}
           </button>
         </aside>
       </div>

@@ -1511,8 +1511,8 @@ var Rng = class _Rng {
   int(min, max) {
     return min + Math.floor(this.next() * (max - min + 1));
   }
-  pick(items) {
-    return items[Math.floor(this.next() * items.length)];
+  pick(items2) {
+    return items2[Math.floor(this.next() * items2.length)];
   }
   chance(p) {
     return this.next() < p;
@@ -2259,14 +2259,14 @@ var COAT_WEIGHTS = [
   ["red", 8],
   ["white", 8]
 ];
-function weighted(rng, items) {
-  const total = items.reduce((a, [, w]) => a + w, 0);
+function weighted(rng, items2) {
+  const total = items2.reduce((a, [, w]) => a + w, 0);
   let r = rng.next() * total;
-  for (const [item, w] of items) {
+  for (const [item, w] of items2) {
     r -= w;
     if (r < 0) return item;
   }
-  return items[items.length - 1][0];
+  return items2[items2.length - 1][0];
 }
 function generateName(rng, data, used) {
   for (let i = 0; i < 50; i++) {
@@ -4311,7 +4311,7 @@ var kennel_default = {
     swim: { name: "Hydro & Recovery", blurb: "Easy, steady strokes. Don't rush.", gains: { recovery: 1.6, stamina: 0.6 }, fatigue: -25, focus: ["stamina"], bond: 1, condition: 5 }
   },
   economy: {
-    _doc: "'credits' is a placeholder name until the CD names the currency. Fictional, never bought with real money.",
+    _doc: "The currency is guineas (gns), the CD's pick (Dec 5); saves still call the field 'credits'. Fictional, never bought with real money.",
     startingCredits: 600,
     purse: { "1": 120, "2": 60, "3": 35, starter: 10 },
     onlinePurseMult: 2,
@@ -4533,6 +4533,58 @@ var racing_default = {
   calendar: { _doc: "Day 1 is Monday of week 1, season 1. Seasons are seasonWeeks weeks long: four championship weeks, then the Pharaoh's Cup week as the finale.", seasonWeeks: 5, dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
   entryFees: { _doc: "Paid for each graded race (kennel races). Maiden races are free.", maiden: 0, g4: 4, g3: 6, g2: 10, g1: 15 }
 };
+
+// src/data/kit.json
+var kit_default = {
+  _doc: "Beds and kit (game/kit.ts, docs/KIT.md): bought for one dog and kept for life. A dog has one bed (a straw bed to start) and one item in each kit slot; buying a new one replaces the old. Effects are small on purpose: comfort helps a dog recover and stay happy, it never buys speed. Values are first guesses for the CD. Prices in guineas.",
+  beds: [
+    { id: "straw", name: "Straw Bed", icon: "\u{1F33E}", price: 0, recovery: 1, mood: 0, condition: 0, blurb: "Clean straw in a wooden run. Every dog starts here." },
+    { id: "fleece", name: "Fleece Blanket", icon: "\u{1F9F6}", price: 120, recovery: 1.05, mood: 0.5, condition: 0, blurb: "Soft and warm on cold desert nights." },
+    { id: "raised", name: "Raised Cot", icon: "\u{1F6CF}\uFE0F", price: 320, recovery: 1.1, mood: 0.5, condition: 0.5, blurb: "Up off the cold floor and away from the draughts." },
+    { id: "memory", name: "Memory Foam Bed", icon: "\u{1F6CC}", price: 700, recovery: 1.15, mood: 1, condition: 1, blurb: "Kind on tired legs. Veterans adore it." },
+    { id: "daybed", name: "Pharaoh's Daybed", icon: "\u{1F451}", price: 1600, recovery: 1.2, mood: 1.5, condition: 1, blurb: "Gilded, cushioned and fit for royalty. Your dog will expect breakfast in it." }
+  ],
+  kit: [
+    { id: "toy", slot: "toy", name: "Squeaky Camel", icon: "\u{1F42B}", price: 40, effect: { mood: 1 }, blurb: "A camel that squeaks. Happiness, every night." },
+    { id: "collar", slot: "collar", name: "Leather Collar", icon: "\u{1F7E4}", price: 90, effect: { bond: 0.25 }, blurb: "Hand-stitched, with a brass nameplate. Your dog wears your name with pride." },
+    { id: "jewelCollar", slot: "collar", name: "Jewelled Collar", icon: "\u{1F48E}", price: 900, effect: { bond: 0.5, mood: 0.5 }, blurb: "Lapis and gold, after a royal hound's collar in the Cairo Museum." },
+    { id: "warmCoat", slot: "coat", name: "Warm-up Coat", icon: "\u{1F9E5}", price: 180, effect: { raceFatigue: 0.85 }, blurb: "On before the parade and straight back on after the line: races take less out of your dog." },
+    { id: "coolCoat", slot: "coat", name: "Cooling Coat", icon: "\u{1F9CA}", price: 220, effect: { trainFatigue: 0.85 }, blurb: "Soaked and worn on the gallops in the heat of the day: training takes less out of your dog." }
+  ]
+};
+
+// src/game/kit.ts
+var BEDS = kit_default.beds;
+var KIT_ITEMS = kit_default.kit;
+var KIT_SLOTS = ["coat", "collar", "toy"];
+var bedOf = (d) => BEDS.find((b) => b.id === d.kit?.bed) ?? BEDS[0];
+var kitIn = (d, slot) => KIT_ITEMS.find((k) => k.id === d.kit?.[slot]) ?? null;
+var items = (d) => KIT_SLOTS.map((s) => kitIn(d, s)).filter((x) => !!x);
+function nightly(d) {
+  const b = bedOf(d);
+  const k = items(d);
+  return {
+    recovery: b.recovery,
+    mood: b.mood + k.reduce((t, i) => t + (i.effect.mood ?? 0), 0),
+    condition: b.condition,
+    bond: k.reduce((t, i) => t + (i.effect.bond ?? 0), 0)
+  };
+}
+var raceFatigueMult = (d) => items(d).reduce((t, i) => t * (i.effect.raceFatigue ?? 1), 1);
+var trainFatigueMult = (d) => items(d).reduce((t, i) => t * (i.effect.trainFatigue ?? 1), 1);
+function buyKit(s, d, id) {
+  const bed = BEDS.find((b) => b.id === id);
+  const item = KIT_ITEMS.find((k) => k.id === id);
+  if (!bed && !item) return { ok: false, message: "Not in the shop." };
+  const price = (bed ?? item).price;
+  const name = (bed ?? item).name;
+  if (bed && bedOf(d).id === bed.id) return { ok: false, message: `${d.name} already sleeps on the ${name}.` };
+  if (item && d.kit?.[item.slot] === item.id) return { ok: false, message: `${d.name} already has the ${name}.` };
+  if (s.credits < price) return { ok: false, message: `The ${name} costs ${price.toLocaleString()} guineas. You have ${s.credits.toLocaleString()}.` };
+  s.credits -= price;
+  d.kit = { ...d.kit, ...bed ? { bed: bed.id } : { [item.slot]: item.id } };
+  return { ok: true, message: bed ? `${d.name} tries the ${name}, turns round three times and settles in.` : `${d.name} has a new ${name}.` };
+}
 
 // src/data/hall.json
 var hall_default = {
@@ -4762,12 +4814,12 @@ function standingWeek(s) {
   }
   if (w.underworld) {
     s.credits += w.underworld;
-    notes.push(`An envelope under the door: ${w.underworld} credits from your "friends". No questions asked.`);
+    notes.push(`An envelope under the door: ${w.underworld} guineas from your "friends". No questions asked.`);
   }
   if (w.inquiryChance && new Rng(hashSeed(s.seed, `inquiry-${s.day}`)).chance(w.inquiryChance)) {
     const fine = Math.min(s.credits, w.fine ?? 0);
     s.credits -= fine;
-    notes.push(`The stewards hold an inquiry into your kennel. Fined ${fine} credits.`);
+    notes.push(`The stewards hold an inquiry into your kennel. Fined ${fine} guineas.`);
   }
   return notes;
 }
@@ -5030,7 +5082,7 @@ function buildFacility(s, f) {
   const next = nextLevel(s, f);
   if (!next) return { ok: false, message: `The ${FACILITIES[f].name} is fully built.` };
   const cost = next.cost ?? 0;
-  if (s.credits < cost) return { ok: false, message: `You need ${cost.toLocaleString()} credits to upgrade the ${FACILITIES[f].name}.` };
+  if (s.credits < cost) return { ok: false, message: `You need ${cost.toLocaleString()} guineas to upgrade the ${FACILITIES[f].name}.` };
   s.credits -= cost;
   s.facilities = { ...s.facilities ?? {}, [f]: levelOf(s, f) + 1 };
   return { ok: true, message: `${FACILITIES[f].name} upgraded: ${next.label}.` };
@@ -5038,7 +5090,7 @@ function buildFacility(s, f) {
 function hireStaff(s, id) {
   const st = STAFF[id];
   if (hasStaff(s, id)) return { ok: false, message: `Your ${st.name} is already on the team.` };
-  if (s.credits < st.wage) return { ok: false, message: `You need ${st.wage} credits for the ${st.name}'s first week.` };
+  if (s.credits < st.wage) return { ok: false, message: `You need ${st.wage} guineas for the ${st.name}'s first week.` };
   s.credits -= st.wage;
   s.staff = [...s.staff ?? [], id];
   return { ok: true, message: `Welcome aboard: your new ${st.name} starts today.` };
@@ -5061,7 +5113,7 @@ function payWages(s) {
     } else notes.push(`You couldn't pay your ${STAFF[id].name}, so they've left.`);
   }
   s.staff = kept;
-  if (paid) notes.unshift(`Staff wages paid: ${paid} credits.`);
+  if (paid) notes.unshift(`Staff wages paid: ${paid} guineas.`);
   return notes;
 }
 
@@ -5288,7 +5340,7 @@ function feed(s, id, foodId) {
 }
 function buyExotic(s, foodId) {
   const food = kennel_default.exoticFoods.find((f) => f.id === foodId);
-  if (s.credits < food.price) return { ok: false, message: `You need ${food.price} credits for ${food.name}.` };
+  if (s.credits < food.price) return { ok: false, message: `You need ${food.price} guineas for ${food.name}.` };
   s.credits -= food.price;
   s.pantry[foodId] = (s.pantry[foodId] ?? 0) + 1;
   return { ok: true, message: `${food.name} is in the pantry.` };
@@ -5324,13 +5376,13 @@ function placeBet(s, bet, now) {
   if (!Number.isInteger(bet.slot) || !["win", "place", "forecast"].includes(bet.kind) || !validPicks(bet.kind, bet.picks)) return { ok: false, message: "That bet isn't on the card." };
   if (now >= slotTimes(bet.slot).closes) return { ok: false, message: "Betting has closed for this race." };
   if (bet.slot > slotAt(now) + 1) return { ok: false, message: "That race isn't on the card yet." };
-  if (!Number.isInteger(bet.stake) || bet.stake <= 0 || bet.stake > CHANNEL.maxStake) return { ok: false, message: `Stakes are 1 to ${CHANNEL.maxStake} credits.` };
-  if (bet.stake > s.credits) return { ok: false, message: `You have ${s.credits} credits.` };
+  if (!Number.isInteger(bet.stake) || bet.stake <= 0 || bet.stake > CHANNEL.maxStake) return { ok: false, message: `Stakes are 1 to ${CHANNEL.maxStake} guineas.` };
+  if (bet.stake > s.credits) return { ok: false, message: `You have ${s.credits} guineas.` };
   const odds = oddsFor(slotSetup(bet.slot), bet.kind, bet.picks);
   s.credits -= bet.stake;
   const n = s.bets.filter((b) => b.slot === bet.slot).length;
   s.bets.unshift({ slot: bet.slot, kind: bet.kind, picks: [...bet.picks], stake: bet.stake, odds, id: `b${bet.slot}-${n}`, placedAt: slotTimes(bet.slot).start });
-  return { ok: true, message: `Bet placed: ${bet.stake} credits at ${formatOdds(odds)}.` };
+  return { ok: true, message: `Bet placed: ${bet.stake} guineas at ${formatOdds(odds)}.` };
 }
 function settleBets(s, now, slots, seedOf) {
   const out = { won: 0, lost: 0, payout: 0, longshot: false };
@@ -5426,13 +5478,19 @@ function endDay(s) {
     if (d.status === "rehomed") continue;
     const fed = d.fedDay === s.day || d.origin === "stud";
     const watered = d.waterDay === s.day || d.origin === "stud";
-    const rec = kennel_default.welfare.restFatigueRecover * (0.7 + d.stats.recovery / 170) * (d.origin === "stud" ? 1 : recMult);
+    const comfort = nightly(d);
+    const rec = kennel_default.welfare.restFatigueRecover * (0.7 + d.stats.recovery / 170) * (d.origin === "stud" ? 1 : recMult * comfort.recovery);
     d.fatigue = clamp5(d.fatigue - rec, 0, 100);
     d.condition = clamp5(d.condition + (fed ? kennel_default.welfare.fedConditionGain * 0.5 : -kennel_default.welfare.unfedConditionLoss) + (watered ? 0 : -kennel_default.welfare.noWaterConditionLoss), 0, 100);
     if (fed && d.condition < 95) d.condition = clamp5(d.condition + 3, 0, 100);
     if (condBonus && d.origin !== "stud") d.condition = clamp5(d.condition + condBonus, 0, 100);
     d.nutrition = clamp5(d.nutrition * (fed ? 1 : 0.85), 0, 1);
     d.mood += (kennel_default.mood.base - d.mood) * kennel_default.mood.dailyDrift;
+    if (d.origin !== "stud") {
+      d.mood = clamp5(d.mood + comfort.mood, 0, 100);
+      d.condition = clamp5(d.condition + comfort.condition, 0, 100);
+      d.bond = clamp5(d.bond + comfort.bond, 1, 100);
+    }
     if (s.encounters?.sweetheart && d.origin !== "stud") d.mood = clamp5(d.mood + 2, 0, 100);
     if (d.away && s.day + 1 >= d.away.until) {
       notes.push(`${d.name} is home safe and sound.`);
@@ -5508,7 +5566,7 @@ function applyTraining(s, id, ex, score) {
       gains[attr] = Math.round(g * 10) / 10;
     }
   }
-  d.fatigue = clamp5(d.fatigue + e.fatigue, 0, 100);
+  d.fatigue = clamp5(d.fatigue + e.fatigue * (e.fatigue > 0 ? trainFatigueMult(d) : 1), 0, 100);
   d.condition = clamp5(d.condition + e.condition, 0, 100);
   d.bond = clamp5(d.bond + e.bond * pers.bondMult + (grade === "S" ? 1 : 0), 1, 100);
   d.mood = clamp5(d.mood + (grade === "S" || grade === "A" ? 4 : grade === "D" ? -3 : 0), 0, 100);
@@ -5542,7 +5600,7 @@ function recordRace(s, id, position, time, roomId, purseOverride) {
   if (position === 2) d.record.seconds++;
   if (position === 3) d.record.thirds++;
   if (d.record.bestTime === null || time < d.record.bestTime) d.record.bestTime = time;
-  d.fatigue = clamp5(d.fatigue + kennel_default.welfare.raceFatigue, 0, 100);
+  d.fatigue = clamp5(d.fatigue + kennel_default.welfare.raceFatigue * raceFatigueMult(d), 0, 100);
   d.condition = clamp5(d.condition - kennel_default.welfare.raceConditionLoss, 0, 100);
   d.bond = clamp5(d.bond + (position <= 3 ? 2 : 1), 1, 100);
   const ceiling = d.potentials.raceIntelligence * ceilingFactor(effAge(d));
@@ -5918,7 +5976,7 @@ function championships(s, d) {
     else if (c.grades && !c.grades.includes(gradeOf(d)) && !(c.titleHolders && d.titles?.length)) reason = `${c.grades.map((g) => gradeInfo(g).name).join(" and ")}${c.titleHolders ? " dogs and title holders" : ""} only.`;
     else if (d.champ && !entered) reason = `Already in the ${champInfo(d.champ.id).short}.`;
     else if (ranThis) reason = `Run this season. Back in season ${ed.season + 1}.`;
-    else if (!entered && s.credits < c.fee) reason = `Entry fee ${c.fee} credits.`;
+    else if (!entered && s.credits < c.fee) reason = `Entry fee ${c.fee} guineas.`;
     return { c, ok: !reason && !entered, reason: entered ? null : reason, entered, days: ed.days, season: ed.season };
   });
 }
@@ -6030,7 +6088,7 @@ function settleKennelRace(s, dogId, position, time) {
 
 // src/data/encounters.json
 var encounters_default = {
-  _doc: "Paddock encounters (game/encounters.ts, docs/ENCOUNTERS.md), after Vegas Stakes: people who turn up at the kennel. One may appear each new day (dailyChance; minDaysBetween apart), picked by weight from those that fit (the Prince only comes for a star dog). Each has 2-3 choices with seeded outcomes. Every voiced visitor is one recurring character with a fixed face so the voice always matches (src/data/npcVoices.json): Prince Tarek, Zizi Zaki the con artist, Lucky Lenny the wager man, Colette Marchand the friendly regular, Professor Magdy Hassan, and the admirer (Imogen Ashby or Julien Morel). The con artist is always Zizi Zaki (CD's pick), with a rotating stock of fake royal treasures. Faces index the portrait atlas (faces.json); 'rough' and 'any' draw from pools. Family friendly: the admirer is a PG romance (dinners, flowers, heartbreak), thieves bring dogs back safe, wagers are small and in credits. Values are first guesses for the CD.",
+  _doc: "Paddock encounters (game/encounters.ts, docs/ENCOUNTERS.md), after Vegas Stakes: people who turn up at the kennel. One may appear each new day (dailyChance; minDaysBetween apart), picked by weight from those that fit (the Prince only comes for a star dog). Each has 2-3 choices with seeded outcomes. Every voiced visitor is one recurring character with a fixed face so the voice always matches (src/data/npcVoices.json): Prince Tarek, Zizi Zaki the con artist, Lucky Lenny the wager man, Colette Marchand the friendly regular, Professor Magdy Hassan, and the admirer (Imogen Ashby or Julien Morel). The con artist is always Zizi Zaki (CD's pick), with a rotating stock of fake royal treasures. Faces index the portrait atlas (faces.json); 'rough' and 'any' draw from pools. Family friendly: the admirer is a PG romance (dinners, flowers, heartbreak), thieves bring dogs back safe, wagers are small and in guineas. Values are first guesses for the CD.",
   dailyChance: 0.32,
   minDaysBetween: 2,
   encounters: {
@@ -6585,8 +6643,8 @@ function build(s, kind, rng, best) {
         face: X.prince.face,
         name: X.prince.name,
         amount,
-        text: `"Your ${best.name} runs like the desert wind. I collect only the finest. ${amount.toLocaleString()} credits, today, and the dog lives like royalty in my palace kennels."`,
-        choices: [{ id: "sell", label: `Sell ${best.name} \xB7 ${amount.toLocaleString()} cr` }, { id: "counter", label: "Ask for more" }, { id: "decline", label: "Not for sale" }]
+        text: `"Your ${best.name} runs like the desert wind. I collect only the finest. ${amount.toLocaleString()} guineas, today, and the dog lives like royalty in my palace kennels."`,
+        choices: [{ id: "sell", label: `Sell ${best.name} \xB7 ${amount.toLocaleString()} gns` }, { id: "counter", label: "Ask for more" }, { id: "decline", label: "Not for sale" }]
       };
     }
     case "friend":
@@ -6595,7 +6653,7 @@ function build(s, kind, rng, best) {
         face: X.friend.face,
         name: X.friend.name,
         text: `"Bonjour! I'm Colette. I've watched your dogs from the rail all season, they are magnifique. Do you have time for a mint tea? I know a thing or two about greyhounds."`,
-        choices: [{ id: "tea", label: `Share a mint tea \xB7 ${X.friend.cost} cr` }, { id: "decline", label: "Too busy today" }]
+        choices: [{ id: "tea", label: `Share a mint tea \xB7 ${X.friend.cost} gns` }, { id: "decline", label: "Too busy today" }]
       };
     case "scammer": {
       const S = X.scammer;
@@ -6607,8 +6665,8 @@ function build(s, kind, rng, best) {
         name: S.name,
         amount: S.cost,
         product,
-        text: `"${pr.pitch.replace("{dog}", best.name)} For you? ${S.cost} credits."`,
-        choices: [{ id: "buy", label: `Buy ${pr.item} \xB7 ${S.cost} cr` }, { id: "stewards", label: "Call the stewards" }, { id: "decline", label: "No thanks, Zizi" }]
+        text: `"${pr.pitch.replace("{dog}", best.name)} For you? ${S.cost} guineas."`,
+        choices: [{ id: "buy", label: `Buy ${pr.item} \xB7 ${S.cost} gns` }, { id: "stewards", label: "Call the stewards" }, { id: "decline", label: "No thanks, Zizi" }]
       };
     }
     case "thief": {
@@ -6628,8 +6686,8 @@ function build(s, kind, rng, best) {
         face: pickFace(rng, X.thief.face),
         name,
         amount: X.thief.ransom,
-        text: `${best.name} is missing! A note under the door says "${name}" found a dog "wandering", and will return it for a ${X.thief.ransom}-credit finder's fee. The police say they'll have the dog back, safe, in ${X.thief.awayDays} days.`,
-        choices: [{ id: "pay", label: `Pay the fee \xB7 ${X.thief.ransom} cr` }, { id: "police", label: `Wait for the police (${X.thief.awayDays} days)` }]
+        text: `${best.name} is missing! A note under the door says "${name}" found a dog "wandering", and will return it for a ${X.thief.ransom}-guinea finder's fee. The police say they'll have the dog back, safe, in ${X.thief.awayDays} days.`,
+        choices: [{ id: "pay", label: `Pay the fee \xB7 ${X.thief.ransom} gns` }, { id: "police", label: `Wait for the police (${X.thief.awayDays} days)` }]
       };
     }
     case "admirer": {
@@ -6643,7 +6701,7 @@ function build(s, kind, rng, best) {
         rivalId: rival.id,
         voice: who.voice,
         text: `"Forgive me, I don't usually do this. I saw you at the track and thought you had a kind face. Would you join me for dinner on the Nile terrace tonight?"`,
-        choices: [{ id: "dinner", label: `Dinner on the terrace \xB7 ${X.admirer.cost} cr` }, { id: "decline", label: "Not tonight" }]
+        choices: [{ id: "dinner", label: `Dinner on the terrace \xB7 ${X.admirer.cost} gns` }, { id: "decline", label: "Not tonight" }]
       };
     }
     case "mentor":
@@ -6652,8 +6710,8 @@ function build(s, kind, rng, best) {
         face: X.mentor.face,
         name: X.mentor.name,
         amount: X.mentor.cost,
-        text: `"Ah, a young owner! I trained greyhounds for forty years before I took up Egyptology. Barry and I argue about pyramids every Thursday. Let me show you a few old tricks, for ${X.mentor.cost} credits."`,
-        choices: [{ id: "lesson", label: `Take a lesson \xB7 ${X.mentor.cost} cr` }, { id: "decline", label: "Another time" }]
+        text: `"Ah, a young owner! I trained greyhounds for forty years before I took up Egyptology. Barry and I argue about pyramids every Thursday. Let me show you a few old tricks, for ${X.mentor.cost} guineas."`,
+        choices: [{ id: "lesson", label: `Take a lesson \xB7 ${X.mentor.cost} gns` }, { id: "decline", label: "Another time" }]
       };
     case "wager": {
       const name = X.wager.name;
@@ -6665,8 +6723,8 @@ function build(s, kind, rng, best) {
         name,
         stake,
         side,
-        text: side === "against" ? `"That ${best.name} of yours? Overrated. I'll put ${stake} credits on it NOT winning its next race. You back your dog, I back the field. Unless you're scared?"` : `"I'm backing your ${best.name} in its next race. Tell you what: if it finishes in the first three, I'll share my winnings with you, ${stake} credits. If it doesn't, no hard feelings."`,
-        choices: side === "against" ? [{ id: "accept", label: `You're on \xB7 ${stake} cr` }, { id: "decline", label: "No wager" }] : [{ id: "accept", label: "Shake on it" }, { id: "decline", label: "No thanks" }]
+        text: side === "against" ? `"That ${best.name} of yours? Overrated. I'll put ${stake} guineas on it NOT winning its next race. You back your dog, I back the field. Unless you're scared?"` : `"I'm backing your ${best.name} in its next race. Tell you what: if it finishes in the first three, I'll share my winnings with you, ${stake} guineas. If it doesn't, no hard feelings."`,
+        choices: side === "against" ? [{ id: "accept", label: `You're on \xB7 ${stake} gns` }, { id: "decline", label: "No wager" }] : [{ id: "accept", label: "Shake on it" }, { id: "decline", label: "No thanks" }]
       };
     }
   }
@@ -6698,7 +6756,7 @@ function resolveEncounter(s, choice) {
         d.soldTo = X.prince.name;
       }
       s.credits += amount;
-      out = `Done! ${amount.toLocaleString()} credits, and ${d?.name ?? "your dog"} rides away to the palace in a gold-trimmed limousine. Barry will never let you forget this.`;
+      out = `Done! ${amount.toLocaleString()} guineas, and ${d?.name ?? "your dog"} rides away to the palace in a gold-trimmed limousine. Barry will never let you forget this.`;
       break;
     }
     case "prince:decline":
@@ -6729,7 +6787,7 @@ function resolveEncounter(s, choice) {
     case "scammer:stewards":
       if (rng.chance(0.5)) {
         s.credits += 50;
-        out = `The stewards catch Zizi Zaki at the gate with a suitcase of "royal treasures". The club gives you a 50-credit thank-you. She waves as they lead her away.`;
+        out = `The stewards catch Zizi Zaki at the gate with a suitcase of "royal treasures". The club gives you a 50-guinea thank-you. She waves as they lead her away.`;
       } else out = `By the time the stewards arrive, Zizi Zaki has vanished into the crowd, leaving only a whiff of perfume.`;
       break;
     case "thief:pay":
@@ -6755,7 +6813,7 @@ function resolveEncounter(s, choice) {
         out = `Charming company, lots of questions about your training... Next morning you see ${e.name} laughing with ${rival?.owner ?? "a rival"} of ${rival?.kennel ?? "a rival kennel"}. A spy! Their dogs will be a little sharper against yours.`;
       } else {
         pay(100);
-        out = `A lovely dinner, until ${e.name} slips away "to powder their nose" and never comes back. You're left with the bill: another 100 credits. Heartbroken, and lighter in the wallet.`;
+        out = `A lovely dinner, until ${e.name} slips away "to powder their nose" and never comes back. You're left with the bill: another 100 guineas. Heartbroken, and lighter in the wallet.`;
       }
       break;
     }
@@ -6767,7 +6825,7 @@ function resolveEncounter(s, choice) {
     case "wager:accept":
       if (e.side === "against") pay(e.stake);
       st.wager = { dogId: e.dogId, stake: e.stake, side: e.side, by: e.name, face: e.face, day: s.day };
-      out = e.side === "against" ? `Wager on: ${e.stake} credits says ${d?.name} wins its next race. Win, and you collect ${e.stake * 2}.` : `Deal! If ${d?.name} finishes in the first three next time out, ${e.name} shares ${e.stake} credits.`;
+      out = e.side === "against" ? `Wager on: ${e.stake} guineas says ${d?.name} wins its next race. Win, and you collect ${e.stake * 2}.` : `Deal! If ${d?.name} finishes in the first three next time out, ${e.name} shares ${e.stake} guineas.`;
       break;
     default:
       out = "You wish them well and get back to the dogs.";
@@ -6786,13 +6844,13 @@ function settleWager(s, dogId, position) {
   if (w.side === "against") {
     if (position === 1) {
       s.credits += w.stake * 2;
-      return `${w.by} pays up: +${w.stake * 2} credits from your side wager!`;
+      return `${w.by} pays up: +${w.stake * 2} guineas from your side wager!`;
     }
-    return `${w.by} pockets your ${w.stake}-credit stake, grinning.`;
+    return `${w.by} pockets your ${w.stake}-guinea stake, grinning.`;
   }
   if (position <= 3) {
     s.credits += w.stake;
-    return `${w.by} shares the winnings: +${w.stake} credits!`;
+    return `${w.by} shares the winnings: +${w.stake} guineas!`;
   }
   return `${w.by} shrugs: no share this time.`;
 }
@@ -6825,7 +6883,7 @@ function buyDog(s, lotId) {
   const lot = ensureMarket(s).find((l) => l.id === lotId);
   if (!lot || lot.sold) return { ok: false, message: "That dog has already gone." };
   if (activeDogs(s).length >= capacityOf(s)) return { ok: false, message: `The kennel is full (${capacityOf(s)} places). Retire or rehome a dog first, or build more runs.` };
-  if (s.credits < lot.price) return { ok: false, message: `${lot.price} credits needed. You have ${s.credits}.` };
+  if (s.credits < lot.price) return { ok: false, message: `${lot.price} guineas needed. You have ${s.credits}.` };
   s.credits -= lot.price;
   lot.sold = true;
   const d = structuredClone(lot.dog);
@@ -6915,6 +6973,78 @@ function runKennelRace(s, dogId, o) {
   return { setup: kf.setup, trap: kf.trap, race: kf.race, result };
 }
 
+// src/data/cards.json
+var cards_default = {
+  _doc: "Career cards (game/cards.ts, docs/CARDS.md): a collectible card is struck at each milestone of a dog's career and kept in the album (Hall of Fame \u2192 Cards), even after the dog has gone. Tiers set the frame. A dog in a rare coat gets a holographic finish on every card. Retirement cards are graded by the career: points = wins + 4 per title + 2 per Grade 1 promotion... (see retiredTier). Values are first guesses for the CD.",
+  tiers: {
+    bronze: { label: "Bronze", order: 1 },
+    silver: { label: "Silver", order: 2 },
+    gold: { label: "Gold", order: 3 },
+    legend: { label: "Legend", order: 4 }
+  },
+  kinds: {
+    firstWin: { label: "First Win", tier: "bronze" },
+    promotion: { label: "Promoted", tier: "silver" },
+    topGrade: { label: "Grade 1", tier: "gold" },
+    title: { label: "Champion", tier: "gold" },
+    record: { label: "Track Record", tier: "silver" },
+    onlineWin: { label: "Online Winner", tier: "silver" },
+    retired: { label: "Retirement", tier: "bronze" },
+    legend: { label: "Hall of Fame", tier: "legend" }
+  },
+  retiredTier: { silver: 5, gold: 15, titleWorth: 4 },
+  maxCards: 400
+};
+
+// src/game/cards.ts
+var CARD_TIERS = cards_default.tiers;
+var CARD_KINDS = cards_default.kinds;
+function strikeCard(s, d, kind, label, tier) {
+  s.cards ??= [];
+  const lab = label ?? CARD_KINDS[kind].label;
+  const id = `${d.id}:${kind}:${lab}`;
+  if (s.cards.some((c) => c.id === id)) return null;
+  const card = {
+    id,
+    dogId: d.id,
+    name: d.name,
+    look: structuredClone(d.look),
+    kind,
+    tier: tier ?? CARD_KINDS[kind].tier,
+    label: lab,
+    day: s.day,
+    season: calendarOf(s.day).season,
+    stats: {
+      rating: rating(d),
+      starts: d.record.starts,
+      wins: d.record.wins,
+      best: d.record.bestTime,
+      earnings: d.record.earnings ?? 0,
+      grade: gradeInfo(gradeOf(d)).name,
+      titles: d.titles?.length ?? 0
+    }
+  };
+  s.cards.push(card);
+  if (s.cards.length > cards_default.maxCards) s.cards.splice(0, s.cards.length - cards_default.maxCards);
+  return card;
+}
+function retiredTier(d) {
+  const pts2 = d.record.wins + (d.titles?.length ?? 0) * cards_default.retiredTier.titleWorth;
+  return pts2 >= cards_default.retiredTier.gold ? "gold" : pts2 >= cards_default.retiredTier.silver ? "silver" : "bronze";
+}
+function cardsAfterRace(s, dogId, o) {
+  const d = findDog(s, dogId);
+  if (!d) return [];
+  const out = [];
+  if (o.winsBefore === 0 && d.record.wins > 0) out.push(strikeCard(s, d, "firstWin"));
+  if (o.onlineWinsBefore === 0 && (d.record.onlineWins ?? 0) > 0) out.push(strikeCard(s, d, "onlineWin"));
+  if (o.topGrade) out.push(strikeCard(s, d, "topGrade", "Grade 1"));
+  else if (o.promotedTo) out.push(strikeCard(s, d, "promotion", `Promoted to ${o.promotedTo}`));
+  if (o.title) out.push(strikeCard(s, d, "title", `${o.title} Champion`));
+  if (o.record) out.push(strikeCard(s, d, "record"));
+  return out.filter((c) => !!c);
+}
+
 // src/game/actions.ts
 var ActionError = class extends Error {
 };
@@ -6998,9 +7128,14 @@ function applyAction(s, a, ctx) {
       return null;
     }
     case "retire": {
-      dogOf(s, a.dogId, { active: true });
+      const d = dogOf(s, a.dogId, { active: false });
       if (a.route !== "retired" && a.route !== "rehomed") no("Retire or rehome?");
-      return retire(s, a.dogId, a.route);
+      if (d.status === "rehomed" || d.status === "retired" && a.route === "retired") no(`${d.name} has already retired.`);
+      const wasRacing = d.status === "active";
+      const hall = retire(s, a.dogId, a.route);
+      if (wasRacing) strikeCard(s, d, "retired", "Retirement", retiredTier(d));
+      if (hall) strikeCard(s, d, "legend");
+      return hall;
     }
     case "name": {
       dogOf(s, a.dogId);
@@ -7072,13 +7207,21 @@ function applyAction(s, a, ctx) {
       const ran = runKennelRace(s, a.dogId, { simOnly: !!a.simOnly, venue: validVenue(a.venue), inputs: a.inputs, quit: !!a.quit });
       if (!ran) no(`${d.name} can't race today.`);
       const { setup, trap, result } = ran;
-      updateRecord(s, setup, result, trap, true, calendarOf(s.day).season);
+      const winsBefore = d.record.wins;
+      const rec = updateRecord(s, setup, result, trap, true, calendarOf(s.day).season);
       const mine = result.order.find((x) => x.trap === trap);
       const outcome = settleKennelRace(s, a.dogId, mine.position, mine.time);
       const rivals = outcome ? settleRivals(s, setup, result, trap, outcome.race, d.name) : null;
       const wager = outcome ? settleWager(s, a.dogId, mine.position) : null;
       if (outcome && wager) outcome.note = `${outcome.note} ${wager}`;
-      return { setup, trap, result, outcome, rivals };
+      const cards = cardsAfterRace(s, a.dogId, {
+        winsBefore,
+        record: !!rec?.mine,
+        title: outcome?.title ?? null,
+        promotedTo: outcome?.promoted ? gradeInfo(outcome.gradeAfter).name : null,
+        topGrade: !!outcome?.promoted && outcome.gradeAfter === "g1"
+      });
+      return { setup, trap, result, outcome, rivals, cards };
     }
     case "quickRace": {
       if (!isInt(a.fieldSeed, 0, 4294967295) || !isInt(a.raceSeed, 0, 4294967295) || !isInt(a.playerTrap, 1, 8)) no("No such race.");
@@ -7094,7 +7237,17 @@ function applyAction(s, a, ctx) {
       dogOf(s, a.dogId);
       const r = ctx.online?.(String(a.roomId)) ?? null;
       if (!r || r.dogId !== a.dogId) no("No official result for that race.");
-      return recordRace(s, a.dogId, r.position, r.time, String(a.roomId));
+      const d = findDog(s, a.dogId);
+      const winsBefore = d.record.wins, onlineWinsBefore = d.record.onlineWins ?? 0;
+      const won = recordRace(s, a.dogId, r.position, r.time, String(a.roomId));
+      cardsAfterRace(s, a.dogId, { winsBefore, onlineWinsBefore });
+      return won;
+    }
+    case "buyKit": {
+      const d = dogOf(s, a.dogId, { active: false });
+      if (d.status === "rehomed") no(`${d.name} has a loving home now.`);
+      if (!isStr(a.item, 24)) no("Not in the shop.");
+      return buyKit(s, d, a.item);
     }
     default:
       return no(`Unknown action ${a.t}`);

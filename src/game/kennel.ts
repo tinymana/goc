@@ -15,6 +15,7 @@ import {
   type Potentials, type Registry,
 } from '../sim/genetics';
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
+import { nightly, raceFatigueMult, trainFatigueMult } from './kit';
 import { CHANNEL, betWins, formatOdds, oddsFor, slotAt, slotResult, slotSetup, slotTimes, validPicks, type Bet, type BetKind } from './channel';
 import { induct } from './hall';
 import { provenBonus } from './bloodlines';
@@ -91,6 +92,8 @@ export interface KennelDog {
   trainingLog: { day: number; exercise: ExerciseId; grade: Grade; gains: Partial<Record<Trainable, number>> }[];
   status: 'active' | 'retired' | 'rehomed';
   origin: 'foundation' | 'bred' | 'stud' | 'bought';
+  /** Bed and kit (game/kit.ts): bed id and one item per slot. Missing = a straw bed and no kit. */
+  kit?: { bed?: string; toy?: string; collar?: string; coat?: string };
 }
 
 export interface KennelState {
@@ -104,7 +107,7 @@ export interface KennelState {
   registry: Registry;
   /** Online races already credited to dogs' records (no double rewards). */
   creditedRooms?: string[];
-  /** Fictional currency ("credits" is a placeholder name). */
+  /** Fictional currency (guineas (gns), the CD's pick). */
   credits: number;
   /** Exotic foods in stock. */
   pantry: Partial<Record<ExoticId, number>>;
@@ -139,6 +142,8 @@ export interface KennelState {
   trackRecords?: Record<string, import('./records').TrackRecord>;
   /** "New rivals" presses (each re-draws the next race's field; game/kennelRace.ts). */
   fieldRolls?: number;
+  /** Career cards struck at milestones (game/cards.ts), oldest first. */
+  cards?: import('./cards').CareerCard[];
 }
 
 export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string; /** Portrait from the CD's atlas (ui/Face.tsx). */ face?: number; /** Kennel prefix for homebred pups, from names.json prefixes (so Barry can say it). */ prefix?: string }
@@ -434,7 +439,7 @@ export function feed(s: KennelState, id: string, foodId: FoodId): CareResult {
 
 export function buyExotic(s: KennelState, foodId: ExoticId): CareResult {
   const food = K.exoticFoods.find((f) => f.id === foodId)!;
-  if (s.credits < food.price) return { ok: false, message: `You need ${food.price} credits for ${food.name}.` };
+  if (s.credits < food.price) return { ok: false, message: `You need ${food.price} guineas for ${food.name}.` };
   s.credits -= food.price;
   s.pantry[foodId] = (s.pantry[foodId] ?? 0) + 1;
   return { ok: true, message: `${food.name} is in the pantry.` };
@@ -477,15 +482,15 @@ export function placeBet(s: KennelState, bet: { slot: number; kind: BetKind; pic
   if (!Number.isInteger(bet.slot) || !['win', 'place', 'forecast'].includes(bet.kind) || !validPicks(bet.kind, bet.picks)) return { ok: false, message: 'That bet isn\'t on the card.' };
   if (now >= slotTimes(bet.slot).closes) return { ok: false, message: 'Betting has closed for this race.' };
   if (bet.slot > slotAt(now) + 1) return { ok: false, message: 'That race isn\'t on the card yet.' };
-  if (!Number.isInteger(bet.stake) || bet.stake <= 0 || bet.stake > CHANNEL.maxStake) return { ok: false, message: `Stakes are 1 to ${CHANNEL.maxStake} credits.` };
-  if (bet.stake > s.credits) return { ok: false, message: `You have ${s.credits} credits.` };
+  if (!Number.isInteger(bet.stake) || bet.stake <= 0 || bet.stake > CHANNEL.maxStake) return { ok: false, message: `Stakes are 1 to ${CHANNEL.maxStake} guineas.` };
+  if (bet.stake > s.credits) return { ok: false, message: `You have ${s.credits} guineas.` };
   // The odds are the board's, worked out here (never taken from the bet slip).
   const odds = oddsFor(slotSetup(bet.slot), bet.kind, bet.picks);
   s.credits -= bet.stake;
   // The id and stamp come from the race, not the clock, so the phone and the server write the same bet.
   const n = s.bets.filter((b) => b.slot === bet.slot).length;
   s.bets.unshift({ slot: bet.slot, kind: bet.kind, picks: [...bet.picks], stake: bet.stake, odds, id: `b${bet.slot}-${n}`, placedAt: slotTimes(bet.slot).start });
-  return { ok: true, message: `Bet placed: ${bet.stake} credits at ${formatOdds(odds)}.` };
+  return { ok: true, message: `Bet placed: ${bet.stake} guineas at ${formatOdds(odds)}.` };
 }
 
 /** Settles bets on the races in `slots` whose race seed is known (`seedOf`), once betting has closed.
@@ -602,13 +607,19 @@ export function endDay(s: KennelState): DaySummary {
     if (d.status === 'rehomed') continue;
     const fed = d.fedDay === s.day || d.origin === 'stud';
     const watered = d.waterDay === s.day || d.origin === 'stud';
-    const rec = K.welfare.restFatigueRecover * (0.7 + d.stats.recovery / 170) * (d.origin === 'stud' ? 1 : recMult);
+    const comfort = nightly(d);
+    const rec = K.welfare.restFatigueRecover * (0.7 + d.stats.recovery / 170) * (d.origin === 'stud' ? 1 : recMult * comfort.recovery);
     d.fatigue = clamp(d.fatigue - rec, 0, 100);
     d.condition = clamp(d.condition + (fed ? K.welfare.fedConditionGain * 0.5 : -K.welfare.unfedConditionLoss) + (watered ? 0 : -K.welfare.noWaterConditionLoss), 0, 100);
     if (fed && d.condition < 95) d.condition = clamp(d.condition + 3, 0, 100);
     if (condBonus && d.origin !== 'stud') d.condition = clamp(d.condition + condBonus, 0, 100);
     d.nutrition = clamp(d.nutrition * (fed ? 1 : 0.85), 0, 1);
     d.mood += (K.mood.base - d.mood) * K.mood.dailyDrift;
+    if (d.origin !== 'stud') {
+      d.mood = clamp(d.mood + comfort.mood, 0, 100);
+      d.condition = clamp(d.condition + comfort.condition, 0, 100);
+      d.bond = clamp(d.bond + comfort.bond, 1, 100);
+    }
     if (s.encounters?.sweetheart && d.origin !== 'stud') d.mood = clamp(d.mood + 2, 0, 100);
     if (d.away && s.day + 1 >= d.away.until) { notes.push(`${d.name} is home safe and sound.`); d.away = null; }
     const before = stageName(effAge(d));
@@ -687,7 +698,7 @@ export function applyTraining(s: KennelState, id: string, ex: ExerciseId, score:
       gains[attr] = Math.round(g * 10) / 10;
     }
   }
-  d.fatigue = clamp(d.fatigue + e.fatigue, 0, 100);
+  d.fatigue = clamp(d.fatigue + e.fatigue * (e.fatigue > 0 ? trainFatigueMult(d) : 1), 0, 100);
   d.condition = clamp(d.condition + e.condition, 0, 100);
   d.bond = clamp(d.bond + e.bond * pers.bondMult + (grade === 'S' ? 1 : 0), 1, 100);
   d.mood = clamp(d.mood + (grade === 'S' || grade === 'A' ? 4 : grade === 'D' ? -3 : 0), 0, 100);
@@ -727,7 +738,7 @@ export function recordRace(s: KennelState, id: string, position: number, time: n
   if (position === 2) d.record.seconds++;
   if (position === 3) d.record.thirds++;
   if (d.record.bestTime === null || time < d.record.bestTime) d.record.bestTime = time;
-  d.fatigue = clamp(d.fatigue + K.welfare.raceFatigue, 0, 100);
+  d.fatigue = clamp(d.fatigue + K.welfare.raceFatigue * raceFatigueMult(d), 0, 100);
   d.condition = clamp(d.condition - K.welfare.raceConditionLoss, 0, 100);
   d.bond = clamp(d.bond + (position <= 3 ? 2 : 1), 1, 100);
   // Racing experience sharpens race craft a little.

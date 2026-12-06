@@ -11,11 +11,11 @@ One oval track · eight animated greyhounds · starting traps · deterministic s
 Breeding and coat genetics (Phase 3), feeding with genetic tastes, six training mini-games and aging (Phase 2/3), a local kennel save. See BREEDING.md.
 
 ## Phase 2 — Ownership RPG *(core pulled forward, 5 Dec 2026, CD request)*
-~~Owner creation~~ ✅ (name, kennel name, country, colours, crest, portrait) · ~~three starter dogs to choose from~~ ✅ · ~~Sales Ring~~ ✅ · ~~local save~~ ✅ · ~~training mini-games~~ ✅ · ~~feeding, water and bonding~~ ✅ (bedding/accessories still to do) · ~~fatigue and recovery~~ ✅ · ~~career calendar~~ ✅ (seasons, championship weeks, season review) · ~~fictional economy (entry fees, purses)~~ ✅ (currency name still a placeholder).
+~~Owner creation~~ ✅ (name, kennel name, country, colours, crest, portrait) · ~~three starter dogs to choose from~~ ✅ · ~~Sales Ring~~ ✅ · ~~local save~~ ✅ · ~~training mini-games~~ ✅ · ~~feeding, water and bonding~~ ✅ · ~~bedding and accessories~~ ✅ (docs/KIT.md) · ~~fatigue and recovery~~ ✅ · ~~career calendar~~ ✅ (seasons, championship weeks, season review) · ~~fictional economy (entry fees, purses)~~ ✅ (in guineas).
 Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 
 ## Phase 3 — Kennel and Genetics
-~~Kennel upgrades~~ ✅ · ~~staff~~ ✅ (docs/FACILITIES.md) · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~aging~~ ✅ · ~~retirement paths~~ ✅ · ~~Hall of Fame~~ ✅ (legends, trophy room, kennel records; docs/HALL_OF_FAME.md) · ~~bloodline rankings~~ ✅ (docs/BLOODLINES.md) · collectible career cards.
+~~Kennel upgrades~~ ✅ · ~~staff~~ ✅ (docs/FACILITIES.md) · ~~breeding engine~~ ✅ · ~~pedigrees~~ ✅ · ~~aging~~ ✅ · ~~retirement paths~~ ✅ · ~~Hall of Fame~~ ✅ (legends, trophy room, kennel records; docs/HALL_OF_FAME.md) · ~~bloodline rankings~~ ✅ (docs/BLOODLINES.md) · ~~collectible career cards~~ ✅ (docs/CARDS.md).
 
 ## Phase 4 — Expanded Racing *(first slice pulled forward, 5 Dec 2026, CD request)*
 ~~grades Maiden → Grade 1 with promotion and relegation~~ ✅ · ~~championships~~ ✅ (Puppy Cup, Silver Collar, Veterans' Stakes, Derby; docs/RACING.md) · ~~voiced commentary~~ ✅ (Barry Barker) ·
@@ -24,7 +24,7 @@ Depends on: save format (DATA_SCHEMA.md), welfare rules in BALANCE.md.
 Also done Dec 5: ~~rival owners~~ ✅ (docs/RIVALS.md) · ~~championships at the new raceways~~ ✅ · ~~mythic coats~~ ✅ · ~~paddock visitors~~ ✅ (docs/ENCOUNTERS.md) · ~~Club Standing~~ ✅ (docs/STANDING.md) · ~~Barry calls every dog by name~~ ✅ (docs/NAMES.md).
 
 ## Phase 5 — Online Multiplayer *(first slice pulled forward, 5 Dec 2026, CD request)*
-~~Supabase auth and persistence~~ ✅ (initials + flag + 4-digit PIN; kennel saved online) · ~~eight-player rooms (public matchmaking, private join codes)~~ ✅ · ~~CPU fill~~ ✅ · ~~server-authoritative sim (same `RaceSim`)~~ ✅ (the stewards replay every race) · ~~spectator mode~~ ✅ · ~~reconnect handling~~ ✅ (host hand-over, rejoin after reload) · ~~leaderboards~~ ✅ (owners, dogs, fastest times) · idempotent rewards (with the economy) · server-owned kennels (see DECISIONS #29).
+~~Supabase auth and persistence~~ ✅ (initials + flag + 4-digit PIN; kennel saved online) · ~~eight-player rooms (public matchmaking, private join codes)~~ ✅ · ~~CPU fill~~ ✅ · ~~server-authoritative sim (same `RaceSim`)~~ ✅ (the stewards replay every race) · ~~spectator mode~~ ✅ · ~~reconnect handling~~ ✅ (host hand-over, rejoin after reload) · ~~leaderboards~~ ✅ (owners, dogs, fastest times) · ~~idempotent rewards~~ ✅ · ~~server-owned kennels~~ ✅ (docs/ONLINE.md, DECISIONS #74).
 
 ## Phase 6 — Polish
 Authored art and audio replacing the placeholders (ASSET_MANIFEST) · authored rig and animation clips · mobile optimisation · accessibility pass · performance testing · expanded content.
