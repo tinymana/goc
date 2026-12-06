@@ -5,24 +5,21 @@ Since Dec 5 2026 (CD: "a pharaoh giving the dog its name, or it's generated, so 
 - **The royal naming scroll:** tap a dog's name in the kennel (📜). A scribe from the Pharaoh's court offers four names (half with your kennel prefix); pick one or unroll another scroll. Free typing is gone. Dogs renamed before this keep their names, and Barry calls those by number.
 - **Kennel prefix:** chosen when you set up (or in the profile editor) from the prefix list. Half your homebred pups carry it ("Mistral Comet"). Dogs from the Sales Ring and the stud book don't.
 
-## The lists now
+## The lists (expanded Dec 5 2026)
 
 | List | Count |
 |---|---|
-| Prefixes | 16 |
-| Second words | 32 |
-| One-piece names | 12 |
+| Prefixes | 46 (16 + 30 Egyptian and British: Nile, Giza, Luxor, Karnak, Sphinx, Scarab, Lotus, Oasis, Sultan, Royal, Foxglove, Thistledown, Ravenswood…) |
+| Second words | 122 (32 + 90: Falcon, Jackal, Cobra, Ibis, Obelisk, Crumpet, Teacake, Marmalade, Pegasus, Phoenix, Admiral…) |
+| One-piece names | 30 (12 + 18: Tea Break, Sir Galahound, Lady Whippington, Pharaoh Nuff, Tut Tut, Cleo Patrol, Ramses Wild, Hound of Giza, Mummy's Boy…) |
 
-That's about 524 names: enough for a career, but they would start to repeat.
+That's over 5,600 possible names.
 
-## Planned expansion (when the extra ElevenLabs credits land)
+**Voices for the new words:**
 
-The target is about **40 prefixes × 80 words + 30 one-piece names**, over 3,200 names. Each new word costs about 3 clips (Barry excited, Barry shouting, the Prince), so around 140 new words is about 4,000–4,500 credits. New words are added to the lists, so nothing already recorded is replaced.
+- **Barry:** each new word needs 2 clips (excited and shouting): 276 clips, about 3,700 credits.
+- **The Prince:** 138 more clips, about 1,200 credits. That's optional; until they're recorded, he says "Your dog" for names with new words.
+- **Missing shouts:** where a shouted name isn't recorded, Barry uses the excited one.
 
-Candidates (for the CD to trim or add to):
+Names that point to real people, gambling or innuendo are left out.
 
-- **Prefixes:** Nile, Giza, Luxor, Karnak, Sphinx, Scarab, Lotus, Papyrus, Oasis, Sahara, Dune, Mirage, Sultan, Pharaoh's, Golden, Royal, Desert, Midnight, Crimson, Velvet, Starlit, Thunder, Copper, Saffron.
-- **Words:** Arrow, Falcon, Jackal, Cobra, Ibis, Mummy, Obelisk, Pyramid, Camel, Comet, Whisper, Storm, Rascal, Majesty, Dancer, Crumpet, Scone, Teacake, Trumpet, Fizz, Duchess, Baron, Bishop, Gambit, Zephyr, Tornado, Rocket, Sprinter, Dazzler, Legend, Spirit, Shadow, Prince, Princess, Bandit, Jester, Pudding, Marmalade, Toffee, Muffin.
-- **One-piece names:** Tea Break, Sir Galahound, Lady Whippington, Captain Biscuit, The Mummy's Curse, Desert Rose, Nile Rodgers? (no: a real person), Crumpet Royale, Pyramid Scheme? (no: a gambling-adjacent joke), Sphinx Jinx, Pharaoh Nuff, Tut Tut, Cleo Patrol, Ramses Wild, Hound of Giza.
-
-The candidates are deliberately family friendly. Names that point to real people or to gambling are left out (two are crossed out above as examples).

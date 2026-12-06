@@ -90,7 +90,10 @@ export class Announcer {
     const words = name ? nameWords(name) : null;
     if (!words || !this.recorded) return null;
     const ids = words.map((w) => nameClipId(delivery, w));
-    return ids.every((id) => this.recorded!.has(id)) ? ids : null;
+    if (ids.every((id) => this.recorded!.has(id))) return ids;
+    // A shouted name not recorded yet: the excited one will do.
+    const calm = words.map((w) => nameClipId('x', w));
+    return delivery === 's' && calm.every((id) => this.recorded!.has(id)) ? calm : null;
   }
   /** The line with the dog's name in it, as recorded pieces, if everything is recorded. */
   private namedClips(cat: Category, line: number, trap: number): string[] | null {

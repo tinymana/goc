@@ -5,7 +5,7 @@
 - **How it's recorded:** each of his 85 lines that names a dog is also recorded in pieces around the name (`nl-<category>-<line>-<piece>`). Every name word is recorded twice (`nm-x-…` excited, `nm-s-…` shouting for the home straight, late charges and the winner). Running-order calls get their own pieces (`on-1..3`).
 - **Who he can name:** every name the game generates (names.json) works. Pups named after your kennel ("Moonrise Comet") get their last word ("Comet!"), the way race callers shorten names. Dogs renamed to anything else fall back to trap number and colour.
 - **Without the name clips** he calls by number as before, and the device voice (when there are no recordings) says the names.
-- **Cost:** 244 clips, about 5,000 credits.
+- **Cost:** 244 clips, about 5,000 credits, recorded Dec 5. The expanded name list adds 276 more (docs/NAMES.md).
 
 **Character notes (CD, Dec 5 2026):** Barry is an **amateur Egyptologist** in his spare time and drops rare facts about the pyramids and the Old Kingdom between races (`egyptLore`, 27 lines, in his story rotation). The facts are real, checked against sources. Harold's ancient-astronaut and Anunnaki theories are always framed as Harold's, and Barry debunks them (the Anunnaki are Sumerian, so it's the wrong country). He also swears he once saw a **sasquatch walk into a little door at the bottom of the Sphinx**, and nobody believes him except Harold.
 
