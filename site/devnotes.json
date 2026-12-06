@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.17",
+      "date": "2026-12-05",
+      "title": "Polish from the first iPad test",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "One race a day per dog, as at a real track. Online races still welcome a dog that's raced today, if it isn't too tired."
+        },
+        {
+          "tag": "fixed",
+          "text": "Countdown numbers no longer get clipped, and buttons have room to breathe."
+        },
+        {
+          "tag": "improved",
+          "text": "Owner portraits are a tidy grid, race-card runners have room for their names, and the championship-day banner is easier to read."
+        }
+      ]
+    },
+    {
       "version": "0.16",
       "date": "2026-12-05",
       "title": "Cairo weather",

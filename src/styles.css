@@ -1185,3 +1185,33 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
 .venue-weather b { display: block; font-family: var(--display); font-style: italic; font-size: 0.8rem; color: var(--champagne); }
 .venue-weather small { font-size: 0.7rem; color: rgba(255,255,255,0.8); }
 @media (max-width: 560px) { .venue-weather { top: auto; bottom: 0.4rem; transform: none; padding: 0.25rem 0.5rem; } .venue-weather .wx-icon { font-size: 1.1rem; } }
+
+/* ---------- clean-up pass (CD's iPad test, Dec 5) ---------- */
+/* Big italic numbers and titles: room for the slanted glyph, so it isn't clipped (Safari clips animated layers to the box). */
+.mg-count, .countdown { padding: 0 0.35em; overflow: visible; }
+.header-title h1 { padding: 0 0.18em; }
+/* Buttons: a touch slimmer, never wrapping, with room between them */
+.btn-ghost { border-width: 14px 20px; border-image-width: 14px 20px; padding: 0 0.3rem; min-height: 40px; font-size: 0.8rem; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
+.btn-ghost.small { border-width: 12px 16px; border-image-width: 12px 16px; padding: 0 0.2rem; min-height: 34px; font-size: 0.7rem; }
+.btn-start { border-width: 18px 26px; border-image-width: 18px 26px; padding: 0 0.35rem; white-space: nowrap; }
+.btn-start.alt { border-width: 16px 24px; border-image-width: 16px 24px; padding: 0 0.3rem; }
+.row-actions, .detail-actions, .lobby-actions, .join-btns, .exotic-btns, .stakes, .private-box, .play-actions { gap: 0.7rem; }
+.care-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.6rem; margin-top: 0.3rem; }
+.care-actions .btn-ghost { min-width: 0; width: 100%; }
+.care-actions .btn-ghost:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cards-btn { width: 100%; margin-top: 0.6rem; }
+.detail-actions { margin-top: 0.8rem; justify-content: center; }
+.exotic-btns { display: flex; }
+/* Panels: a little more room inside the gold rim */
+.panel { padding: 0.55rem 0.7rem; gap: 0.55rem; }
+.modal-card { gap: 0.9rem; }
+/* The championship-day banner reads as a banner, not a headline */
+.litter-banner { font-size: 0.95rem; line-height: 1.3; background: linear-gradient(90deg, rgba(60,44,12,0.88), rgba(14,12,8,0.82)); border-color: var(--gold); }
+/* Portraits: a wrapping grid that scrolls down, not a strip cut off at the sides */
+.face-picks { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 0.45rem; justify-items: center; max-height: 300px; overflow-x: hidden; overflow-y: auto; padding: 0.3rem; }
+/* Race card runners: one per row when the column is narrow, names in full, rival tags on one line */
+.runner-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.7rem; }
+.runner { background: linear-gradient(180deg, rgba(26,24,20,0.9), rgba(8,8,12,0.92)); border-color: rgba(230,198,125,0.28); }
+.runner.selected, .runner:hover { border-color: var(--gold); }
+.rival-tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.toast { bottom: calc(1.2rem + var(--safe-b)); }

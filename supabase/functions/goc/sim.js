@@ -5615,8 +5615,9 @@ function applyTraining(s, id, ex, score) {
   d.trainingLog = [{ day: s.day, exercise: ex, grade, gains }, ...d.trainingLog].slice(0, 20);
   return { grade, gains, capped };
 }
-function raceBlock(d) {
+function raceBlock(d, day) {
   if (d.status !== "active") return `${d.name} is retired.`;
+  if (day !== void 0 && d.lastRaceDay === day) return `${d.name} has had today's race. One race a day: back tomorrow.`;
   if (d.away) return `${d.name} is away (${d.away.why}).`;
   if (d.ageMonths < kennel_default.aging.raceMinMonths) return `${d.name} is too young to race (${kennel_default.aging.raceMinMonths} months).`;
   if (d.fatigue > kennel_default.welfare.maxFatigueToRace) return `${d.name} is too tired to race. Welfare first: rest a day.`;
@@ -5631,6 +5632,7 @@ function recordRace(s, id, position, time, roomId, purseOverride) {
   }
   const d = findDog(s, id);
   if (!d) return 0;
+  if (!roomId) d.lastRaceDay = s.day;
   const purse = purseOverride ?? Math.round((kennel_default.economy.purse[String(position)] ?? kennel_default.economy.purse.starter) * (roomId ? kennel_default.economy.onlinePurseMult : 1));
   s.credits = (s.credits ?? 0) + purse;
   d.record.earnings = (d.record.earnings ?? 0) + purse;
@@ -7006,7 +7008,7 @@ function kennelRaceSetup(s, dogId, simOnly, venue) {
 function runKennelRace(s, dogId, o) {
   const d = findDog(s, dogId);
   if (!d || !s.dogs.includes(d)) return null;
-  if (raceBlock(d)) return null;
+  if (raceBlock(d, s.day)) return null;
   const kf = kennelRaceSetup(s, dogId, o.simOnly, o.venue);
   if (!kf) return null;
   const cpu = o.simOnly || o.quit;

@@ -187,7 +187,7 @@ export default function App() {
   };
 
   const kennelDog = kennelDogId ? findDog(kennel.getState(), kennelDogId) : null;
-  const kennelBlock = kennelDog ? raceBlock(kennelDog) : null;
+  const kennelBlock = kennelDog ? raceBlock(kennelDog, kennel.getState().day) : null;
 
   return (
     <div className="app">
