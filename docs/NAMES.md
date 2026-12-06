@@ -17,7 +17,7 @@ That's over 5,600 possible names.
 
 **Voices for the new words:**
 
-- **Barry:** each new word needs 2 clips (excited and shouting): 276 clips, about 3,700 credits.
+- **Barry:** each new word needs 2 clips (excited and shouting): 276 clips, recorded Dec 5, so Barry can say every name.
 - **The Prince:** 138 more clips, recorded Dec 5, so he can say every name.
 - **Missing shouts:** where a shouted name isn't recorded, Barry uses the excited one.
 
