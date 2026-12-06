@@ -31,6 +31,6 @@ Authored art and audio replacing the placeholders (ASSET_MANIFEST) · authored r
 
 ## Milestones for Phase 1 sign-off → Phase 2 start
 1. CD plays the build on desktop and phone (the Pages URL once enabled).
-2. Answer the three open questions in GAME_DESIGN.md.
+2. ~~Answer the three open questions in GAME_DESIGN.md.~~ ✅ (Dec 5; every Proposed decision approved by the CD)
 3. Approve or adjust the controls feel (cooldowns and burst window are in `controls.json`).
 4. Green-light Phase 2.
