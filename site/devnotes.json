@@ -21,6 +21,10 @@
         {
           "tag": "improved",
           "text": "Barry now tells you the weather before every race, from \"not a cloud in the sky, mind you, it's Egypt\" to the day it rained in Cairo."
+        },
+        {
+          "tag": "fixed",
+          "text": "The new gold laurel crest is now the app icon and the tab icon too, and updated artwork shows up straight away instead of an old saved copy."
         }
       ]
     },
