@@ -184,8 +184,8 @@ a { color: var(--gold); }
 .nav { background: rgba(5, 6, 12, 0.78); border-bottom: 1px solid rgba(230, 198, 125, 0.28); box-shadow: 0 1px 0 rgba(0,0,0,0.6); }
 .nav-brand img { height: 42px; }
 .nav-links a:hover { color: var(--gold-hi); }
-.hero-bg img { object-position: 50% 30%; }
-.hero-bg::after { background: radial-gradient(ellipse at 50% 30%, rgba(5,6,12,0.1), rgba(5,6,12,0.7) 70%), linear-gradient(180deg, rgba(5,6,12,0.55) 0%, rgba(5,6,12,0.15) 40%, var(--ink) 100%); }
+.hero-bg img { object-position: 50% 50%; }
+.hero-bg::after { background: radial-gradient(ellipse at 50% 45%, rgba(5,6,12,0.35), rgba(5,6,12,0.15) 70%), linear-gradient(180deg, rgba(5,6,12,0.35) 0%, rgba(5,6,12,0.05) 30%, rgba(5,6,12,0.2) 70%, var(--ink) 100%); }
 .hero-logo { width: min(700px, 90vw); filter: drop-shadow(0 12px 30px rgba(0,0,0,0.65)); animation: crest-in 1s cubic-bezier(.2,1.3,.4,1) both; }
 @keyframes crest-in { from { opacity: 0; transform: scale(0.85) translateY(-16px); } to { opacity: 1; transform: none; } }
 .tagline em { color: var(--gold-hi); }
