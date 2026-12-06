@@ -56,7 +56,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
   const dogs = activeDogs(k).length;
   return (
     <div className="screen menu-screen premium">
-      <img className="menu-bg" src={`${import.meta.env.BASE_URL}title/art-giza-terrace.webp`} alt="" aria-hidden draggable={false} />
+      <img className="menu-bg" src={`${ART}bg.webp`} alt="" aria-hidden draggable={false} />
       <div className="menu-shade" aria-hidden />
       <header className="menu-top">
         <button className="menu-logo-btn" onClick={onTitle} aria-label="Greyhound Owners Club: back to the title screen">
