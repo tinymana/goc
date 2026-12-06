@@ -28,4 +28,4 @@ Going runs fast → normal → slow → heavy. Every dog has a preferred going, 
 **Where you see it:**
 
 - **The race card:** the weather and the going are shown on the raceway banner.
-- **Barry:** he mentions the weather before the off. Until his 10 weather lines are recorded, the line shows as a caption only.
+- **Barry:** he mentions the weather before the off, in his recorded voice (10 lines, recorded Dec 5).
