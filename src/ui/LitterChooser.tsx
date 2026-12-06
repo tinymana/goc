@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { act } from '../game/act';
 import gameData from '../data';
-import { finishLitter, kennel, type KennelDog, type PendingLitter, type SaleRecord } from '../game/kennel';
+import { type finishLitter, type KennelDog, type PendingLitter, type SaleRecord } from '../game/kennel';
 import { overallPotential } from '../sim/genetics';
 import { flag } from '../net/account';
 import { CoatSwatch, DogViewer, RareBadge } from './DogViewer';
@@ -80,7 +81,7 @@ export function LitterChooser({ litter, onDone }: { litter: PendingLitter; onDon
         </p>
         <div className="row-actions">
           <button className="btn-start" onClick={() => {
-            const r = kennel.update((s) => finishLitter(s, keep));
+            const r = act<ReturnType<typeof finishLitter>>({ t: 'keepPups', keep });
             setKept(r.kept);
             setSales(r.sales);
           }}>

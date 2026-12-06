@@ -15,7 +15,7 @@ import {
   type Potentials, type Registry,
 } from '../sim/genetics';
 import { Rng, hashSeed, randomSeed } from '../sim/rng';
-import { CHANNEL, betWins, slotResult, slotTimes, type Bet } from './channel';
+import { CHANNEL, betWins, formatOdds, oddsFor, slotAt, slotResult, slotSetup, slotTimes, validPicks, type Bet, type BetKind } from './channel';
 import { induct } from './hall';
 import { provenBonus } from './bloodlines';
 import { adjustStanding, auctionMult, driftStanding } from './standing';
@@ -137,6 +137,8 @@ export interface KennelState {
   standingSeen?: string;
   /** Track records broken in this career (game/records.ts), by "track:distance". */
   trackRecords?: Record<string, import('./records').TrackRecord>;
+  /** "New rivals" presses (each re-draws the next race's field; game/kennelRace.ts). */
+  fieldRolls?: number;
 }
 
 export interface OwnerProfile { name: string; nation: string; colours: [string, string]; crest: string; /** Portrait from the CD's atlas (ui/Face.tsx). */ face?: number; /** Kennel prefix for homebred pups, from names.json prefixes (so Barry can say it). */ prefix?: string }
@@ -470,25 +472,32 @@ export function bloomLevel(s: KennelState, d: KennelDog): number {
 
 // ------------------------------------------------------------------ race channel bets
 
-export function placeBet(s: KennelState, bet: Omit<Bet, 'id' | 'placedAt'>, now: number): CareResult {
+export function placeBet(s: KennelState, bet: { slot: number; kind: BetKind; picks: number[]; stake: number }, now: number): CareResult {
   s.bets ??= [];
+  if (!Number.isInteger(bet.slot) || !['win', 'place', 'forecast'].includes(bet.kind) || !validPicks(bet.kind, bet.picks)) return { ok: false, message: 'That bet isn\'t on the card.' };
   if (now >= slotTimes(bet.slot).closes) return { ok: false, message: 'Betting has closed for this race.' };
-  if (bet.stake <= 0 || bet.stake > CHANNEL.maxStake) return { ok: false, message: `Stakes are 1 to ${CHANNEL.maxStake} credits.` };
+  if (bet.slot > slotAt(now) + 1) return { ok: false, message: 'That race isn\'t on the card yet.' };
+  if (!Number.isInteger(bet.stake) || bet.stake <= 0 || bet.stake > CHANNEL.maxStake) return { ok: false, message: `Stakes are 1 to ${CHANNEL.maxStake} credits.` };
   if (bet.stake > s.credits) return { ok: false, message: `You have ${s.credits} credits.` };
+  // The odds are the board's, worked out here (never taken from the bet slip).
+  const odds = oddsFor(slotSetup(bet.slot), bet.kind, bet.picks);
   s.credits -= bet.stake;
-  s.bets.unshift({ ...bet, id: `b${now.toString(36)}${s.bets.length}`, placedAt: now });
-  return { ok: true, message: `Bet placed: ${bet.stake} credits at ${bet.odds}.` };
+  // The id and stamp come from the race, not the clock, so the phone and the server write the same bet.
+  const n = s.bets.filter((b) => b.slot === bet.slot).length;
+  s.bets.unshift({ slot: bet.slot, kind: bet.kind, picks: [...bet.picks], stake: bet.stake, odds, id: `b${bet.slot}-${n}`, placedAt: slotTimes(bet.slot).start });
+  return { ok: true, message: `Bet placed: ${bet.stake} credits at ${formatOdds(odds)}.` };
 }
 
-/** Settles every bet whose race has finished (works for races run while you were away). */
-/** `longshot`: a winning bet at 10.0 or longer. */
-export function settleBets(s: KennelState, now: number, finishedSlot?: number): { won: number; lost: number; payout: number; longshot: boolean } {
+/** Settles bets on the races in `slots` whose race seed is known (`seedOf`), once betting has closed.
+ *  `longshot`: a winning bet at 10.0 or longer. */
+export function settleBets(s: KennelState, now: number, slots: number[], seedOf: (slot: number) => number | null): { won: number; lost: number; payout: number; longshot: boolean } {
   const out = { won: 0, lost: 0, payout: 0, longshot: false };
+  const want = new Set(slots);
   for (const b of s.bets ?? []) {
-    if (b.settled) continue;
-    // Settled once its slot is over, or as soon as you've watched it finish.
-    if (b.slot !== finishedSlot && now < slotTimes(b.slot).end) continue;
-    const won = betWins(b, slotResult(b.slot));
+    if (b.settled || !want.has(b.slot) || now < slotTimes(b.slot).closes) continue;
+    const seed = seedOf(b.slot);
+    if (seed === null) continue;
+    const won = betWins(b, slotResult(b.slot, seed));
     const payout = won ? Math.round(b.stake * b.odds) : 0;
     b.settled = { won, payout };
     s.credits += payout;
@@ -501,6 +510,11 @@ export function settleBets(s: KennelState, now: number, finishedSlot?: number): 
   const settled = (s.bets ?? []).filter((b) => b.settled).slice(0, CHANNEL.keepSettled);
   s.bets = [...pending, ...settled];
   return out;
+}
+
+/** Bets whose race is over (or whose finish you watched) and can be settled now. */
+export function settleableSlots(s: KennelState, now: number, finishedSlot?: number): number[] {
+  return [...new Set((s.bets ?? []).filter((b) => !b.settled && (b.slot === finishedSlot || now >= slotTimes(b.slot).end)).map((b) => b.slot))];
 }
 
 // ------------------------------------------------------------------ breeding form
@@ -981,6 +995,24 @@ class KennelStore {
       for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
       Object.assign(s, migrateKennel(structuredClone(next)));
     });
+  }
+  /** A career slot's kennel (the one in play, for the active slot), or null if it has never been played. */
+  slotState(n: Slot): KennelState | null {
+    const s = n === this.slot ? this.state : readSlot(n);
+    return s && !needsSetup(s) ? s : null;
+  }
+  /** Saves a kennel into a career slot (moving a career to another slot, or loading the online kennel). */
+  writeSlot(n: Slot, next: KennelState): void {
+    if (n === this.slot) {
+      this.replace(next);
+      return;
+    }
+    try {
+      localStorage.setItem(slotKey(n), JSON.stringify(migrateKennel(structuredClone(next))));
+    } catch {
+      /* storage full */
+    }
+    this.listeners.forEach((l) => l());
   }
   /** What's in each career slot (for the Careers screen). */
   slots(): SlotSummary[] {

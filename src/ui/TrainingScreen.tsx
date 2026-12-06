@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { act } from '../game/act';
 import {
-  KENNEL_RULES as K, ATTR_LABEL, activeDogs, ageGainFactor, applyTraining, effAge, findDog, kennel, stageName, trainBlock, useKennel,
+  KENNEL_RULES as K, ATTR_LABEL, activeDogs, ageGainFactor, applyTraining, effAge, findDog, stageName, trainBlock, useKennel,
   type ExerciseId, type Grade, type Trainable,
 } from '../game/kennel';
 import { CoatSwatch } from './DogViewer';
@@ -76,7 +77,13 @@ export function TrainingScreen({ onBack, preselect }: { onBack: () => void; pres
             title={K.exercises[playing].name.toUpperCase()}
             onCancel={() => setPlaying(null)}
             onFinish={(score, detail) => {
-              const r = kennel.update((s) => applyTraining(s, dog.id, playing, score));
+              let r: ReturnType<typeof applyTraining>;
+              try {
+                r = act<ReturnType<typeof applyTraining>>({ t: 'train', dogId: dog.id, ex: playing, score });
+              } catch {
+                setPlaying(null);
+                return;
+              }
               if (r.grade === 'S' || r.grade === 'A') playFanfare(true);
               setResult({ ...r, detail, ex: playing });
               setPlaying(null);

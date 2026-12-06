@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
 import { COUNTDOWN_SECONDS, RaceSession } from '../game/RaceSession';
 import type { RaceSetup } from '../sim/types';
-import { CHANNEL, formatOdds, oddsFor, slotAt, slotResult, slotSetup, slotTimes, winChances, type BetKind } from '../game/channel';
-import { kennel, placeBet, settleBets, useKennel } from '../game/kennel';
+import { CHANNEL, formatOdds, oddsFor, raceSeedOf, slotAt, slotRace, slotResult, slotSetup, slotTimes, winChances, type BetKind } from '../game/channel';
+import { settleableSlots, useKennel } from '../game/kennel';
+import { act } from '../game/act';
+import { ensureChannelSeeds } from '../net/account';
 import { overallRating } from '../sim/generate';
 import { playMusic } from '../audio/music';
 import { initAudio } from '../audio/sfx';
@@ -63,14 +65,36 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
   // Settle anything that's finished (including races run while you were away). Barry reacts to your
   // tickets first, and saves his story for a few seconds later.
   const betSpoke = useRef(0);
+  const [seeds, setSeeds] = useState(0); // bumps when the server reveals a race seed
   useEffect(() => {
-    const r = kennel.update((s) => settleBets(s, Date.now(), finished ?? undefined));
-    if (r.won + r.lost > 0) {
-      betSpoke.current = Date.now();
-      setTimeout(() => setBarryCall(barry().line(r.longshot ? 'pickOutsider' : r.won ? 'pickWon' : 'pickLost', Date.now() / 1000)), 400);
-    }
-    if (r.won + r.lost > 0) setMsg(r.payout ? `Collected ${r.payout} credits from ${r.won} winning bet${r.won === 1 ? '' : 's'}!` : `${r.lost} bet${r.lost === 1 ? '' : 's'} lost. There's always the next race.`);
-  }, [slot, finished]);
+    let live = true;
+    const slots = settleableSlots(k, Date.now(), finished ?? undefined);
+    if (!slots.length) return;
+    void ensureChannelSeeds(slots).then(() => {
+      if (!live) return;
+      const known = slots.filter((n) => raceSeedOf(n) !== null);
+      if (!known.length) return;
+      const r = act<{ won: number; lost: number; payout: number; longshot: boolean }>({ t: 'settleBets', slots: known });
+      if (r.won + r.lost > 0) {
+        betSpoke.current = Date.now();
+        setTimeout(() => setBarryCall(barry().line(r.longshot ? 'pickOutsider' : r.won ? 'pickWon' : 'pickLost', Date.now() / 1000)), 400);
+        setMsg(r.payout ? `Collected ${r.payout} credits from ${r.won} winning bet${r.won === 1 ? '' : 's'}!` : `${r.lost} bet${r.lost === 1 ? '' : 's'} lost. There's always the next race.`);
+      }
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slot, finished, seeds]);
+  // Online, the race's seed comes from the club's server once betting closes.
+  const closed = now >= times.closes;
+  useEffect(() => {
+    if (!closed || raceSeedOf(slot) !== null) return;
+    let live = true;
+    const ask = () => void ensureChannelSeeds([slot]).then(() => { if (live) setSeeds((n) => n + 1); });
+    ask();
+    const t = setInterval(() => { if (raceSeedOf(slot) === null) ask(); }, 3000);
+    return () => { live = false; clearInterval(t); };
+  }, [closed, slot]);
+  const seedKnown = raceSeedOf(slot) !== null;
 
   useEffect(() => {
     setPicks([]);
@@ -128,12 +152,12 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
   // One session per race you tune into, joined where the broadcast is now.
   const live = useMemo(() => {
     if (watching === null) return null;
-    return new ChannelSession(slotSetup(watching), slotTimes(watching).raceStart);
+    return new ChannelSession(slotRace(watching), slotTimes(watching).raceStart);
   }, [watching]);
   if (watching !== null && live) {
     // (Keeps going if the race runs past its slot: finishes and photo replays take a moment.)
     const session = live;
-    const wSetup = slotSetup(watching);
+    const wSetup = slotRace(watching);
     const wBets = (k.bets ?? []).filter((b) => b.slot === watching);
     const backing = wBets[0]?.picks[0] ?? fav;
     return (
@@ -156,7 +180,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
 
   // The race you just watched (its result shows until the next card's betting has opened).
   const shownSlot = finished !== null && (finished === slot || now < slotTimes(finished).end + 15000) ? finished : null;
-  const result = shownSlot !== null ? slotResult(shownSlot) : null;
+  const result = shownSlot !== null && raceSeedOf(shownSlot) !== null ? slotResult(shownSlot) : null;
 
   return (
     <div className="screen page-screen online-screen channel-screen">
@@ -204,7 +228,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
             </div>
           )}
           {phase === 'live' && !result && (
-            <button className="btn-start big" onClick={() => { initAudio(); setWatching(slot); }}>📺 WATCH LIVE ▶</button>
+            <button className="btn-start big" disabled={!seedKnown} onClick={() => { initAudio(); setWatching(slot); }}>{seedKnown ? '📺 WATCH LIVE ▶' : 'TUNING IN…'}</button>
           )}
         </div>
 
@@ -232,7 +256,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
                 className="btn-start"
                 disabled={!ready || stake > k.credits}
                 onClick={() => {
-                  const r = kennel.update((s) => placeBet(s, { slot, kind, picks, stake, odds: betOdds! }, Date.now()));
+                  const r = act<{ ok: boolean; message: string }>({ t: 'bet', slot, kind, picks, stake });
                   setMsg(r.message);
                   if (r.ok) setPicks([]);
                 }}

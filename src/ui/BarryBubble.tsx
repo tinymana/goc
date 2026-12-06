@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Announcer, type Call } from '../game/announcer';
-import { hush, recordings, say } from '../audio/voice';
+import { hush, recordings, sayInTurn } from '../audio/voice';
 import A from '../data/announcer.json';
 import { TrapChip } from './format';
 
@@ -23,7 +23,7 @@ export function BarryBubble({ call, className = '', hideAfter }: { call: Call | 
     if (!call || call.id === last.current) return;
     last.current = call.id;
     setShown(call);
-    void say(call.say, call.excite, call.clips);
+    sayInTurn(call.say, call.excite, call.clips);
     if (!hideAfter) return;
     const t = setTimeout(() => setShown((s) => (s?.id === call.id ? null : s)), hideAfter);
     return () => clearTimeout(t);

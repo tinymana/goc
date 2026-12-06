@@ -2,10 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { capacityOf } from '../game/facilities';
 import gameData from '../data';
 import {
-  KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, agingRead, bloomLevel, breedingForm, buyExotic, ceilingFactor, effAge, feed,
-  feedExotic, findDog, giveTreat, giveWater, kennel, pet, raceBlock, raiseToRacingAge, rating, retire, stageName, useKennel,
-  type ExoticId, type FoodId, type KennelDog, type KennelState,
+  KENNEL_RULES as K, TRAINABLE, ATTR_LABEL, activeDogs, agingRead, bloomLevel, breedingForm, ceilingFactor, effAge,
+  findDog, raceBlock, rating, stageName, useKennel,
+  type CareResult, type ExoticId, type FoodId, type KennelDog,
 } from '../game/kennel';
+import { act } from '../game/act';
+import type { KennelAction } from '../game/actions';
+import type { DayResult } from '../game/career';
+import { useCloudKennel } from '../net/account';
 import { Cutscene } from './Cutscene';
 import { Crest } from './Crest';
 import { Face } from './Face';
@@ -14,8 +18,7 @@ import { StandingBadge } from './StandingBadge';
 import { NamingScroll } from './NamingScroll';
 import { OwnerForm, type OwnerDraft } from './SetupScreen';
 import { SeasonRecord } from './CalendarScreen';
-import { advanceDay } from '../game/career';
-import { calendarOf, championships, dayName, enterChampionship, feeBlock, gradeOf, roundDay, gradeProgress, gradeInfo, nextRace, theName, titleName, withdraw, ROUND_NAMES } from '../game/racing';
+import { calendarOf, championships, dayName, feeBlock, gradeOf, roundDay, gradeProgress, gradeInfo, nextRace, theName, titleName, ROUND_NAMES } from '../game/racing';
 import { BarryBubble, barry } from './BarryBubble';
 import type { Call, Moment } from '../game/announcer';
 import type { Flavor } from '../sim/genetics';
@@ -92,6 +95,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
   const [editing, setEditing] = useState(false);
   const barrySays = (m: Moment) => setBarryCall(barry().line(m, performance.now() / 1000));
   const dog = findDog(k, sel) ?? k.dogs[0];
+  const cloud = useCloudKennel();
 
   useEffect(() => {
     if (!toast) return;
@@ -99,7 +103,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
     return () => clearTimeout(t);
   }, [toast]);
 
-  const act = (fn: (s: KennelState) => { message: string }) => setToast(kennel.update(fn).message);
+  const care = (a: KennelAction) => setToast(act<CareResult>(a).message);
   if (!dog) return null;
   const blockRace = raceBlock(dog);
   const known = dog.knownTastes;
@@ -121,7 +125,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
         <button
           className="btn-ghost"
           onClick={() => {
-            const sum = kennel.update((s) => advanceDay(s));
+            const sum = act<DayResult>({ t: 'endDay' });
             setToast(sum.notes.length ? sum.notes.slice(0, 3).join(' ') : `Day ${sum.day}. Everyone's rested.`);
           }}
         >
@@ -202,9 +206,9 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               {dog.status === 'active' && (
                 <div className="care-actions">
                   <button className="btn-ghost" disabled={fedToday} onClick={() => setFeeding(true)}>{fedToday ? 'FED TODAY' : '🍽 FEED'}</button>
-                  <button className="btn-ghost" onClick={() => act((s) => giveWater(s, dog.id))}>💧 WATER</button>
-                  <button className="btn-ghost" onClick={() => act((s) => pet(s, dog.id))}>✋ PET</button>
-                  <button className="btn-ghost" onClick={() => act((s) => giveTreat(s, dog.id))}>🦴 TREAT</button>
+                  <button className="btn-ghost" onClick={() => care({ t: 'water', dogId: dog.id })}>💧 WATER</button>
+                  <button className="btn-ghost" onClick={() => care({ t: 'pet', dogId: dog.id })}>✋ PET</button>
+                  <button className="btn-ghost" onClick={() => care({ t: 'treat', dogId: dog.id })}>🦴 TREAT</button>
                 </div>
               )}
             </div>
@@ -221,16 +225,16 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               <button className="btn-start" disabled={!!(blockRace ?? feeBlock(k, dog))} title={blockRace ?? feeBlock(k, dog) ?? ''} onClick={() => onRace(dog.id)}>{(() => { const r = nextRace(dog, k.day); return r.kind === 'champ' ? `${r.short.toUpperCase()} ▶` : `RACE ▶${r.fee ? ` · ${r.fee} cr` : ''}`; })()}</button>
               <button className="btn-start alt" onClick={() => onTrain(dog.id)}>TRAIN</button>
               <button className="btn-start alt" disabled={dog.ageMonths < K.aging.raceMinMonths} onClick={() => onBreed(dog.id)}>BREED</button>
-              {dog.ageMonths < K.aging.raceMinMonths && (
-                <button className="btn-ghost" onClick={() => kennel.update((s) => raiseToRacingAge(s, dog.id))} title="Prototype shortcut until the career calendar arrives">RAISE TO RACING AGE ⏩</button>
+              {dog.ageMonths < K.aging.raceMinMonths && !cloud && (
+                <button className="btn-ghost" onClick={() => act({ t: 'raise', dogId: dog.id })} title="Prototype shortcut until the career calendar arrives">RAISE TO RACING AGE ⏩</button>
               )}
-              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) { let hall = false; kennel.update((s) => { hall = retire(s, dog.id, 'retired'); }); setFarewell({ dog, hall }); barrySays(hall ? 'hallInduct' : 'retired'); } }}>RETIRE</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Retire ${dog.name}? Retired dogs stay as kennel companions and can still breed.`)) { let hall = false; hall = act<boolean>({ t: 'retire', dogId: dog.id, route: 'retired' }); setFarewell({ dog, hall }); barrySays(hall ? 'hallInduct' : 'retired'); } }}>RETIRE</button>
             </div>
           )}
           {dog.status === 'retired' && (
             <div className="detail-actions">
               <button className="btn-start alt" onClick={() => onBreed(dog.id)}>BREED</button>
-              <button className="btn-ghost" onClick={() => { if (confirm(`Rehome ${dog.name} with a loving family?`)) { let hall = false; kennel.update((s) => { hall = retire(s, dog.id, 'rehomed'); }); if (hall) setFarewell({ dog, hall, rehomed: true }); barrySays(hall ? 'hallInduct' : 'rehomed'); } }}>REHOME 🏡</button>
+              <button className="btn-ghost" onClick={() => { if (confirm(`Rehome ${dog.name} with a loving family?`)) { let hall = false; hall = act<boolean>({ t: 'retire', dogId: dog.id, route: 'rehomed' }); if (hall) setFarewell({ dog, hall, rehomed: true }); barrySays(hall ? 'hallInduct' : 'rehomed'); } }}>REHOME 🏡</button>
             </div>
           )}
           {blockRace && dog.status === 'active' && <p className="fine warn">{blockRace}</p>}
@@ -251,7 +255,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                     className="food"
                     onClick={() => {
                       setFeeding(false);
-                      act((s) => feed(s, dog.id, f.id as FoodId));
+                      care({ t: 'feed', dogId: dog.id, food: f.id as FoodId });
                     }}
                   >
                     <span className="food-icon">{FLAVOR_ICON[f.flavor as Flavor]}</span>
@@ -273,8 +277,8 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                     <span className="food-main"><b>{f.name}</b><small>{f.blurb} · {have} in stock</small></span>
                     <span className={`taste t${kt ?? 'x'}`}>{kt !== undefined ? TASTE_WORD[String(kt)] : '?'}</span>
                     <span className="exotic-btns">
-                      <button className="btn-ghost small" disabled={k.credits < f.price} onClick={() => act((s) => buyExotic(s, f.id as ExoticId))}>BUY {f.price}</button>
-                      <button className="btn-ghost small" disabled={!have || fedToday} onClick={() => { setFeeding(false); const r = kennel.update((s) => feedExotic(s, dog.id, f.id as ExoticId)); setToast(r.message); if (r.ok && r.taste !== undefined && r.taste !== 0) barrySays(r.taste > 0 ? 'exoticLoved' : 'exoticMeh'); }}>FEED</button>
+                      <button className="btn-ghost small" disabled={k.credits < f.price} onClick={() => care({ t: 'buyExotic', food: f.id as ExoticId })}>BUY {f.price}</button>
+                      <button className="btn-ghost small" disabled={!have || fedToday} onClick={() => { setFeeding(false); const r = act<CareResult>({ t: 'feedExotic', dogId: dog.id, food: f.id as ExoticId }); setToast(r.message); if (r.ok && r.taste !== undefined && r.taste !== 0) barrySays(r.taste > 0 ? 'exoticLoved' : 'exoticMeh'); }}>FEED</button>
                     </span>
                   </div>
                 );
@@ -288,13 +292,13 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
       {!intro && !farewell && !(k.lastSeason && !k.lastSeason.seen) && <EncounterCard />}
       {editing && <OwnerModal onClose={() => setEditing(false)} />}
       {k.lastSeason && !k.lastSeason.seen && (
-        <div className="modal" onClick={() => kennel.update((s) => { if (s.lastSeason) s.lastSeason.seen = true; })}>
+        <div className="modal" onClick={() => act({ t: 'seenSeason' })}>
           <div className="modal-card season-review" onClick={(e) => e.stopPropagation()}>
             <div className="kicker">END OF SEASON {k.lastSeason.season}</div>
             <h2>SEASON REVIEW</h2>
             <SeasonRecord s={k.lastSeason} title={k.name.toUpperCase()} />
             <p className="fine">Season {k.lastSeason.season + 1} starts today: the Puppy Cup and the Suez Canal Sprint this week, then the Silver Collar and the Diamond Stakes, the Veterans' Stakes and the Desert Marathon, the Derby, and the Pharaoh's Cup.</p>
-            <button className="btn-start" onClick={() => kennel.update((s) => { if (s.lastSeason) s.lastSeason.seen = true; })}>ON TO SEASON {k.lastSeason.season + 1} ▶</button>
+            <button className="btn-start" onClick={() => act({ t: 'seenSeason' })}>ON TO SEASON {k.lastSeason.season + 1} ▶</button>
           </div>
         </div>
       )}
@@ -360,9 +364,9 @@ function RacingPanel({ dog, onToast }: { dog: KennelDog; onToast: (m: string) =>
               <span className="fine">{entered ? `Entered · ${ROUND_NAMES[dog.champ!.round].toLowerCase()} on ${dayName(roundDay(dog)!)} (day ${roundDay(dog)})` : reason ?? `${c.blurb} Heat ${days[0] === k.day ? 'today' : `day ${days[0]}`}${season !== calendarOf(k.day).season ? ` (season ${season})` : ''} · winner ${c.prize['1'].toLocaleString()} cr.`}</span>
             </div>
             {entered ? (
-              <button className="btn-ghost small" onClick={() => { if (confirm(`Withdraw ${dog.name} from ${theName(c)}? The entry fee isn't refunded.`)) kennel.update((s) => withdraw(s, dog.id)); }}>WITHDRAW</button>
+              <button className="btn-ghost small" onClick={() => { if (confirm(`Withdraw ${dog.name} from ${theName(c)}? The entry fee isn't refunded.`)) act({ t: 'withdraw', dogId: dog.id }); }}>WITHDRAW</button>
             ) : (
-              <button className="btn-ghost small" disabled={!ok} onClick={() => onToast(kennel.update((s) => enterChampionship(s, dog.id, c.id)).message)}>ENTER · {c.fee} cr</button>
+              <button className="btn-ghost small" disabled={!ok} onClick={() => onToast(act<{ message: string }>({ t: 'enterChamp', dogId: dog.id, champ: c.id }).message)}>ENTER · {c.fee} cr</button>
             )}
           </div>
         ))}
@@ -383,7 +387,7 @@ function OwnerModal({ onClose }: { onClose: () => void }) {
         <div className="row-actions">
           <button className="btn-ghost" onClick={onClose}>CANCEL</button>
           <button className="btn-start" disabled={!draft.owner.name.trim() || !draft.kennelName.trim()} onClick={() => {
-            kennel.update((s) => { s.owner = { ...draft.owner, name: draft.owner.name.trim() }; s.name = draft.kennelName.trim(); });
+            act({ t: 'profile', owner: { ...draft.owner, name: draft.owner.name.trim() }, kennelName: draft.kennelName.trim() });
             onClose();
           }}>SAVE</button>
         </div>

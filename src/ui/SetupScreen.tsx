@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { act } from '../game/act';
 import gameData from '../data';
-import { KENNEL_RULES as K, chooseStarter, kennel, rating, useKennel, type KennelDog, type OwnerProfile } from '../game/kennel';
+import { KENNEL_RULES as K, rating, useKennel, type KennelDog, type OwnerProfile } from '../game/kennel';
 import { DISTANCE_NAMES, bestTrip } from '../game/racing';
 import { NATIONS, currentOwner, flag } from '../net/account';
 import { Crest } from './Crest';
@@ -144,7 +145,7 @@ export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: ()
             </div>
             <div className="row-actions">
               <button className="btn-start" disabled={!pick} onClick={() => {
-                kennel.update((s) => chooseStarter(s, pick!, { ...draft.owner, name: draft.owner.name.trim() }, draft.kennelName));
+                act({ t: 'starter', dogId: pick!, owner: { ...draft.owner, name: draft.owner.name.trim() }, kennelName: draft.kennelName });
                 onDone();
               }}>{pick ? `WELCOME HOME, ${offer.find((d) => d.id === pick)?.name.toUpperCase()} ▶` : 'PICK A DOG'}</button>
             </div>

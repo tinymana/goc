@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { act } from '../game/act';
 import { capacityOf } from '../game/facilities';
 import gameData from '../data';
-import { KENNEL_RULES as K, activeDogs, kennel, rating, useKennel } from '../game/kennel';
-import { absWeek, buyDog, ensureMarket } from '../game/career';
+import { KENNEL_RULES as K, activeDogs, rating, useKennel } from '../game/kennel';
+import { absWeek } from '../game/career';
 import { DISTANCE_NAMES, bestTrip } from '../game/racing';
 import { CoatSwatch, DogViewer } from './DogViewer';
 import { StatBars, ageLabel } from './KennelScreen';
@@ -14,7 +15,7 @@ export function MarketScreen({ onBack, onKennel }: { onBack: () => void; onKenne
   const k = useKennel();
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {
-    if (k.market?.week !== absWeek(k.day)) kennel.update((s) => ensureMarket(s));
+    if (k.market?.week !== absWeek(k.day)) act({ t: 'market' });
   }, [k.day, k.market?.week]);
   const lots = k.market?.week === absWeek(k.day) ? k.market.lots : [];
   const nextMonday = (absWeek(k.day) + 1) * 7 + 1;
@@ -51,7 +52,7 @@ export function MarketScreen({ onBack, onKennel }: { onBack: () => void; onKenne
                   <b className="lot-price">{l.price.toLocaleString()} cr</b>
                   {l.sold ? <span className="sold-tag">SOLD</span> : (
                     <button className="btn-start" disabled={full || k.credits < l.price} onClick={() => {
-                      const r = kennel.update((s) => buyDog(s, l.id));
+                      const r = act<{ ok: boolean; message: string }>({ t: 'buy', lot: l.id });
                       setMsg(r.message);
                       if (r.ok) setTimeout(() => onKennel(l.dog.id), 900);
                     }}>BUY</button>

@@ -4,13 +4,18 @@
 // keep their kennel in the cloud, meet in race rooms (private PIN rooms and public races on a
 // timer), and the server builds every field and replays every race from the owners' button
 // presses to write the official result. Clients never submit a result.
+// The server also keeps the real copy of every online kennel: phones send the actions their owners
+// took and the server replays them with the game's own rules (docs/ONLINE.md). Dogs are entered in
+// races from that copy, never from what a phone says a dog is.
 //
 // Deploy: npm run server:bundle, commit and push, then deploy a one-line index.ts that imports this file
 // from raw.githubusercontent.com at that commit (as the studio's other functions do), verify_jwt off
 // (this function checks its own session tokens, like the studio's other games).
 
 import postgres from 'https://deno.land/x/postgresjs@v3.4.5/mod.js';
-import { buildRoomSetup, gameData, runRace, sanitizeInputs, MAX_OWNERS } from './sim.js';
+import {
+  buildRoomSetup, channelSeedFor, channelSlotsIn, entryFromKennel, gameData, newOnlineKennel, onlineRoomsIn, parseSync, runRace, sanitizeInputs, slotTimes, syncKennel, MAX_OWNERS,
+} from './sim.js';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4, idle_timeout: 20 });
 
@@ -88,6 +93,51 @@ async function roomView(roomId: string) {
   return { room, entries, race: race ?? null, now: new Date().toISOString() };
 }
 
+// ------------------------------------------------------------------ online kennels
+
+type Kennel = { state: Record<string, unknown>; version: number; batches: string[] };
+async function kennelOf(ownerId: string, lock = false, tx = sql): Promise<Kennel> {
+  const rows = lock
+    ? await tx`select state, version, batches from goc.kennels where owner_id = ${ownerId} for update`
+    : await tx`select state, version, batches from goc.kennels where owner_id = ${ownerId}`;
+  if (rows.length) return { state: rows[0].state, version: rows[0].version, batches: rows[0].batches ?? [] };
+  // Every owner has an online kennel: made here, from the server's own seed.
+  const k = newOnlineKennel(crypto.getRandomValues(new Uint32Array(1))[0]);
+  const [r] = await tx`
+    insert into goc.kennels (owner_id, state, version, batches) values (${ownerId}, ${sql.json(k.state)}, ${k.version}, '{}')
+    on conflict (owner_id) do update set owner_id = excluded.owner_id
+    returning state, version, batches`;
+  return { state: r.state, version: r.version, batches: r.batches ?? [] };
+}
+const kennelOut = (k: Kennel) => ({ state: k.state, version: k.version, updated_at: new Date().toISOString() });
+
+let channelSecret: string | null = null;
+async function secret(): Promise<string> {
+  if (!channelSecret) {
+    const [r] = await sql`select value from goc.config where key = 'channel_secret'`;
+    if (!r) fail(500, 'Server not set up.');
+    channelSecret = r.value as string;
+  }
+  return channelSecret!;
+}
+/** Race Channel seeds for slots whose betting has closed (never earlier). */
+async function channelSeeds(slots: number[]): Promise<Map<number, number>> {
+  const out = new Map<number, number>();
+  const now = Date.now();
+  for (const n of slots.slice(0, 60)) {
+    if (!Number.isInteger(n) || now < slotTimes(n).closes) continue;
+    out.set(n, await channelSeedFor(await secret(), n));
+  }
+  return out;
+}
+
+async function dogFromKennel(ownerId: string, dogId: unknown) {
+  const k = await kennelOf(ownerId);
+  const dog = entryFromKennel(k.state, dogId);
+  if (typeof dog === 'string') fail(409, dog);
+  return dog;
+}
+
 async function join(roomId: string, ownerId: string, dog: unknown, spectator: boolean) {
   const [room] = await sql`select status from goc.rooms where id = ${roomId} for update`;
   if (!room) fail(404, 'That room has closed.');
@@ -128,7 +178,8 @@ async function handle(b: Body, ip: string) {
         fail(409, 'Those initials and PIN are taken. Pick a different PIN.');
       }
       const [s] = await sql`insert into goc.sessions (owner_id) values (${o!.id}) returning token`;
-      return { token: s.token, owner: o, kennel: null };
+      const k = await kennelOf(o!.id);
+      return { token: s.token, owner: o, kennel: kennelOut(k) };
     }
     case 'login': {
       const initials = initialsOf(b), pin = str(b, 'pin');
@@ -142,8 +193,8 @@ async function handle(b: Body, ip: string) {
       }
       await sql`update goc.owners set last_seen = now() where id = ${o.id}`;
       const [s] = await sql`insert into goc.sessions (owner_id) values (${o.id}) returning token`;
-      const [k] = await sql`select state, version, updated_at from goc.kennels where owner_id = ${o.id}`;
-      return { token: s.token, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: k ?? null };
+      const k = await kennelOf(o.id);
+      return { token: s.token, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: kennelOut(k) };
     }
     case 'me': {
       const me = await auth(b);
@@ -152,19 +203,53 @@ async function handle(b: Body, ip: string) {
     }
     case 'getKennel': {
       const me = await auth(b);
-      const [k] = await sql`select state, version, updated_at from goc.kennels where owner_id = ${me.id}`;
-      return { kennel: k ?? null };
+      return { kennel: kennelOut(await kennelOf(me.id)) };
     }
-    case 'saveKennel': {
+    case 'saveKennel':
+      // Phones used to upload whole kennels; the server now keeps the real copy.
+      fail(426, 'The game has been updated. Reload the page to carry on.');
+      return null;
+    case 'kennelSync': {
       const me = await auth(b);
-      const state = b.state;
-      if (!state || typeof state !== 'object') fail(400, 'Nothing to save.');
-      if (JSON.stringify(state).length > 3_000_000) fail(413, 'Kennel save too large.');
-      const [k] = await sql`
-        insert into goc.kennels (owner_id, state) values (${me.id}, ${sql.json(state as object)})
-        on conflict (owner_id) do update set state = excluded.state, version = goc.kennels.version + 1, updated_at = now()
-        returning version, updated_at`;
-      return { version: k.version, updated_at: k.updated_at };
+      const req = parseSync(b);
+      if (typeof req === 'string') fail(400, req);
+      const r = req as Exclude<typeof req, string>;
+      // What the actions need from the server: official online results and channel race seeds.
+      const rooms = onlineRoomsIn(r.actions).filter((x: string) => /^[0-9a-f-]{36}$/i.test(x));
+      const results = new Map<string, { dogId: string; position: number; time: number }>();
+      if (rooms.length) {
+        const rows = await sql`select room_id, dog_id, position, time::float as time from goc.race_results where owner_id = ${me.id} and room_id = any(${rooms}::uuid[])`;
+        for (const x of rows) results.set(x.room_id, { dogId: x.dog_id, position: x.position, time: x.time });
+      }
+      const seeds = await channelSeeds(channelSlotsIn(r.actions));
+      return await sql.begin(async (tx) => {
+        const k = await kennelOf(me.id, true, tx);
+        const { store, res } = syncKennel(k as never, r, {
+          now: Date.now(),
+          online: (id: string) => results.get(id) ?? null,
+          channelSeed: (n: number) => seeds.get(n) ?? null,
+        });
+        if (store) {
+          if (JSON.stringify(store.state).length > 3_000_000) fail(413, 'Kennel too large.');
+          await tx`update goc.kennels set state = ${sql.json(store.state)}, version = ${store.version}, batches = ${store.batches}, updated_at = now() where owner_id = ${me.id}`;
+        }
+        return res;
+      });
+    }
+    case 'resetKennel': {
+      const me = await auth(b);
+      return await sql.begin(async (tx) => {
+        const old = await kennelOf(me.id, true, tx);
+        const k = newOnlineKennel(crypto.getRandomValues(new Uint32Array(1))[0]);
+        const version = old.version + 1;
+        await tx`update goc.kennels set state = ${sql.json(k.state)}, version = ${version}, batches = '{}', updated_at = now() where owner_id = ${me.id}`;
+        return { kennel: kennelOut({ state: k.state as never, version, batches: [] }) };
+      });
+    }
+    case 'channelSeeds': {
+      await auth(b);
+      const slots = Array.isArray(b.slots) ? (b.slots as unknown[]).filter((x): x is number => Number.isInteger(x)) : [];
+      return { seeds: Object.fromEntries(await channelSeeds(slots)) };
     }
     case 'lobby': {
       await auth(b);
@@ -191,6 +276,7 @@ async function handle(b: Body, ip: string) {
     }
     case 'quickRace': {
       const me = await auth(b);
+      const dog = await dogFromKennel(me.id, b.dogId);
       return await sql.begin(async (tx) => {
         const [open] = await tx`
           select r.id from goc.rooms r
@@ -202,17 +288,18 @@ async function handle(b: Body, ip: string) {
           const [r] = await tx`insert into goc.rooms (kind, host_owner, starts_at) values ('public', ${me.id}, now() + make_interval(secs => ${PUBLIC_COUNTDOWN_S})) returning id`;
           roomId = r.id;
         }
-        await join(roomId!, me.id, b.dog, false);
+        await join(roomId!, me.id, dog, false);
         return { roomId };
       });
     }
     case 'createRoom': {
       const me = await auth(b);
+      const dog = b.dogId ? await dogFromKennel(me.id, b.dogId) : null;
       for (let i = 0; i < 12; i++) {
         const pin = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
         try {
           const [r] = await sql`insert into goc.rooms (kind, pin, host_owner) values ('private', ${pin}, ${me.id}) returning id, pin`;
-          if (b.dog) await join(r.id, me.id, b.dog, false);
+          if (dog) await join(r.id, me.id, dog, false);
           else await join(r.id, me.id, null, true);
           return { roomId: r.id, pin: r.pin };
         } catch (e) {
@@ -233,7 +320,8 @@ async function handle(b: Body, ip: string) {
         roomId = r.id;
       }
       if (!roomId) fail(400, 'Which room?');
-      await join(roomId, me.id, b.dog ?? null, !!b.spectator || !b.dog);
+      const watch = !!b.spectator || !b.dogId;
+      await join(roomId, me.id, watch ? null : await dogFromKennel(me.id, b.dogId), watch);
       return { roomId };
     }
     case 'leaveRoom': {

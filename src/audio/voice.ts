@@ -123,6 +123,7 @@ export function say(text: string, excite = 0.4, clips?: string[]): Promise<void>
     if (!clips?.length || !clips.every((c) => recorded!.has(c))) return Promise.resolve();
     const my = ++token;
     synth?.cancel();
+    stopClip(); // one Barry at a time: a new line never plays over the last one
     speaking = true;
     duckMusic(true);
     return playClips(clips, my).then(() => {
@@ -157,15 +158,43 @@ export function say(text: string, excite = 0.4, clips?: string[]): Promise<void>
   });
 }
 
-export function hush(): void {
-  token++;
-  speaking = false;
-  synth?.cancel();
+function stopClip(): void {
   try {
     current?.stop();
   } catch {
     /* already stopped */
   }
   current = null;
+}
+
+export function hush(): void {
+  token++;
+  speaking = false;
+  pending = null;
+  synth?.cancel();
+  stopClip();
   duckMusic(false);
+}
+
+// Lines away from the race (the race card, the channel, the kennel) wait their turn: if Barry is
+// mid-sentence, the newest line waits for him to finish (older waiting lines are dropped).
+let pending: { text: string; excite: number; clips?: string[] } | null = null;
+let draining = false;
+export function sayInTurn(text: string, excite = 0.4, clips?: string[]): void {
+  pending = { text, excite, clips };
+  if (draining) return;
+  draining = true;
+  void (async () => {
+    try {
+      while (pending) {
+        // Let whatever he is saying now finish first.
+        for (let i = 0; speaking && i < 200; i++) await new Promise((r) => setTimeout(r, 100));
+        const next = pending;
+        pending = null;
+        if (next) await say(next.text, next.excite, next.clips);
+      }
+    } finally {
+      draining = false;
+    }
+  })();
 }

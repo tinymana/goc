@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { kennel, useKennel } from '../game/kennel';
+import { act } from '../game/act';
+import { useKennel } from '../game/kennel';
 import { TIERS, standingOf, tierOf } from '../game/standing';
 import S from '../data/standing.json';
 import { barry } from './BarryBubble';
@@ -14,10 +15,10 @@ export function StandingBadge({ onBarry }: { onBarry?: (c: Call) => void }) {
   const t = tierOf(k);
   const v = standingOf(k);
   useEffect(() => {
-    if (!k.standingSeen) { kennel.update((s) => { s.standingSeen = t.id; }); return; }
+    if (!k.standingSeen) { act({ t: 'seenStanding', tier: t.id }); return; }
     if (k.standingSeen === t.id) return;
     const up = TIERS.findIndex((x) => x.id === t.id) > TIERS.findIndex((x) => x.id === k.standingSeen);
-    kennel.update((s) => { s.standingSeen = t.id; });
+    act({ t: 'seenStanding', tier: t.id });
     onBarry?.(barry().line(up ? 'standingUp' : 'standingDown', performance.now() / 1000));
   }, [t.id]);
   const pct = (v + 100) / 2;

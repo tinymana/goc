@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { kennel, useKennel, activeDogs } from '../game/kennel';
+import { act } from '../game/act';
+import { useKennel, activeDogs } from '../game/kennel';
 import {
-  FACILITIES, FACILITY_IDS, STAFF, STAFF_IDS, buildFacility, capacityOf, hasStaff, hireStaff, levelOf, nextLevel, releaseStaff, weeklyWages,
+  FACILITIES, FACILITY_IDS, STAFF, STAFF_IDS, capacityOf, hasStaff, levelOf, nextLevel, weeklyWages,
   type FacilityId, type StaffId,
 } from '../game/facilities';
 import { BarryBubble, barry } from './BarryBubble';
@@ -16,21 +17,18 @@ export function FacilitiesScreen({ onBack }: { onBack: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [call, setCall] = useState<Call | null>(null);
   const build = (f: FacilityId) => {
-    let r = { ok: false, message: '' };
-    kennel.update((s) => { r = buildFacility(s, f); });
+    const r = act<{ ok: boolean; message: string }>({ t: 'build', facility: f });
     setMsg(r.message);
     if (r.ok) setCall(barry().line('upgradeBuilt', performance.now() / 1000));
   };
   const hire = (id: StaffId) => {
-    let r = { ok: false, message: '' };
-    kennel.update((s) => { r = hireStaff(s, id); });
+    const r = act<{ ok: boolean; message: string }>({ t: 'hire', staff: id });
     setMsg(r.message);
     if (r.ok) setCall(barry().line('staffHired', performance.now() / 1000));
   };
   const release = (id: StaffId) => {
     if (!confirm(`Let your ${STAFF[id].name} go?`)) return;
-    let r = { ok: false, message: '' };
-    kennel.update((s) => { r = releaseStaff(s, id); });
+    const r = act<{ ok: boolean; message: string }>({ t: 'release', staff: id });
     setMsg(r.message);
   };
   const wages = weeklyWages(k);
