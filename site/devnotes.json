@@ -2,6 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.14",
+      "date": "2026-12-05",
+      "title": "A grand new clubhouse",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The main menu has been rebuilt as a proper clubhouse: cinematic buttons, the gold laurel crest, and the pyramids glowing behind the grandstand."
+        },
+        {
+          "tag": "new",
+          "text": "Quick buttons on the menu for sound, full screen, help, your careers and options."
+        }
+      ]
+    },
+    {
       "version": "0.13",
       "date": "2026-12-05",
       "title": "Fair play online",
