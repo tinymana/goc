@@ -1,8 +1,10 @@
-// Minimal offline support: network-first for the page, cache-first for hashed
-// assets, models and images (music streams straight from the network). Bump CACHE to invalidate.
-const CACHE = 'goc-v4';
+// Minimal offline support: network-first for the page, cache-first for hashed build files, and
+// stale-while-revalidate for everything else (art, models, voices), so a replaced image shows up on the
+// next visit. Music streams straight from the network. CACHE is stamped with the build by
+// scripts/assembleSite.mjs, so every deploy starts a fresh cache.
+const CACHE = 'goc-__BUILD__';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './models/greyhound-realistic.glb', './brand/logo.webp'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './models/greyhound-realistic.glb', './menu/logo.webp'])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) => {
@@ -22,11 +24,20 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))));
     return;
   }
-  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+  const save = (res) => {
     if (res.ok) {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
     }
     return res;
-  })));
+  };
+  // Hashed build files never change under the same name.
+  if (new URL(req.url).pathname.includes('/assets/')) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then(save)));
+    return;
+  }
+  e.respondWith(caches.match(req).then((hit) => {
+    const fresh = fetch(req).then(save).catch(() => hit);
+    return hit || fresh;
+  }));
 });
