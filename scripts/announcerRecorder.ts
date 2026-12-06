@@ -48,10 +48,10 @@ else
   echo "Voice ID? Press Enter for Barry's voice ($VOICE), or paste a different one:"
   read -r V; [[ -n "$V" ]] && VOICE="$V"; echo "$VOICE" > "$VFILE"
 fi
-DONE=0; FAIL=0; STREAK=0; TOTAL=${clips.length}
+DONE=0; SKIP=0; FAIL=0; STREAK=0; TOTAL=${clips.length}
 rec() {
   local id=$1 text=$2 f="$OUT/$1.mp3"
-  [[ -s "$f" && "$3" != force ]] && { DONE=$((DONE+1)); return; }
+  [[ -s "$f" && "$3" != force ]] && { SKIP=$((SKIP+1)); return; }
   local code body
   for attempt in 1 2 3 4; do
     body="{\\"text\\":$text,\\"model_id\\":\\"$MODEL\\"}"
@@ -79,7 +79,8 @@ rec() {
 }
 ${lines.join('\n')}
 echo ""
-echo "Done: $DONE recorded, $FAIL failed."
+echo "Done: $DONE new, $SKIP already recorded (skipped, no credits used), $FAIL failed."
+if (( DONE == 0 && FAIL == 0 )); then echo "Nothing new to record: every clip was already in the folder."; fi
 cd "$HERE" && rm -f ${folder}.zip && zip -qr ${folder}.zip ${folder}
 echo "Send Claude the zip (next to this file: $HERE/${folder}.zip)."
 open -R "$HERE/${folder}.zip" 2>/dev/null
