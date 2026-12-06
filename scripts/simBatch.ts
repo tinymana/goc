@@ -21,7 +21,7 @@ let wireToWire = 0;
 
 for (let i = 0; i < races; i++) {
   const seed = 1000 + i * 7919;
-  const setup = generateRaceSetup(seed, gameData, { distance, quality, trackId });
+  const setup = generateRaceSetup(seed, gameData, { distance, quality, trackId, weather: process.env.NO_WEATHER ? undefined : 'auto' });
   const res = runRace(setup, gameData);
   const w = res.order[0];
   const winEntry = setup.entries.find((e) => e.trap === w.trap)!;

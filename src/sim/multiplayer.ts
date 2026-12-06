@@ -44,7 +44,7 @@ export function sanitizeDog(dog: Greyhound, data: GameData): Greyhound {
 export function buildRoomSetup(seed: number, runners: RoomRunner[], data: GameData, trackId = 'palmValley', distance = 480): RoomSetup {
   const humans = runners.slice(0, MAX_OWNERS).map((r) => ({ ...r, dog: sanitizeDog(r.dog, data) }));
   const avg = humans.length ? humans.reduce((s, h) => s + overallRating(h.dog.attributes), 0) / humans.length : 55;
-  const cpu = generateRaceSetup(seed, data, { quality: clamp(avg, 30, 85), qualitySpread: 4, trackId, distance });
+  const cpu = generateRaceSetup(seed, data, { quality: clamp(avg, 30, 85), qualitySpread: 4, trackId, distance, weather: 'auto' });
   const rng = new Rng(seed).fork('room-seeding');
   const dogs: Greyhound[] = [...humans.map((h) => h.dog), ...cpu.entries.slice(0, MAX_OWNERS - humans.length).map((e) => e.dog)];
   const ordered = seedTraps(dogs, data, rng);
@@ -55,7 +55,7 @@ export function buildRoomSetup(seed: number, runners: RoomRunner[], data: GameDa
     return { trap: i + 1, dog: d, controller: owner.has(dog.id) ? 'player' : 'cpu' };
   });
   const seats = entries.filter((e) => owner.has(e.dog.id)).map((e) => ({ ownerId: owner.get(e.dog.id)!.ownerId, ownerName: owner.get(e.dog.id)!.ownerName, trap: e.trap }));
-  return { setup: { seed, trackId, distance, surface: cpu.surface, entries }, seats };
+  return { setup: { seed, trackId, distance, surface: cpu.surface, entries, ...(cpu.weather ? { weather: cpu.weather } : {}) }, seats };
 }
 
 /** Inputs are only accepted for player-controlled traps, in tick order, within the race. */

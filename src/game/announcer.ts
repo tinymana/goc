@@ -299,6 +299,9 @@ export class Announcer {
         if (idx >= 0) {
           this.push(this.make('rareCoats', 2, t + 0.01, {}, {}, 'hot', idx));
         }
+        // The weather (captioned until Barry's weather lines are recorded).
+        const wx = this.setup?.weather ? (`weather_${this.setup.weather}` as Category) : null;
+        if (wx && (A.lines as Record<string, string[]>)[wx]?.length) this.push(this.make(wx, 1, t + 0.015));
         // What Barry knows about your dog.
         const c = this.context;
         const champ: Category[] = ['champHeat', 'champSemi', 'champFinal'];

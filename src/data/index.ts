@@ -10,6 +10,7 @@ import surfaces from './surfaces.json';
 import jackets from './jackets.json';
 import names from './names.json';
 import coats from './coats.json';
+import weather from './weather.json';
 import type { GameData } from '../sim/types';
 
 export const gameData = {
@@ -22,6 +23,7 @@ export const gameData = {
   jackets: jackets.jackets,
   names,
   coats,
+  weather: weather.weather,
 } as unknown as GameData;
 
 export default gameData;

@@ -102,7 +102,7 @@ export default function App() {
   const kf = useMemo(() => (kennelDogId ? kennelRaceSetup(ks, kennelDogId, simOnly, venue) : null), [ks, kennelDogId, simOnly, screen, venue]);
   const quitting = useRef(false);
   const field = useMemo(
-    () => (kennelDogId ? kf?.setup ?? null : generateRaceSetup(fieldSeed, gameData, { playerTrap, simulationOnly: simOnly, ...quickOpts })),
+    () => (kennelDogId ? kf?.setup ?? null : generateRaceSetup(fieldSeed, gameData, { playerTrap, simulationOnly: simOnly, ...quickOpts, weather: 'auto' })),
     [kennelDogId, kf, fieldSeed, playerTrap, simOnly, venue],
   );
   const lockedTrap = kf?.trap ?? null;
@@ -128,7 +128,7 @@ export default function App() {
       setPlayerTrap(k2.trap);
       setSetup(s);
     } else {
-      s = generateRaceSetup(fieldSeed, gameData, { playerTrap, simulationOnly: simOnly, ...quickOpts });
+      s = generateRaceSetup(fieldSeed, gameData, { playerTrap, simulationOnly: simOnly, ...quickOpts, weather: 'auto' });
       // The record to beat is this career's (records broken in earlier races count).
       const rec = currentRecord(kennel.getState(), s.trackId, s.distance);
       setSetup({ ...s, seed: raceSeed ?? randomSeed(), record: rec?.time });

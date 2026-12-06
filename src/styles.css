@@ -1180,3 +1180,8 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font-siz
   .arcade-header .kicker { font-size: 0.55rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .arcade-header > .btn-ghost:last-child, .arcade-header > .btn-start:last-child { font-size: 0.65rem; border-width: 14px 16px; border-image-width: 14px 16px; min-height: 34px; }
 }
+.venue-weather { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.75rem; border-radius: 12px; background: rgba(6,6,9,0.78); border: 1px solid rgba(230,198,125,0.55); }
+.venue-weather .wx-icon { font-size: 1.5rem; }
+.venue-weather b { display: block; font-family: var(--display); font-style: italic; font-size: 0.8rem; color: var(--champagne); }
+.venue-weather small { font-size: 0.7rem; color: rgba(255,255,255,0.8); }
+@media (max-width: 560px) { .venue-weather { top: auto; bottom: 0.4rem; transform: none; padding: 0.25rem 0.5rem; } .venue-weather .wx-icon { font-size: 1.1rem; } }

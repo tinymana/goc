@@ -133,7 +133,12 @@
       "rivalWon": 2,
       "egyptLore": 27,
       "standingUp": 2,
-      "standingDown": 2
+      "standingDown": 2,
+      "weather_clear": 2,
+      "weather_heat": 2,
+      "weather_cool": 2,
+      "weather_khamsin": 2,
+      "weather_rain": 2
     },
     "tags": {
       "intro": "[warm, booming]",
@@ -839,6 +844,26 @@
     "standingDown": [
       "I'm hearing whispers about your kennel, owner. Nothing proven. But whispers.",
       "Your name keeps coming up with some very colourful characters. I'm not saying anything. I'm just saying."
+    ],
+    "weather_clear": [
+      "Clear skies over Cairo tonight, the sand's been raked and the stars are out. Perfect racing weather.",
+      "Not a cloud in the sky. Mind you, it's Egypt. There never is."
+    ],
+    "weather_heat": [
+      "Phew, it's a scorcher! The sand's like a frying pan and the going's lightning fast, but the heat bites in the last hundred metres.",
+      "Hot one tonight! Bone-dry, quick going. Save a little something for the run home."
+    ],
+    "weather_cool": [
+      "A lovely cool evening by the Nile. Fresh air, fresh legs. The dogs love it, and so do I.",
+      "Cool desert air tonight. Good going, and nobody wilting in the heat."
+    ],
+    "weather_khamsin": [
+      "The khamsin's blowing in off the desert! Sand in the air, sand in my sandwich, and the going's turned slow.",
+      "Hold on to your hats, the khamsin wind is up. Slow going, and the dogs will feel every stride."
+    ],
+    "weather_rain": [
+      "Rain! In Cairo! Somebody write this down. The track's soaked and the going is heavy.",
+      "Would you believe it, a rain shower over Giza. I've brought my umbrella for the first time in eleven years. Heavy going tonight."
     ]
   },
   "rareCoatOrder": [

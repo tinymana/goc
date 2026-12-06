@@ -46,7 +46,7 @@ const setups = new Map<number, RaceSetup>();
 export function slotSetup(slot: number): RaceSetup {
   let s = setups.get(slot);
   if (!s) {
-    s = generateRaceSetup(hashSeed(0x60c, `channel-${slot}`), gameData, { simulationOnly: true });
+    s = generateRaceSetup(hashSeed(0x60c, `channel-${slot}`), gameData, { simulationOnly: true, weather: 'auto' });
     setups.set(slot, s);
     if (setups.size > 6) setups.delete(setups.keys().next().value!);
   }

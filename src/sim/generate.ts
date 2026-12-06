@@ -127,6 +127,30 @@ export interface FieldOptions {
   surface?: SurfaceId;
   playerTrap?: number | null;
   simulationOnly?: boolean;
+  /** The day's weather: an id from weather.json, or 'auto' to draw it from the seed. Missing = no weather. */
+  weather?: string;
+}
+
+const GOING: SurfaceId[] = ['fast', 'normal', 'slow', 'heavy'];
+/** Draws the weather for a seed (by weight) and the going it gives a raceway. */
+export function weatherFor(seed: number, data: GameData, trackId: string): { weather: string; surface: SurfaceId } | null {
+  const table = data.weather;
+  if (!table) return null;
+  const ids = Object.keys(table);
+  const total = ids.reduce((t, id) => t + table[id].weight, 0);
+  let r = new Rng(seed).fork('weather').next() * total;
+  let id = ids[ids.length - 1];
+  for (const k of ids) {
+    r -= table[k].weight;
+    if (r < 0) { id = k; break; }
+  }
+  return { weather: id, surface: goingFor(data, trackId, id) };
+}
+/** A raceway's going in some weather: its own surface, moved faster or slower. */
+export function goingFor(data: GameData, trackId: string, weather: string): SurfaceId {
+  const base = GOING.indexOf(data.tracks[trackId]?.surface ?? 'normal');
+  const shift = data.weather?.[weather]?.going ?? 0;
+  return GOING[Math.max(0, Math.min(GOING.length - 1, (base < 0 ? 1 : base) + shift))];
 }
 
 /** Builds a complete race setup: eight dogs, CPU owners, optional player trap. */
@@ -150,12 +174,14 @@ export function generateRaceSetup(seed: number, data: GameData, opts: FieldOptio
     return { trap, dog, controller: isPlayer && !opts.simulationOnly ? 'player' : 'cpu' };
   });
   const trackId = opts.trackId ?? 'palmValley';
+  const wx = opts.weather === 'auto' ? weatherFor(seed, data, trackId) : opts.weather && data.weather?.[opts.weather] ? { weather: opts.weather, surface: goingFor(data, trackId, opts.weather) } : null;
   return {
     seed,
     trackId,
     distance: opts.distance ?? 480,
-    surface: opts.surface ?? data.tracks[trackId]?.surface ?? 'normal',
+    surface: opts.surface ?? wx?.surface ?? data.tracks[trackId]?.surface ?? 'normal',
     entries,
+    ...(wx ? { weather: wx.weather } : {}),
   };
 }
 
