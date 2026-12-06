@@ -94,6 +94,8 @@ export interface KennelDog {
   origin: 'foundation' | 'bred' | 'stud' | 'bought';
   /** Bed and kit (game/kit.ts): bed id and one item per slot. Missing = a straw bed and no kit. */
   kit?: { bed?: string; toy?: string; collar?: string; coat?: string };
+  /** The day of its last kennel race (one race a day; online races don't count). */
+  lastRaceDay?: number;
 }
 
 export interface KennelState {
@@ -709,8 +711,10 @@ export function applyTraining(s: KennelState, id: string, ex: ExerciseId, score:
 
 // ------------------------------------------------------------------ racing
 
-export function raceBlock(d: KennelDog): string | null {
+/** Why a dog can't race now, or null. With `day`, a kennel race: one a day, as at a real track (online races don't count). */
+export function raceBlock(d: KennelDog, day?: number): string | null {
   if (d.status !== 'active') return `${d.name} is retired.`;
+  if (day !== undefined && d.lastRaceDay === day) return `${d.name} has had today's race. One race a day: back tomorrow.`;
   if (d.away) return `${d.name} is away (${d.away.why}).`;
   if (d.ageMonths < K.aging.raceMinMonths) return `${d.name} is too young to race (${K.aging.raceMinMonths} months).`;
   if (d.fatigue > K.welfare.maxFatigueToRace) return `${d.name} is too tired to race. Welfare first: rest a day.`;
@@ -728,6 +732,7 @@ export function recordRace(s: KennelState, id: string, position: number, time: n
   }
   const d = findDog(s, id);
   if (!d) return 0;
+  if (!roomId) d.lastRaceDay = s.day;
   const purse = purseOverride ?? Math.round(((K.economy.purse as Record<string, number>)[String(position)] ?? K.economy.purse.starter) * (roomId ? K.economy.onlinePurseMult : 1));
   s.credits = (s.credits ?? 0) + purse;
   d.record.earnings = (d.record.earnings ?? 0) + purse;

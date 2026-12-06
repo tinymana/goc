@@ -76,3 +76,16 @@ describe('career cards', () => {
     expect(album(s)[0].dogId).toBe(d.id);
   });
 });
+
+describe('one race a day', () => {
+  it('a dog that has raced today waits for tomorrow (online races do not count)', () => {
+    const s = kennel();
+    const d = s.dogs[0];
+    applyAction(s, { t: 'race', dogId: d.id, venue: { trackId: 'palmValley', distIndex: 1 }, simOnly: true, inputs: [] }, ctx);
+    d.fatigue = 0; d.condition = 100;
+    expect(() => applyAction(s, { t: 'race', dogId: d.id, venue: { trackId: 'palmValley', distIndex: 1 }, simOnly: true, inputs: [] }, ctx)).toThrow(/back tomorrow|can't race/);
+    applyAction(s, { t: 'endDay' }, ctx);
+    d.fatigue = 0; d.condition = 100;
+    expect(() => applyAction(s, { t: 'race', dogId: d.id, venue: { trackId: 'palmValley', distIndex: 1 }, simOnly: true, inputs: [] }, ctx)).not.toThrow();
+  });
+});

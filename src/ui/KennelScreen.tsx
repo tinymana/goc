@@ -111,7 +111,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
 
   const care = (a: KennelAction) => setToast(act<CareResult>(a).message);
   if (!dog) return null;
-  const blockRace = raceBlock(dog);
+  const blockRace = raceBlock(dog, k.day);
   const known = dog.knownTastes;
   const sire = dog.sireId ? k.registry[dog.sireId] : null;
   const dam = dog.damId ? k.registry[dog.damId] : null;

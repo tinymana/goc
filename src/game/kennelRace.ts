@@ -46,7 +46,7 @@ export function kennelRaceSetup(s: KennelState, dogId: string, simOnly: boolean,
 export function runKennelRace(s: KennelState, dogId: string, o: { simOnly: boolean; venue: Venue; inputs: RaceInput[]; quit?: boolean }) {
   const d = findDog(s, dogId);
   if (!d || !s.dogs.includes(d)) return null;
-  if (raceBlock(d)) return null;
+  if (raceBlock(d, s.day)) return null;
   const kf = kennelRaceSetup(s, dogId, o.simOnly, o.venue);
   if (!kf) return null;
   const cpu = o.simOnly || o.quit;
