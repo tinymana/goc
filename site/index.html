@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Greyhound Owners Club — Tiny Mana Studios</title>
   <meta name="description" content="An arcade greyhound racing RPG. Raise them, race them, retire them, and build a dynasty. Free in your browser. Not a gambling game." />
-  <meta name="theme-color" content="#0b1440" />
+  <meta name="theme-color" content="#05060c" />
   <meta property="og:title" content="Greyhound Owners Club" />
   <meta property="og:description" content="Raise them. Race them. Build a dynasty. An arcade greyhound racing RPG from Tiny Mana Studios." />
-  <meta property="og:image" content="assets/hero.webp" />
+  <meta property="og:image" content="assets/hero-giza.webp" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <link rel="preload" href="assets/fonts/exo-2-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="nav" id="top">
-    <a class="nav-brand" href="#top" aria-label="Greyhound Owners Club home"><img src="assets/logo.webp" alt="" width="140" height="41" /></a>
+    <a class="nav-brand" href="#top" aria-label="Greyhound Owners Club home"><img src="assets/logo-crest.webp" alt="" width="140" height="45" /></a>
     <nav class="nav-links" aria-label="Sections">
+      <a href="#clubhouse">Clubhouse</a>
       <a href="#features">Features</a>
       <a href="#breeding">Breeding</a>
       <a href="#styles">Runners</a>
@@ -27,11 +28,11 @@
   </header>
 
   <section class="hero">
-    <div class="hero-bg" aria-hidden="true"><img src="assets/hero.webp" alt="" /></div>
+    <div class="hero-bg" aria-hidden="true"><img src="assets/hero-giza.webp" alt="" /></div>
     <div class="hero-inner">
-      <img class="hero-logo" src="assets/logo.webp" alt="Greyhound Owners Club" width="980" height="285" />
+      <img class="hero-logo" src="assets/logo-crest.webp" alt="Greyhound Owners Club" width="819" height="264" />
       <p class="tagline">Raise them. Race them. <em>Build a dynasty.</em></p>
-      <p class="lede">An arcade greyhound racing RPG in the spirit of the great early-2000s racing cabinets. Pick your dog, drive it out of the traps and time your final burst down the home straight.</p>
+      <p class="lede">An arcade greyhound racing RPG set in the grand raceways of British Egypt, in the spirit of the great early-2000s racing cabinets. Raise a champion, drive it out of the traps beneath the pyramids and time your final burst down the home straight.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="play/">▶ Play now</a>
         <button class="btn btn-glass" id="play-here" type="button">Play here</button>
@@ -42,7 +43,7 @@
 
   <section class="play-panel" id="play" hidden>
     <div class="play-head">
-      <h2>Palm Valley Raceway</h2>
+      <h2>Giza Royal Raceway</h2>
       <div class="play-actions">
         <button class="btn btn-glass btn-sm" id="fullscreen" type="button">⛶ Full screen</button>
         <button class="btn btn-glass btn-sm" id="close-game" type="button">✕ Close</button>
@@ -50,6 +51,28 @@
     </div>
     <div class="game-frame"></div>
     <p class="fineprint">Controls: <kbd>Z</kbd> Encourage · <kbd>X</kbd> Settle · <kbd>C</kbd> Final burst · <kbd>V</kbd> camera. On a phone, use the buttons on screen.</p>
+  </section>
+
+  <section class="clubhouse" id="clubhouse">
+    <div class="section-head">
+      <span class="eyebrow">The clubhouse</span>
+      <h2>Everything an owner needs</h2>
+    </div>
+    <div class="club-grid">
+      <a class="club-tile" href="play/" aria-label="Race now"><img src="assets/menu/race_now.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="My kennel"><img src="assets/menu/my_kennel.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Training"><img src="assets/menu/training.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Breeding"><img src="assets/menu/breeding.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Race calendar"><img src="assets/menu/race_calendar.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Sales ring"><img src="assets/menu/sales_ring.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Multiplayer"><img src="assets/menu/multiplayer.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Race channel"><img src="assets/menu/race_channel.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Rankings"><img src="assets/menu/rankings.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Upgrades and staff"><img src="assets/menu/upgrades_staff.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Hall of fame"><img src="assets/menu/hall_of_fame.webp" alt="" loading="lazy" /></a>
+      <a class="club-tile" href="play/" aria-label="Rivals"><img src="assets/menu/rivals.webp" alt="" loading="lazy" /></a>
+    </div>
+    <p class="club-note">Eight Egyptian raceways, championships from the Puppy Cup to the Pharaoh's Cup, a Hall of Fame, rival owners, paddock visitors with something to sell (or steal), and Barry Barker calling every dog by name.</p>
   </section>
 
   <section class="features" id="features">
@@ -161,11 +184,11 @@
     </div>
     <ol class="phases">
       <li class="phase done"><span class="phase-n">1</span><div><b>Racing prototype</b><span>Track, traps, eight animated dogs, race engine, owner controls, broadcast cameras.</span></div><em>Playable</em></li>
-      <li class="phase done"><span class="phase-n">3</span><div><b>Breeding and bloodlines</b><span>Coat genetics, performance genes, pedigrees, litters, aging and retirement. Pulled forward at the creative director's request.</span></div><em>Playable</em></li>
-      <li class="phase active"><span class="phase-n">2</span><div><b>Ownership RPG</b><span>Kennel, feeding and training mini-games are in. Still to come: your owner profile, careers and the economy.</span></div><em>In progress</em></li>
-      <li class="phase"><span class="phase-n">4</span><div><b>Expanded racing</b><span>New tracks, distances, grades Maiden to Grade 1, championships, voiced commentary.</span></div><em>Planned</em></li>
-      <li class="phase active"><span class="phase-n">5</span><div><b>Online multiplayer</b><span>Eight-owner races, private PIN rooms, Quick Race, spectators, rankings and rejoining are in. Still to come: online pup auctions.</span></div><em>In progress</em></li>
-      <li class="phase"><span class="phase-n">6</span><div><b>Polish</b><span>Final art and audio, accessibility, performance.</span></div><em>Planned</em></li>
+      <li class="phase done"><span class="phase-n">2</span><div><b>Ownership RPG</b><span>Owner profiles, three careers, the Sales Ring, feeding and training, the season calendar, paddock visitors and Club Standing.</span></div><em>Playable</em></li>
+      <li class="phase done"><span class="phase-n">3</span><div><b>Kennel and bloodlines</b><span>Coat genetics, pedigrees, litters and auctions, upgrades and staff, the Hall of Fame and bloodline rankings. Still to come: collectible career cards.</span></div><em>Playable</em></li>
+      <li class="phase done"><span class="phase-n">4</span><div><b>Expanded racing</b><span>Eight Egyptian raceways, grades Maiden to Grade 1, championships, track records, rival owners, replays and Barry Barker's voiced commentary.</span></div><em>Playable</em></li>
+      <li class="phase active"><span class="phase-n">5</span><div><b>Online multiplayer</b><span>Eight-owner races, private PIN rooms, spectators, rankings, and online kennels kept safe by the club's server.</span></div><em>In progress</em></li>
+      <li class="phase active"><span class="phase-n">6</span><div><b>Polish</b><span>The new premium clubhouse menu is in. Still to come: final art and audio, accessibility, performance.</span></div><em>In progress</em></li>
     </ol>
   </section>
 
@@ -184,8 +207,8 @@
   </section>
 
   <footer class="footer">
-    <img src="assets/logo.webp" alt="" width="160" height="47" />
-    <p>© 2026 Tiny Mana Studios. Greyhound Owners Club is a racing and ownership game, not a gambling game: there's no wagering, and all currency is fictional.</p>
+    <img src="assets/logo-crest.webp" alt="" width="200" height="64" />
+    <p>© 2026 Tiny Mana Studios. Greyhound Owners Club is a racing and ownership game, not a gambling game: there's no real money anywhere, and the credits you race for (and bet on the Race Channel) are fictional and can't be bought.</p>
     <p class="fineprint">Original art and branding. Greyhound models made with Meshy AI.</p>
   </footer>
 
