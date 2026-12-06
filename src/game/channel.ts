@@ -52,16 +52,48 @@ export function slotSetup(slot: number): RaceSetup {
   }
   return s;
 }
-const results = new Map<number, RaceResult>();
-/** The result of a slot's race (all CPU, no inputs, so it can be worked out any time). */
-export function slotResult(slot: number): RaceResult {
-  let r = results.get(slot);
+// Who runs the race once the traps open. The card (dogs and odds) comes from the public slot
+// seed, but the race itself runs on a seed only the club's server knows until betting closes, so
+// nobody can work the result out in advance and bet on it (docs/ONLINE.md). Playing offline, the
+// public seed runs the race.
+const revealed = new Map<number, number>();
+let serverSeeds = false;
+/** True while the owner's online kennel is in play: races wait for the server's seed. */
+export function setServerSeeds(on: boolean): void {
+  serverSeeds = on;
+}
+export const serverSeedsOn = () => serverSeeds;
+export function revealSeed(slot: number, seed: number): void {
+  revealed.set(slot, seed >>> 0);
+  if (revealed.size > 40) revealed.delete(revealed.keys().next().value!);
+}
+/** The seed the slot's race runs on, or null while it is still the server's secret. */
+export function raceSeedOf(slot: number): number | null {
+  return serverSeeds ? revealed.get(slot) ?? null : slotSetup(slot).seed;
+}
+/** The race as it is run (the card with the race seed). */
+export function slotRace(slot: number, seed = raceSeedOf(slot) ?? slotSetup(slot).seed): RaceSetup {
+  return { ...slotSetup(slot), seed };
+}
+
+const results = new Map<string, RaceResult>();
+/** The result of a slot's race (all CPU, no inputs, so it can be worked out any time its seed is known). */
+export function slotResult(slot: number, seed = raceSeedOf(slot) ?? slotSetup(slot).seed): RaceResult {
+  const key = `${slot}:${seed}`;
+  let r = results.get(key);
   if (!r) {
-    r = runRace(slotSetup(slot), gameData);
-    results.set(slot, r);
+    r = runRace(slotRace(slot, seed), gameData);
+    results.set(key, r);
     if (results.size > 12) results.delete(results.keys().next().value!);
   }
   return r;
+}
+
+/** A bet's picks are real traps, the right number of them, no repeats. */
+export function validPicks(kind: BetKind, picks: unknown): picks is number[] {
+  if (!Array.isArray(picks) || picks.length !== (kind === 'forecast' ? 2 : 1)) return false;
+  if (!picks.every((t) => Number.isInteger(t) && t >= 1 && t <= 8)) return false;
+  return new Set(picks).size === picks.length;
 }
 
 /** Win probabilities by trap (index 0 = trap 1). */

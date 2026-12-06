@@ -2,6 +2,33 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.13",
+      "date": "2026-12-05",
+      "title": "Fair play online",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Your online kennel is now kept safe by the club itself. Every dog that races online is the real thing, so the rankings belong to owners who earned them."
+        },
+        {
+          "tag": "new",
+          "text": "New online owners start a fresh kennel. A career you've played on this device moves to another career slot, so nothing is lost."
+        },
+        {
+          "tag": "improved",
+          "text": "Race Channel races are decided when the traps open, and every owner online watches the same race."
+        },
+        {
+          "tag": "fixed",
+          "text": "Barry no longer talks over himself: he finishes his line before starting the next."
+        },
+        {
+          "tag": "fixed",
+          "text": "Trap numbers sit in the middle of their badges, and the logo's last letter is no longer cut off."
+        }
+      ]
+    },
+    {
       "version": "0.12",
       "date": "2026-12-05",
       "title": "Balance pass",

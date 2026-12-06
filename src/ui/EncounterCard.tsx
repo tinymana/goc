@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { kennel, useKennel } from '../game/kennel';
-import { resolveEncounter, type Encounter } from '../game/encounters';
+import { act } from '../game/act';
+import { useKennel } from '../game/kennel';
+import type { Encounter } from '../game/encounters';
 import { Face } from './Face';
 import { hushNpc, nameClips, numberClips, playNpc } from '../audio/npcVoice';
 import { findDog } from '../game/kennel';
@@ -26,9 +27,8 @@ export function EncounterCard() {
   }, [e?.day, e?.kind]);
   if (!show) return null;
   const choose = (id: string) => {
-    let text = '';
     const was = e!;
-    kennel.update((s) => { text = resolveEncounter(s, id); });
+    const text = act<string>({ t: 'encounter', choice: id });
     setDone({ e: was, text });
     const reply = was.kind === 'prince' ? (id === 'decline' ? 'prince-decline' : /haggle/.test(text) ? 'prince-nohaggle' : 'prince-deal')
       : was.kind === 'scammer' && id === 'stewards' && /catch/.test(text) ? 'zizi-caught' : null;

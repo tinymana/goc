@@ -95,7 +95,8 @@ owners        (id uuid pk, name text (initials, 2-3 letters, not unique), nation
                pin_hash text (bcrypt), created_at, last_seen)   -- initials + PIN identify an owner
 pin_attempts  (key text pk ('i:<initials>' | 'ip:<address>'), fails int, window_start, locked_until)
 sessions      (token uuid pk, owner_id fk, created_at, last_used_at)
-kennels       (owner_id pk fk, state jsonb (the kennel save), version int, updated_at)   -- last write wins, 3MB cap
+kennels       (owner_id pk fk, state json (the real kennel; key order kept), version int, batches text[], updated_at)   -- server-owned: phones send actions (docs/ONLINE.md)
+config        (key pk, value)   -- server-only settings, e.g. the Race Channel secret
 rooms         (id uuid pk, kind private|public, pin char(4) null (unique while open), host_owner fk,
                status open|racing|finished|abandoned, track, distance, starts_at, race_seed bigint,
                setup jsonb, seats jsonb [{ownerId, ownerName, trap}], created_at, started_at, finished_at)

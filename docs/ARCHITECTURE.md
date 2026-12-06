@@ -27,11 +27,12 @@ src/
     kennel.ts       local kennel store (localStorage) and kennel rules
   net/          Online play (Phase 5 slice)
     config.ts       Supabase URL + publishable key
-    account.ts      owner sign-up/sign-in, session, `api()` to the edge function, kennel sync
+    account.ts      owner sign-up/sign-in, session, `api()` to the edge function, the action queue and kennel sync
     transport.ts    Realtime broadcast + presence channel per room; MemoryHub for tests
     NetRaceSession.ts  lockstep race session (host clock, confirmed inputs, host hand-over)
     mock.ts         ?net=mock in-browser stand-in server for UI testing
-  server/entry.ts  what the edge function bundles from the sim (buildRoomSetup, runRace…)
+  server/entry.ts  what the edge function bundles from the game (buildRoomSetup, runRace, the kennel rules)
+  server/kennelServer.ts  the server side of online kennels (replay actions, entries from the server's copy)
   audio/sfx.ts  WebAudio placeholder sound
   ui/           React screens (Title, RaceCard, RaceScreen/HUD, Results)
 scripts/        Headless balance tools (sim:batch, sim:controls)
@@ -51,7 +52,7 @@ docs/           Design docs (this folder)
 ## Multiplayer
 Up to 8 owners race their own kennel dogs together; empty traps get CPU dogs at the humans' average rating.
 
-- **Accounts.** Arcade-style initials (2–3 letters), nationality and a 4-digit PIN. Many owners can share initials; the initials + PIN pair is the key (bcrypt). Wrong tries are throttled: 10 per set of initials or 20 per network address in 10 minutes locks that key for 10 minutes. The edge function issues its own session token. The kennel save is pushed online 2.5s after any change and pulled on sign-in, so it follows the owner to any device.
+- **Accounts.** Arcade-style initials (2–3 letters), nationality and a 4-digit PIN. Many owners can share initials; the initials + PIN pair is the key (bcrypt). Wrong tries are throttled: 10 per set of initials or 20 per network address in 10 minutes locks that key for 10 minutes. The edge function issues its own session token. The online kennel (career 1) is the server's: phones send the actions their owners take and the server replays them with the same rules (docs/ONLINE.md), so it follows the owner to any device and can't be forged.
 - **Rooms.** *Quick Race* joins the next public race (or opens one that goes off in 40s). *Private rooms* get a random 4-digit PIN; the host starts them. Anyone can join a room as a spectator, also mid-race.
 - **Server.** One Supabase edge function, `goc` (Deno). It builds the field from the owners' dogs (`buildRoomSetup`: seeded CPU fill, racing-office trap seeding), so every phone gets the identical `RaceSetup`. Deployed as a one-line stub that imports `supabase/functions/goc/index.ts` from a pinned commit on GitHub; the race engine is bundled into `sim.js` by `npm run server:bundle`.
 - **Lockstep race.** Every phone runs the same deterministic sim. The host keeps the race clock; owners send button presses to the host, which stamps each one 6 ticks (~100ms) ahead and broadcasts "confirmed up to tick N, plus these inputs" 20 times a second (and the full list every second, so late spectators catch up). No phone simulates past the confirmed tick. If the host goes silent for 2.5s, the connected owner with the lowest id takes over the clock. A phone only accepts a press for the trap that owner was seated in.

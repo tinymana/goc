@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { kennel, useKennel, type Slot } from '../game/kennel';
 import { calendarOf } from '../game/racing';
-import { flag } from '../net/account';
+import { flag, resetOnlineKennel, useCloudKennel } from '../net/account';
 import { Crest } from './Crest';
 
 // Three career slots on this device: three separate kennels, each its own game.
@@ -9,6 +9,7 @@ import { Crest } from './Crest';
 
 export function CareersScreen({ onBack, onPlay }: { onBack: () => void; onPlay: () => void }) {
   useKennel(); // re-render when the active kennel changes
+  const cloud = useCloudKennel();
   const [, bump] = useState(0);
   const slots = kennel.slots();
   const active = kennel.activeSlot();
@@ -39,7 +40,7 @@ export function CareersScreen({ onBack, onPlay }: { onBack: () => void; onPlay: 
                       {c.owner ? `${flag(c.owner.nation)} ${c.owner.name} · ` : ''}Season {cal!.season} · Week {cal!.week} · {c.dogs} dog{c.dogs === 1 ? '' : 's'} · {c.credits.toLocaleString()} cr{c.titles ? ` · 🏆 ${c.titles}` : ''}
                     </span>
                   )}
-                  {c.slot === 1 && <span className="fine">Kept online when you sign in to Multiplayer.</span>}
+                  {c.slot === 1 && <span className="fine">{cloud ? 'Your online kennel: kept by the club, on every device.' : 'Becomes your online kennel when you sign in to Multiplayer.'}</span>}
                 </div>
               </div>
               <div className="row-actions">
@@ -51,8 +52,12 @@ export function CareersScreen({ onBack, onPlay }: { onBack: () => void; onPlay: 
                 {!c.empty && (
                   <button className="btn-ghost small" onClick={() => {
                     if (confirm(`Delete ${c.name} for good? Its dogs, titles and credits are gone forever.`)) {
-                      kennel.deleteSlot(c.slot as Slot);
-                      bump((x) => x + 1);
+                      // The online kennel is the club's: it starts again on the server too.
+                      if (c.slot === 1 && cloud) void resetOnlineKennel().then(() => bump((x) => x + 1)).catch(() => alert('No connection. Try again when you are online.'));
+                      else {
+                        kennel.deleteSlot(c.slot as Slot);
+                        bump((x) => x + 1);
+                      }
                     }
                   }}>DELETE</button>
                 )}

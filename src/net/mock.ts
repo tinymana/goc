@@ -7,6 +7,8 @@ import { generateRaceSetup } from '../sim/generate';
 import { buildRoomSetup, sanitizeInputs, MAX_OWNERS } from '../sim/multiplayer';
 import { runRace } from '../sim/race';
 import type { Greyhound, RaceResult } from '../sim/types';
+import { slotTimes } from '../game/channel';
+import { channelSeedFor, channelSlotsIn, entryFromKennel, newOnlineKennel, onlineRoomsIn, parseSync, syncKennel, type StoredKennel } from '../server/kennelServer';
 
 export const MOCK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('net') === 'mock';
 
@@ -20,7 +22,23 @@ interface MRoom {
 const owners: MOwner[] = [];
 const tokens = new Map<string, string>();
 const rooms: MRoom[] = [];
-let kennelSave: unknown = null;
+const kennels = new Map<string, StoredKennel>();
+const kennelOf = (ownerId: string) => {
+  let k = kennels.get(ownerId);
+  if (!k) kennels.set(ownerId, (k = newOnlineKennel((Math.random() * 4294967296) >>> 0)));
+  return k;
+};
+const kennelOut = (k: StoredKennel) => ({ state: structuredClone(k.state), version: k.version, updated_at: new Date().toISOString() });
+function dogFrom(o: MOwner, dogId: unknown): Greyhound {
+  const d = entryFromKennel(structuredClone(kennelOf(o.id).state), dogId);
+  if (typeof d === 'string') throw err(409, d);
+  return d;
+}
+async function seedsFor(slots: number[]) {
+  const out = new Map<number, number>();
+  for (const n of slots) if (Date.now() >= slotTimes(n).closes) out.set(n, await channelSeedFor('mock-secret', n));
+  return out;
+}
 let n = 0;
 const id = () => `m-${++n}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -72,19 +90,47 @@ export async function mockApi(op: string, b: Record<string, unknown>): Promise<u
       owners.push(o);
       const t = crypto.randomUUID();
       tokens.set(t, o.id);
-      return { token: t, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: null };
+      return { token: t, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: kennelOut(kennelOf(o.id)) };
     }
     case 'login': {
       const o = owners.find((x) => x.name === String(b.initials).toUpperCase() && x.pin === b.pin);
       if (!o) throw err(403, 'No owner with those initials and PIN.');
       const t = crypto.randomUUID();
       tokens.set(t, o.id);
-      return { token: t, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: kennelSave ? { state: kennelSave, version: 1, updated_at: new Date().toISOString() } : null };
+      return { token: t, owner: { id: o.id, name: o.name, nationality: o.nationality }, kennel: kennelOut(kennelOf(o.id)) };
     }
-    case 'saveKennel':
+    case 'getKennel':
+      return { kennel: kennelOut(kennelOf(me(b).id)) };
+    case 'kennelSync': {
+      const o = me(b);
+      const req = parseSync(JSON.parse(JSON.stringify(b)));
+      if (typeof req === 'string') throw err(400, req);
+      const results = new Map<string, { dogId: string; position: number; time: number }>();
+      for (const roomId of onlineRoomsIn(req.actions)) {
+        const r = rooms.find((x) => x.id === roomId);
+        const trap = ((r?.seats ?? []) as { ownerId: string; trap: number }[]).find((x) => x.ownerId === o.id)?.trap;
+        const row = trap ? r?.race?.result.order.find((x) => x.trap === trap) : null;
+        if (row) results.set(roomId, { dogId: row.dogId, position: row.position, time: row.time });
+      }
+      const seeds = await seedsFor(channelSlotsIn(req.actions));
+      const k = structuredClone(kennelOf(o.id));
+      const { store, res } = syncKennel(k, req, { now: Date.now(), online: (id) => results.get(id) ?? null, channelSeed: (n) => seeds.get(n) ?? null });
+      if (store) kennels.set(o.id, store);
+      return JSON.parse(JSON.stringify(res));
+    }
+    case 'resetKennel': {
+      const o = me(b);
+      const old = kennelOf(o.id);
+      const k = newOnlineKennel((Math.random() * 4294967296) >>> 0);
+      k.version = old.version + 1;
+      kennels.set(o.id, k);
+      return { kennel: kennelOut(k) };
+    }
+    case 'channelSeeds': {
       me(b);
-      kennelSave = b.state;
-      return { version: 1 };
+      const slots = Array.isArray(b.slots) ? (b.slots as unknown[]).filter((x): x is number => Number.isInteger(x)) : [];
+      return { seeds: Object.fromEntries(await seedsFor(slots)) };
+    }
     case 'lobby': {
       me(b);
       if (!rooms.some((r) => r.kind === 'public' && r.status === 'open')) botRoom();
@@ -105,7 +151,7 @@ export async function mockApi(op: string, b: Record<string, unknown>): Promise<u
         botRoom();
         r = rooms[rooms.length - 1];
       }
-      join(r, o, b.dog as Greyhound);
+      join(r, o, dogFrom(o, b.dogId));
       // In the mock the newest human hosts, so the race can start from this phone.
       r.host_owner = o.id;
       r.starts_at = new Date(Date.now() + 20_000).toISOString();
@@ -115,14 +161,14 @@ export async function mockApi(op: string, b: Record<string, unknown>): Promise<u
       const o = me(b);
       const r: MRoom = { id: id(), kind: 'private', pin: String(1000 + Math.floor(Math.random() * 9000)), host_owner: o.id, status: 'open', track: 'palmValley', distance: 480, starts_at: null, setup: null, seats: null, entries: [], race: null, started_at: null };
       rooms.push(r);
-      join(r, o, (b.dog as Greyhound) ?? null);
+      join(r, o, b.dogId ? dogFrom(o, b.dogId) : null);
       return { roomId: r.id, pin: r.pin };
     }
     case 'joinRoom': {
       const o = me(b);
       const r = rooms.find((x) => (b.pin ? x.pin === b.pin : x.id === b.roomId) && (x.status === 'open' || x.status === 'racing'));
       if (!r) throw err(404, 'No open room with that PIN.');
-      join(r, o, b.spectator ? null : ((b.dog as Greyhound) ?? null));
+      join(r, o, b.spectator || !b.dogId ? null : dogFrom(o, b.dogId));
       return { roomId: r.id };
     }
     case 'leaveRoom': {

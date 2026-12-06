@@ -49,6 +49,9 @@ kbd { font-family: var(--display); font-size: 0.7em; padding: 0.1em 0.45em; bord
 .trap-chip {
   display: inline-grid; place-items: center; font-family: var(--display); font-style: italic; border-radius: 6px;
   border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 1px 0 rgba(0,0,0,0.5); flex: none;
+  /* Centre the digit itself, not the font's line box (Arial Black's tall ascent sat numbers low),
+     and nudge left for the italic lean. */
+  line-height: 1; text-box: trim-both cap alphabetic; padding-right: 0.06em;
 }
 .trap-chip.striped { background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(0,0,0,0.85) 6px 9px) !important; text-shadow: 0 0 3px #f2801f, 0 0 3px #f2801f; }
 .trap-chip-sm { width: 1.35rem; height: 1.35rem; font-size: 0.8rem; border-width: 1.5px; }

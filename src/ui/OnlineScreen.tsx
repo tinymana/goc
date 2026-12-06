@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gameData from '../data';
-import { activeDogs, findDog, kennel, raceBlock, rating, recordRace, toGreyhound, useKennel } from '../game/kennel';
+import { activeDogs, findDog, kennel, raceBlock, rating, useKennel } from '../game/kennel';
+import { act as kennelAct, noteOnlineResult } from '../game/act';
 import { NetRaceSession } from '../net/NetRaceSession';
 import { MemoryHub, realtimeTransport, type Transport } from '../net/transport';
 import { MOCK } from '../net/mock';
 import {
-  ApiError, NATIONS, adoptCloudKennel, api, flag, isFreshKennel, pushKennel, signIn, signOut, signUp, useOwner, type CloudKennel,
+  ApiError, NATIONS, api, bringOnline, flag, flushKennel, openOnlineKennel, planFor, signIn, signOut, signUp, useCloudKennel, useOwner, type SignInPlan,
 } from '../net/account';
 import type { CoatLook } from '../sim/genetics';
 import type { RaceResult, RaceSetup } from '../sim/types';
@@ -31,17 +32,21 @@ interface LobbyData {
   now: string;
 }
 
+/** Pays an online race into the kennel from the stewards' result (the server pays its copy the same way). */
+function creditRace(roomId: string, dogId: string, row: { position: number; time: number }): number {
+  noteOnlineResult(roomId, { dogId, position: row.position, time: row.time });
+  try {
+    return kennelAct<number>({ t: 'onlineRace', dogId, roomId });
+  } catch {
+    return 0;
+  }
+}
+
 const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
 const secs = (ms: number) => `${Math.floor(Math.max(0, ms) / 60000)}:${String(Math.floor((Math.max(0, ms) % 60000) / 1000)).padStart(2, '0')}`;
 
-/** Race-ready snapshot of a kennel dog (genes stay at home). */
-function snapshot(dogId: string) {
-  const d = findDog(kennel.getState(), dogId);
-  if (!d) return null;
-  const g = toGreyhound(d);
-  delete g.genome;
-  return g;
-}
+/** The dog you'll enter (the server races its own copy of it, from your online kennel). */
+const entryDog = (dogId: string) => findDog(kennel.getState(), dogId) ?? null;
 
 function PinPad({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -64,24 +69,30 @@ function SignIn({ onDone }: { onDone: (isNew?: boolean) => void }) {
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [cloud, setCloud] = useState<CloudKennel | null>(null);
+  // Career 1 on this device is played and every other slot is full: ask before the online kennel replaces it.
+  const [ask, setAsk] = useState<{ plan: Extract<SignInPlan, { kind: 'replace' }>; go: () => Promise<void> } | null>(null);
   const submit = async () => {
     setBusy(true);
     setMsg(null);
     try {
       if (mode === 'new') {
-        await signUp(ini, nat, pin);
-        onDone(true);
+        const plan = planFor(null);
+        const go = async () => {
+          const r = await signUp(ini, nat, pin);
+          bringOnline(r.kennel, plan);
+          onDone(true);
+        };
+        if (plan.kind === 'replace') setAsk({ plan, go });
+        else await go();
       } else {
         const r = await signIn(ini, pin);
-        // The online copy belongs to career slot 1; other careers stay on this device.
-        if (kennel.activeSlot() !== 1) onDone();
-        else if (r.kennel && !isFreshKennel(kennel.getState())) setCloud(r.kennel);
-        else {
-          if (r.kennel) adoptCloudKennel(r.kennel);
-          else await pushKennel();
+        const plan = planFor(r.kennel.state);
+        const go = async () => {
+          bringOnline(r.kennel, plan);
           onDone();
-        }
+        };
+        if (plan.kind === 'replace') setAsk({ plan, go });
+        else await go();
       }
     } catch (e) {
       setMsg(errText(e));
@@ -89,15 +100,15 @@ function SignIn({ onDone }: { onDone: (isNew?: boolean) => void }) {
       setBusy(false);
     }
   };
-  if (cloud) {
-    const here = kennel.getState();
+  if (ask) {
     return (
       <div className="online-card">
-        <h2>WHICH KENNEL?</h2>
-        <p className="fine">You have a kennel online and a different one on this device.</p>
-        <button className="btn-start" onClick={() => { adoptCloudKennel(cloud); onDone(); }}>ONLINE: Day {cloud.state.day} · {cloud.state.dogs.filter((d) => d.status === 'active').length} dogs</button>
-        <button className="btn-ghost" onClick={async () => { await pushKennel(); onDone(); }}>THIS DEVICE: Day {here.day} · {activeDogs(here).length} dogs</button>
-        <p className="fine">The one you don't pick is replaced.</p>
+        <h2>CAREER 1 GOES ONLINE</h2>
+        <p className="fine">Your online kennel is always career 1. All three careers on this device are in use, so career 1 here (day {ask.plan.day}, {ask.plan.dogs} dog{ask.plan.dogs === 1 ? '' : 's'}) would be replaced.</p>
+        <button className="btn-start" disabled={busy} onClick={() => { setBusy(true); void ask.go().catch((e) => setMsg(errText(e))).finally(() => setBusy(false)); }}>REPLACE CAREER 1 ▶</button>
+        <button className="btn-ghost" onClick={() => { if (mode === 'back') signOut(); setAsk(null); }}>CANCEL</button>
+        <p className="fine">To keep it, cancel, delete another career on the Careers screen, then sign in again.</p>
+        {msg && <p className="fine warn">{msg}</p>}
       </div>
     );
   }
@@ -128,6 +139,7 @@ function SignIn({ onDone }: { onDone: (isNew?: boolean) => void }) {
 export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRankings: () => void }) {
   const owner = useOwner();
   const k = useKennel();
+  const cloud = useCloudKennel();
   const [view, setView] = useState<View>('lobby');
   const eligible = useMemo(() => activeDogs(k).filter((d) => !raceBlock(d)), [k]);
   const [dogId, setDogId] = useState<string | null>(null);
@@ -189,6 +201,8 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     setBusy(true);
     setMsg(null);
     try {
+      // The server enters the dog as it stands in your online kennel: send any changes first.
+      await flushKennel();
       const r = await fn();
       await enterRoom(r.roomId);
     } catch (e) {
@@ -285,7 +299,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     const myTrap = seats.find((x) => x.ownerId === owner.id)?.trap ?? null;
     const myDog = myTrap ? d.room.setup.entries.find((e) => e.trap === myTrap)?.dog.id ?? null : null;
     const row = myTrap ? d.race.result.order.find((o) => o.trap === myTrap) : null;
-    if (myDog && row) setPurse(kennel.update((s) => recordRace(s, myDog, row.position, row.time, d.room.id)));
+    if (myDog && row) setPurse(creditRace(d.room.id, myDog, row));
     setRace({ setup: d.room.setup, seats, session: null, myTrap, key: Date.now() });
     setResult({ local: d.race.result, official: d.race.result, ok: false, myDog });
     setView('results');
@@ -305,7 +319,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
       let won = 0;
       if (myDog) {
         const row = r.result.order.find((o) => o.trap === race.myTrap);
-        if (row) won = kennel.update((s) => recordRace(s, myDog, row.position, row.time, roomId));
+        if (row) won = creditRace(roomId, myDog, row);
       }
       setPurse(won);
       setResult({ local, official: r.result, ok, myDog });
@@ -351,10 +365,29 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
         id="trainer"
         kicker="WELCOME TO THE CLUB"
         title={`${flag(owner.nationality)} ${owner.name}`}
-        lines={['Your kennel is saved online now: it goes wherever you go.', 'Race up to 8 owners at a time. See you at the traps.']}
+        lines={['Your online kennel is career 1, and the club keeps it safe: it goes wherever you go.', 'Pick your first dog in the kennel, then race up to 8 owners at a time.']}
         duration={5500}
         onDone={() => setWelcome(false)}
       />
+    );
+  }
+  if (!cloud && view === 'lobby') {
+    return (
+      <div className="screen page-screen online-screen">
+        <header className="arcade-header">
+          <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+          <div className="header-title"><div className="kicker">UP TO 8 OWNERS PER RACE</div><h1>MULTIPLAYER</h1></div>
+          <button className="btn-ghost" onClick={() => { if (confirm('Sign out on this device?')) signOut(); }}>{flag(owner.nationality)} {owner.name}</button>
+        </header>
+        <div className="online-body center">
+          <div className="online-card">
+            <h2>YOUR ONLINE KENNEL</h2>
+            <p className="fine">Online races are run from your online kennel, career 1. The club keeps it on its server, so it's the same on every device.</p>
+            <button className="btn-start" disabled={busy} onClick={() => { setBusy(true); setMsg(null); void openOnlineKennel().catch((e) => setMsg(errText(e))).finally(() => setBusy(false)); }}>PLAY CAREER 1 ▶</button>
+            {msg && <p className="fine warn">{msg}</p>}
+          </div>
+        </div>
+      </div>
     );
   }
   if (view === 'results' && cut) return <Cutscene {...cut} onDone={() => setCut(null)} />;
@@ -370,7 +403,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
         verified={result.ok}
         kennelNote={result.myDog ? (result.official ? `Result added to your dog's record.${purse ? ` +${purse} credits.` : ''}` : 'Checking the result with the stewards…') : 'You watched this race.'}
         canRematch={!!dogId}
-        onRematch={() => { void leaveRoom().then(() => act(() => api('quickRace', { dog: snapshot(dogId!) }))); }}
+        onRematch={() => { void leaveRoom().then(() => act(() => api('quickRace', { dogId }))); }}
         onReplay={() => {}}
         onNewField={() => {}}
         onCard={() => void leaveRoom()}
@@ -431,7 +464,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
 
   // Lobby.
   const pick = eligible.find((d) => d.id === dogId);
-  const dog = dogId ? snapshot(dogId) : null;
+  const dog = dogId ? entryDog(dogId) : null;
   return (
     <div className="screen page-screen online-screen">
       <header className="arcade-header">
@@ -449,20 +482,20 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
                   <CoatSwatch look={d.look} size={20} /> {d.name} <small>{rating(d)}</small>
                 </button>
               ))}
-              {eligible.length === 0 && <p className="fine">No dog is fit to race right now. Rest them in the kennel, or watch a race.</p>}
+              {eligible.length === 0 && <p className="fine">{k.starterOffer?.length ? 'Pick your first dog in the kennel (MENU → KENNEL), then come back to race.' : 'No dog is fit to race right now. Rest them in the kennel, or watch a race.'}</p>}
             </div>
           </div>
           <div className="lobby-actions">
-            <button className="btn-start big" disabled={busy || !dog} onClick={() => act(() => api('quickRace', { dog }))}>🏁 QUICK RACE{pick ? ` · ${pick.name}` : ''}</button>
+            <button className="btn-start big" disabled={busy || !dog} onClick={() => act(() => api('quickRace', { dogId }))}>🏁 QUICK RACE{pick ? ` · ${pick.name}` : ''}</button>
             <div className="private-box">
               <h3>RACE YOUR FRIENDS</h3>
               <p className="fine">Open a private room and share its 4-digit PIN. Up to 8 owners; empty traps get CPU dogs. Friends can also come in just to watch.</p>
-              <button className="btn-start alt" disabled={busy || !dog} onClick={() => act(() => api('createRoom', { dog }))}>🔒 CREATE PRIVATE ROOM</button>
+              <button className="btn-start alt" disabled={busy || !dog} onClick={() => act(() => api('createRoom', { dogId }))}>🔒 CREATE PRIVATE ROOM</button>
             </div>
             <div className="join-pin">
               <PinPad value={joinPin} onChange={setJoinPin} />
               <div className="join-btns">
-                <button className="btn-start alt" disabled={busy || joinPin.length !== 4 || !dog} onClick={() => act(() => api('joinRoom', { pin: joinPin, dog }))}>JOIN WITH PIN</button>
+                <button className="btn-start alt" disabled={busy || joinPin.length !== 4 || !dog} onClick={() => act(() => api('joinRoom', { pin: joinPin, dogId }))}>JOIN WITH PIN</button>
                 <button className="btn-ghost" disabled={busy || joinPin.length !== 4} onClick={() => act(() => api('joinRoom', { pin: joinPin, spectator: true }))}>WATCH</button>
               </div>
             </div>
@@ -482,7 +515,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
                 </div>
                 <div className="pub-owners">{r.owners.map((o) => `${flag(o.nationality)} ${o.name}`).join(' · ') || '—'}</div>
                 <div className="pub-btns">
-                  {r.status === 'open' && <button className="btn-ghost small" disabled={busy || !dog || r.racers >= 8} onClick={() => act(() => api('joinRoom', { roomId: r.id, dog }))}>ENTER</button>}
+                  {r.status === 'open' && <button className="btn-ghost small" disabled={busy || !dog || r.racers >= 8} onClick={() => act(() => api('joinRoom', { roomId: r.id, dogId }))}>ENTER</button>}
                   <button className="btn-ghost small" disabled={busy} onClick={() => act(() => api('joinRoom', { roomId: r.id, spectator: true }))}>WATCH</button>
                 </div>
               </div>

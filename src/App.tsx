@@ -4,12 +4,14 @@ import { generateRaceSetup } from './sim/generate';
 import { randomSeed } from './sim/rng';
 import type { RaceResult, RaceSetup } from './sim/types';
 import { initAudio } from './audio/sfx';
-import { barryContext, findDog, kennel, needsSetup, raceBlock } from './game/kennel';
+import { barryContext, findDog, kennel, needsSetup, raceBlock, useKennel } from './game/kennel';
+import { act } from './game/act';
+import { kennelRaceSetup, type Venue } from './game/kennelRace';
 import { SetupScreen } from './ui/SetupScreen';
 import { CalendarScreen } from './ui/CalendarScreen';
 import { MarketScreen } from './ui/MarketScreen';
 import { CareersScreen } from './ui/CareersScreen';
-import { calendarOf, kennelField as gradedField, settleKennelRace, trackDistances, type RaceOutcome } from './game/racing';
+import { trackDistances, type RaceOutcome } from './game/racing';
 import { runRace } from './sim/race';
 import { TitleScreen } from './ui/TitleScreen';
 import { MainMenu, type MenuTarget } from './ui/MainMenu';
@@ -24,9 +26,8 @@ import { RankingsScreen } from './ui/RankingsScreen';
 import { ChannelScreen } from './ui/ChannelScreen';
 import { Cutscene, raceCutscene } from './ui/Cutscene';
 import { HallScreen } from './ui/HallScreen';
-import { settleRivals, type RivalOutcome } from './game/rivals';
-import { settleWager } from './game/encounters';
-import { currentRecord, updateRecord } from './game/records';
+import type { RivalOutcome } from './game/rivals';
+import { currentRecord } from './game/records';
 import { FacilitiesScreen } from './ui/FacilitiesScreen';
 import { RivalsScreen } from './ui/RivalsScreen';
 import { playMusic, type MusicContext } from './audio/music';
@@ -36,14 +37,7 @@ type Screen = 'title' | 'menu' | 'card' | 'race' | 'results' | 'kennel' | 'train
 // Dev/test hooks: ?screen=race&trap=3&seed=123&raceSeed=9&ff=12&hold=1&track=neonSands&dist=420, ?screen=card|menu|kennel|training|breeding|online (online: add &net=mock to test without a server)
 const params = new URLSearchParams(location.search);
 
-/** Your kennel dog's next race: its grade's field (at the raceway and distance you pick), or its championship round. */
-function kennelField(seed: number, dogId: string, simOnly: boolean, venue: Venue) {
-  const s = kennel.getState();
-  const d = findDog(s, dogId);
-  const round = d?.champ ? d.champ.round + 1 : 0;
-  return gradedField(round ? (seed ^ Math.imul(round, 0x9e3779b1)) >>> 0 : seed, s, dogId, simOnly, { trackId: venue.trackId, distance: trackDistances(venue.trackId)[venue.distIndex] });
-}
-export interface Venue { trackId: string; distIndex: number }
+export type { Venue };
 const VENUE_KEY = 'goc.venue.v1';
 function savedVenue(): Venue {
   try {
@@ -102,7 +96,10 @@ export default function App() {
   }, [screen, kennelDogId]);
   const [focusDog, setFocusDog] = useState<string | null>(null);
 
-  const kf = useMemo(() => (kennelDogId ? kennelField(fieldSeed, kennelDogId, simOnly, venue) : null), [fieldSeed, kennelDogId, simOnly, screen, venue]);
+  // A kennel dog's race card comes from the kennel itself (game/kennelRace.ts): its seeds move on with each start.
+  const ks = useKennel();
+  const kf = useMemo(() => (kennelDogId ? kennelRaceSetup(ks, kennelDogId, simOnly, venue) : null), [ks, kennelDogId, simOnly, screen, venue]);
+  const quitting = useRef(false);
   const field = useMemo(
     () => (kennelDogId ? kf?.setup ?? null : generateRaceSetup(fieldSeed, gameData, { playerTrap, simulationOnly: simOnly, ...quickOpts })),
     [kennelDogId, kf, fieldSeed, playerTrap, simOnly, venue],
@@ -122,17 +119,19 @@ export default function App() {
   const startRace = useCallback((raceSeed?: number) => {
     initAudio();
     let s: RaceSetup;
+    quitting.current = false;
     if (kennelDogId) {
-      const k2 = kennelField(fieldSeed, kennelDogId, simOnly, venue);
+      const k2 = kennelRaceSetup(kennel.getState(), kennelDogId, simOnly, venue);
       if (!k2) return;
       s = k2.setup;
       setPlayerTrap(k2.trap);
+      setSetup(s);
     } else {
       s = generateRaceSetup(fieldSeed, gameData, { playerTrap, simulationOnly: simOnly, ...quickOpts });
+      // The record to beat is this career's (records broken in earlier races count).
+      const rec = currentRecord(kennel.getState(), s.trackId, s.distance);
+      setSetup({ ...s, seed: raceSeed ?? randomSeed(), record: rec?.time });
     }
-    // The record to beat is this career's (records broken in earlier races count).
-    const rec = currentRecord(kennel.getState(), s.trackId, s.distance);
-    setSetup({ ...s, seed: raceSeed ?? randomSeed(), record: rec?.time });
     setResult(null);
     setRaceKey((k) => k + 1);
     setScreen('race');
@@ -150,16 +149,24 @@ export default function App() {
     }
     let o: RaceOutcome | null = null;
     setRivalOut(null);
-    if (setup) kennel.update((s) => { updateRecord(s, setup, r, playerTrap, !!kennelDogId, calendarOf(s.day).season); });
+    const quit = quitting.current;
+    quitting.current = false;
     if (kennelDogId) {
-      const mine = r.order.find((x) => x.trap === playerTrap);
-      if (mine) o = kennel.update((s) => {
-        const out = settleKennelRace(s, kennelDogId, mine.position, mine.time);
-        if (out && setup) setRivalOut(settleRivals(s, setup, r, playerTrap, out.race, findDog(s, kennelDogId)?.name ?? ''));
-        const wager = out ? settleWager(s, kennelDogId, mine.position) : null;
-        if (out && wager) out.note = `${out.note} ${wager}`;
-        return out;
-      });
+      // The kennel replays the race from your button presses and pays out from its own result
+      // (the club's server does the same for an online kennel).
+      try {
+        const ran = act<{ outcome: RaceOutcome | null; rivals: RivalOutcome | null }>({ t: 'race', dogId: kennelDogId, venue, simOnly, inputs: r.inputLog, quit });
+        o = ran.outcome;
+        setRivalOut(ran.rivals);
+      } catch {
+        o = null;
+      }
+    } else if (setup) {
+      try {
+        act({ t: 'quickRace', fieldSeed, raceSeed: setup.seed, trackId: setup.trackId, distance: setup.distance, playerTrap, simOnly, inputs: r.inputLog, quit });
+      } catch {
+        /* a record that doesn't stand */
+      }
     }
     setOutcome(o);
     setPurse(o?.purse ?? 0);
@@ -220,7 +227,7 @@ export default function App() {
           simOnly={simOnly}
           onPick={setPlayerTrap}
           onSimOnly={setSimOnly}
-          onNewField={() => setFieldSeed(randomSeed())}
+          onNewField={() => (kennelDogId ? act({ t: 'newRivals' }) : setFieldSeed(randomSeed()))}
           onRace={() => startRace()}
           event={kf?.race ?? null}
           venue={venue}
@@ -241,7 +248,7 @@ export default function App() {
           onQuit={() => {
             if (replaying) { setReplaying(false); setScreen('results'); return; }
             // A kennel race still counts: the dog runs on without you (the CPU rides it home).
-            if (kennelDogId && setup) finish(runRace({ ...setup, entries: setup.entries.map((e) => ({ ...e, controller: 'cpu' as const })) }, gameData));
+            if (kennelDogId && setup) { quitting.current = true; finish(runRace({ ...setup, entries: setup.entries.map((e) => ({ ...e, controller: 'cpu' as const })) }, gameData)); }
             else setScreen('card');
           }}
         />
@@ -260,7 +267,8 @@ export default function App() {
           onReplay={() => startRace(setup.seed)}
           onWatch={() => { setReplaying(true); setCut(null); setRaceKey((k) => k + 1); setScreen('race'); }}
           onNewField={() => {
-            setFieldSeed(randomSeed());
+            if (kennelDogId) act({ t: 'newRivals' });
+            else setFieldSeed(randomSeed());
             setScreen('card');
           }}
           onCard={() => setScreen(kennelDogId ? 'kennel' : 'card')}

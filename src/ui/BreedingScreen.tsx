@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { act } from '../game/act';
 import gameData from '../data';
 import { isProven } from '../game/bloodlines';
 import {
-  KENNEL_RULES as K, ATTR_LABEL, breed, breedingCheck, breedingForm, findDog, kennel, litterBoost, rareOutlook, studFee, useKennel, type KennelDog, type KennelState, type PendingLitter,
+  KENNEL_RULES as K, ATTR_LABEL, breedingCheck, breedingForm, findDog, kennel, litterBoost, rareOutlook, studFee, useKennel, type KennelDog, type KennelState, type PendingLitter,
 } from '../game/kennel';
 import { RARE_TIERS, coefficientOfInbreeding, forecastLitter, genotypeString, overallPotential, type PerfTrait, type Registry } from '../sim/genetics';
 import { hashSeed } from '../sim/rng';
@@ -195,7 +196,7 @@ export function BreedingScreen({ onBack, onKennel, preselect }: { onBack: () => 
             disabled={!check?.ok}
             onClick={() => {
               if (!sire || !dam) return;
-              const l = kennel.update((s) => breed(s, sire.id, dam.id));
+              const l = act<PendingLitter>({ t: 'breed', sire: sire.id, dam: dam.id });
               setCut({ sire: sire.name, dam: dam.name, pups: l.pups.length, boost: l.boost });
             }}
           >
