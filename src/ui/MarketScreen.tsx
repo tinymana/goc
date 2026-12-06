@@ -23,7 +23,7 @@ export function MarketScreen({ onBack, onKennel }: { onBack: () => void; onKenne
   return (
     <div className="screen page-screen market-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">NEW DOGS EVERY MONDAY · NEXT ON DAY {nextMonday}</div>
           <h1>SALES RING</h1>

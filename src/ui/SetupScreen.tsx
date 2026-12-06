@@ -119,7 +119,7 @@ export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: ()
   return (
     <div className="screen page-screen setup-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={step === 'dog' ? () => setStep('owner') : onBack}>◀ {step === 'dog' ? 'BACK' : 'MENU'}</button>
+        <button className="btn-ghost" onClick={step === 'dog' ? () => setStep('owner') : onBack}>{step === 'dog' ? 'BACK' : 'MENU'}</button>
         <div className="header-title">
           <div className="kicker">NEW OWNER · STEP {step === 'owner' ? 1 : 2} OF 2</div>
           <h1>{step === 'owner' ? 'WELCOME, OWNER' : 'PICK OF THE LITTER'}</h1>

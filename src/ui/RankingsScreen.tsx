@@ -38,7 +38,7 @@ export function RankingsScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="screen page-screen online-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ BACK</button>
+        <button className="btn-ghost" onClick={onBack}>BACK</button>
         <div className="header-title"><div className="kicker">ONLINE · OFFICIAL RESULTS ONLY</div><h1>RANKINGS</h1></div>
         <span />
       </header>

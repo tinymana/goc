@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { act } from '../game/act';
+import { Icon } from './Icon';
 import {
   KENNEL_RULES as K, ATTR_LABEL, activeDogs, ageGainFactor, applyTraining, effAge, findDog, stageName, trainBlock, useKennel,
   type ExerciseId, type Grade, type Trainable,
@@ -9,7 +10,6 @@ import { Meter, ageLabel, StatBars } from './KennelScreen';
 import { MiniGameHost } from './MiniGames';
 import { playFanfare } from '../audio/sfx';
 
-const EX_ICON: Record<ExerciseId, string> = { trap: '🚪', sprint: '⚡', corner: '↪️', endurance: '🫀', recall: '📣', swim: '🌊' };
 
 interface Result { grade: Grade; gains: Partial<Record<Trainable, number>>; capped: Trainable[]; detail: string; ex: ExerciseId }
 
@@ -24,7 +24,7 @@ export function TrainingScreen({ onBack, preselect }: { onBack: () => void; pres
   return (
     <div className="screen page-screen training-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">{k.name.toUpperCase()} · DAY {k.day}</div>
           <h1>TRAINING GROUNDS</h1>
@@ -57,7 +57,7 @@ export function TrainingScreen({ onBack, preselect }: { onBack: () => void; pres
               const block = trainBlock(dog, ex);
               return (
                 <button key={ex} className="exercise" disabled={!!block} onClick={() => { setResult(null); setPlaying(ex); }} title={block ?? ''}>
-                  <span className="ex-icon">{EX_ICON[ex]}</span>
+                  <span className="ex-icon"><Icon id={ex} size={44} /></span>
                   <b>{e.name}</b>
                   <span className="ex-blurb">{e.blurb}</span>
                   <span className="ex-gains">{Object.keys(e.gains).map((g) => ATTR_LABEL[g as Trainable]).join(' · ')}</span>

@@ -35,7 +35,7 @@ export function FacilitiesScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="screen page-screen facilities-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">{k.name.toUpperCase()}</div>
           <h1>KENNEL UPGRADES</h1>

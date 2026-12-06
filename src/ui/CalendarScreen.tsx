@@ -38,7 +38,7 @@ export function CalendarScreen({ onBack, onKennel }: { onBack: () => void; onKen
   return (
     <div className="screen page-screen calendar-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">{k.name.toUpperCase()} · DAY {k.day}</div>
           <h1>SEASON {cal.season}</h1>

@@ -185,7 +185,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="screen page-screen online-screen channel-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">📺 RACE CHANNEL · RACE {slot % 1000} · GIZA ROYAL 480M</div>
           <h1>{result ? 'RESULT' : phase === 'betting' ? `OFF IN ${clock(times.raceStart - now)}` : phase === 'closing' ? 'BETTING CLOSED' : 'LIVE NOW'}</h1>
@@ -268,7 +268,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
           {msg && <p className="fine gold">{msg}</p>}
           <div className="panel">
             <h3>YOUR BETS</h3>
-            {(k.bets ?? []).length === 0 && <p className="fine">No bets yet. Credits only: they're the game's play money.</p>}
+            {(k.bets ?? []).length === 0 && <p className="fine">No bets yet. Guineas only: they're the game's play money.</p>}
             {(k.bets ?? []).slice(0, 8).map((b) => (
               <div key={b.id} className={`bet-line ${b.settled ? (b.settled.won ? 'won' : 'lost') : 'open'}`}>
                 <span>{KIND_LABEL[b.kind]} {b.picks.map((t) => <TrapChip key={t} trap={t} size="sm" />)}</span>

@@ -9,6 +9,7 @@ import {
 import { act } from '../game/act';
 import { BEDS, KIT_ITEMS, KIT_SLOTS, bedOf, kitIn } from '../game/kit';
 import { cardsOf } from '../game/cards';
+import { FLAVOR_ICON_ID, Icon } from './Icon';
 import { CardAlbum } from './CareerCard';
 import type { KennelAction } from '../game/actions';
 import type { DayResult } from '../game/career';
@@ -119,7 +120,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
   return (
     <div className="screen page-screen kennel-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">{k.name.toUpperCase()} · {(() => { const c = calendarOf(k.day); return `${c.dayName.toUpperCase()} · WK ${c.week} · S${c.season}`; })()}</div>
           <h1>MY KENNEL</h1>
@@ -204,24 +205,24 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               <div className="tastes">
                 {(Object.keys(FLAVOR_ICON) as Flavor[]).map((f) => (
                   <span key={f} className={`taste t${known[f] ?? 'x'}`} title={known[f] !== undefined ? `${TASTE_WORD[String(known[f])]} ${f}` : `${f}: not tried yet`}>
-                    {FLAVOR_ICON[f]}<small>{known[f] !== undefined ? TASTE_WORD[String(known[f])] : '?'}</small>
+                    <Icon id={FLAVOR_ICON_ID[f]} size={26} /><small>{known[f] !== undefined ? TASTE_WORD[String(known[f])] : '?'}</small>
                   </span>
                 ))}
               </div>
               {dog.status === 'active' && (
                 <div className="care-actions">
-                  <button className="btn-ghost" disabled={fedToday} onClick={() => setFeeding(true)}>{fedToday ? 'FED TODAY' : '🍽 FEED'}</button>
-                  <button className="btn-ghost" onClick={() => care({ t: 'water', dogId: dog.id })}>💧 WATER</button>
-                  <button className="btn-ghost" onClick={() => care({ t: 'pet', dogId: dog.id })}>✋ PET</button>
-                  <button className="btn-ghost" onClick={() => care({ t: 'treat', dogId: dog.id })}>🦴 TREAT</button>
-                  <button className="btn-ghost" onClick={() => setKitOpen(true)}>🛏 BED & KIT</button>
+                  <button className="btn-ghost" disabled={fedToday} onClick={() => setFeeding(true)}><Icon id="kennelMix" size={22} /> {fedToday ? 'FED TODAY' : 'FEED'}</button>
+                  <button className="btn-ghost" onClick={() => care({ t: 'water', dogId: dog.id })}><Icon id="water" size={22} /> WATER</button>
+                  <button className="btn-ghost" onClick={() => care({ t: 'pet', dogId: dog.id })}><Icon id="pet" size={22} /> PET</button>
+                  <button className="btn-ghost" onClick={() => care({ t: 'treat', dogId: dog.id })}><Icon id="treat" size={22} /> TREAT</button>
+                  <button className="btn-ghost" onClick={() => setKitOpen(true)}><Icon id={bedOf(dog).id} size={22} /> BED & KIT</button>
                 </div>
               )}
               {cardsOf(k, dog.id).length > 0 && (
                 <button className="btn-ghost small cards-btn" onClick={() => setCardsOpen(true)}>🃏 {cardsOf(k, dog.id).length} CAREER CARD{cardsOf(k, dog.id).length === 1 ? '' : 'S'}</button>
               )}
               {dog.origin !== 'stud' && (
-                <p className="fine kit-line">Sleeps on: {bedOf(dog).icon} {bedOf(dog).name}{KIT_SLOTS.some((sl) => kitIn(dog, sl)) ? <> · Kit: {KIT_SLOTS.map((sl) => kitIn(dog, sl)).filter(Boolean).map((it) => <span key={it!.id} title={it!.name}>{it!.icon} </span>)}</> : null}</p>
+                <p className="fine kit-line">Sleeps on: <Icon id={bedOf(dog).id} size={18} /> {bedOf(dog).name}{KIT_SLOTS.some((sl) => kitIn(dog, sl)) ? <> · Kit: {KIT_SLOTS.map((sl) => kitIn(dog, sl)).filter(Boolean).map((it) => <span key={it!.id} title={it!.name}><Icon id={it!.id} size={18} /> </span>)}</> : null}</p>
               )}
             </div>
             <div className="panel">
@@ -270,7 +271,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                       care({ t: 'feed', dogId: dog.id, food: f.id as FoodId });
                     }}
                   >
-                    <span className="food-icon">{FLAVOR_ICON[f.flavor as Flavor]}</span>
+                    <span className="food-icon"><Icon id={f.id} size={40} /></span>
                     <span className="food-main"><b>{f.name}</b><small>{f.blurb}{f.focus ? ` Boosts ${f.focus} training.` : ''}</small></span>
                     <span className={`taste t${kt ?? 'x'}`}>{kt !== undefined ? TASTE_WORD[String(kt)] : '?'}</span>
                   </button>
@@ -285,7 +286,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 const have = k.pantry[f.id as ExoticId] ?? 0;
                 return (
                   <div key={f.id} className="food exotic">
-                    <span className="food-icon">{FLAVOR_ICON[f.flavor as Flavor]}</span>
+                    <span className="food-icon"><Icon id={FLAVOR_ICON_ID[f.flavor]} size={40} /></span>
                     <span className="food-main"><b>{f.name}</b><small>{f.blurb} · {have} in stock</small></span>
                     <span className={`taste t${kt ?? 'x'}`}>{kt !== undefined ? TASTE_WORD[String(kt)] : '?'}</span>
                     <span className="exotic-btns">
@@ -319,7 +320,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 const mine = bedOf(dog).id === b.id;
                 return (
                   <div key={b.id} className={`food exotic ${mine ? 'owned' : ''}`}>
-                    <span className="food-icon">{b.icon}</span>
+                    <span className="food-icon"><Icon id={b.id} size={44} /></span>
                     <span className="food-main"><b>{b.name}</b><small>{b.blurb}{b.recovery > 1 ? ` Recovers ${Math.round((b.recovery - 1) * 100)}% faster overnight.` : ''}</small></span>
                     <span className="exotic-btns">{mine ? <span className="fine gold">IN USE</span> : <button className="btn-ghost small" disabled={k.credits < b.price} onClick={() => care({ t: 'buyKit', dogId: dog.id, item: b.id })}>{b.price ? `BUY ${b.price.toLocaleString()}` : 'USE'}</button>}</span>
                   </div>
@@ -332,7 +333,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 const mine = dog.kit?.[it.slot] === it.id;
                 return (
                   <div key={it.id} className={`food exotic ${mine ? 'owned' : ''}`}>
-                    <span className="food-icon">{it.icon}</span>
+                    <span className="food-icon"><Icon id={it.id} size={44} /></span>
                     <span className="food-main"><b>{it.name}</b><small>{it.blurb}</small></span>
                     <span className="exotic-btns">{mine ? <span className="fine gold">WEARING</span> : <button className="btn-ghost small" disabled={k.credits < it.price} onClick={() => care({ t: 'buyKit', dogId: dog.id, item: it.id })}>BUY {it.price.toLocaleString()}</button>}</span>
                   </div>
