@@ -64,7 +64,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
       ))}
       <div className="title-vignette" />
       <div className="title-content">
-        <img className={`title-logo ${slide && ART[slide - 1].logo ? 'hidden' : ''}`} src={`${import.meta.env.BASE_URL}brand/logo.webp`} alt="Greyhound Owners Club" />
+        <img className={`title-logo ${slide && ART[slide - 1].logo ? 'hidden' : ''}`} src={`${import.meta.env.BASE_URL}menu/logo.webp`} alt="Greyhound Owners Club" />
         <div className={`press-start ${ready ? 'on' : ''}`}>PRESS START</div>
         <div className="title-footer">
           <span>© 2026 TINY MANA STUDIOS</span>

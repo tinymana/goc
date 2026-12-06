@@ -8,7 +8,7 @@ Everything the game needs as an authored asset, with what is shipping now. "Plac
 |---|---|---|---|
 | Greyhound model (default) | **Supplied by CD (Meshy AI "Realistic Greyhound")**, decimated | `public/models/greyhound-realistic.glb` | Source: 36MB, 196k tris, 4K textures, static. Shipped: 11.4k tris, 1024px WebP, 543KB. Sculpted pose has a ~35° head turn and offset legs; the rig straightens the head (`restRotation`) and the fawn texture is desaturated at load so any coat colour can be tinted. Has a collar. |
 | Greyhound model (alt, `?model=ornate`) | **Supplied by CD (Meshy AI "Ornate Greyhound")**, decimated | `public/models/greyhound.glb` | Source: 30.1MB, 252k tris, 4K textures, static (no rig). Shipped: 11.4k tris, 1024px WebP (base, normal, metal-rough, emissive), 571KB. Rigged at runtime (see below). Facing +Z, Y up, bbox ≈ 0.33 × 1.49 × 1.90 units, rendered at 0.62 scale. |
-| Title logo | **Cut from CD concept art** | `public/brand/logo.webp` | 980×285 raster with transparency, sky removed by flood fill. Replace with vector. |
+| Title logo | **CD menu pack logo** (laurel lockup) on the title and the main menu | `public/menu/logo.webp` (source `assets/menu/source/logo.png`) | 819×264 raster. The older cut-out `public/brand/logo.webp` (edge repaired) is kept for reference. Replace with vector when one exists. |
 | Concept art | CD-supplied reference | `docs/concept/title-concept.png` | Reference only; not shipped. |
 | App icons | Placeholder from logo emblem | `public/icon-192.png`, `icon-512.png` | Replace with an authored icon. |
 | Racing jackets | Placeholder canvas textures | generated in `greyhoundModel.ts` | Colours from `jackets.json`. |
@@ -22,7 +22,8 @@ Everything the game needs as an authored asset, with what is shipping now. "Plac
 | Music | **Supplied by CD** (10 themes, "Intro Menu 1–9" and "1 (II)") | `public/music/theme-*.mp3` (112 kbps, -16 LUFS; originals kept by the CD) | Playlists per screen in `src/data/music.json` |
 | Announcer voice | **Final:** Barry Barker, 952 ElevenLabs Eleven v4 clips (+ 28 Giza lines written, not yet recorded) (CD's voice `a7I9d1Ry5iJrFlEm3pZG`, recorded Dec 5 2026); device text-to-speech only for lines not yet recorded | `public/voice/announcer/*.mp3` + `manifest.json` | docs/ANNOUNCER.md |
 | Coat patterns | Procedural shader (brindle, white spotting, mask, ticking) | `render/coatShader.ts` | Replace or augment with authored coat masks per pattern (1024², R=white, G=brindle, B=mask) |
-| Menu tile icons, food icons, mini-game art | Placeholder emoji | `ui/MainMenu.tsx`, `ui/KennelScreen.tsx`, `ui/MiniGames.tsx` | Replace with `ui/menu_icons.svg`, food bowl art, trap/track/pool illustrations |
+| Main menu buttons, utility icons, kennel badge | **CD premium menu pack**: 12 cinematic buttons, 5 utility icons, the gold greyhound badge (cut from the pack's kennel banner) | `public/menu/` (sources and reference in `assets/menu/source`) | Final (CD-supplied). Background: the CD's Giza terrace art (`public/title/art-giza-terrace.webp`) |
+| Food icons, mini-game art | Placeholder emoji | `ui/KennelScreen.tsx`, `ui/MiniGames.tsx` | Replace with food bowl art, trap/track/pool illustrations |
 
 ## Greyhound rig (runtime) — what an authored replacement must provide
 Each supplied mesh gets a fit table in `src/data/greyhoundModels.json` (joint positions, skin-weight regions, jacket bounds, pose corrections). Adding a new Meshy export means measuring it and adding an entry, with no code changes. The runtime rig fits 18 bones: `root, pelvis, chest, neck, head, tail, shoulderL/R, elbowL/R, wristL/R, hipL/R, stifleL/R, hockL/R` (L = dog's left = +X). 
