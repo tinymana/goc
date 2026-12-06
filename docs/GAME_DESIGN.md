@@ -118,6 +118,6 @@ Controls give a real edge without deciding races. Mashing is punished.
 - Retirement routes are positive: companion, mascot, breeding, adoption, Hall of Fame.
 
 ## Open design questions for the creative director
-1. **Distance balance:** at 280m explosive starters win ~47% of races, and at 720m endurance specialists win ~50%. Is this "distances reward different styles" as intended, or should it be softened before Phase 4? *(Dec 5: shipped as 'distances reward styles' with each dog's best trip shown; DECISIONS #49, Proposed.)*
-2. **Favourite strength:** the best dog on paper wins ~42% of the time. Real favourites win ~30–35%. Should form variance go up? *(Dec 5: yes, "a tad": now 36% with the weather; DECISIONS #80, Proposed.)*
+1. **Distance balance:** at 280m explosive starters win ~47% of races, and at 720m endurance specialists win ~50%. Is this "distances reward different styles" as intended, or should it be softened before Phase 4? *(Dec 5: shipped as 'distances reward styles' with each dog's best trip shown; DECISIONS #49; approved by the CD, Dec 5.)*
+2. **Favourite strength:** the best dog on paper wins ~42% of the time. Real favourites win ~30–35%. Should form variance go up? *(Dec 5: yes, "a tad": now 36% with the weather; DECISIONS #80; approved by the CD, Dec 5.)*
 3. **Logo:** the title uses the logo cut from your concept art. Is it approved as the working logo, or should we commission a vector version (see ASSET_MANIFEST)? *(Dec 5: replaced by the CD's laurel crest PNG.)*
