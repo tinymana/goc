@@ -1,0 +1,10 @@
+{
+  "_doc": "Cairo weather (game/weather and sim/generate weatherFor, docs/WEATHER.md). It's Egypt: mostly clear, often scorching, now and then the khamsin wind off the desert, cool evenings, and a rain shower is an event. Each race day at each raceway draws one by weight. going shifts the raceway's own surface (fast/normal/slow/heavy: -1 = a step faster, +1 a step slower); heat multiplies the stamina every stride costs. Values are first guesses for the CD.",
+  "weather": {
+    "clear":   { "name": "Clear skies",       "icon": "☀️", "weight": 52, "going": 0,  "heat": 1.0,  "blurb": "Not a cloud. It's Egypt." },
+    "heat":    { "name": "Scorching heat",    "icon": "🔥", "weight": 20, "going": -1, "heat": 1.08, "blurb": "Bone-dry, lightning-fast sand, but the heat bites late on. Stayers and strong finishers love it less." },
+    "cool":    { "name": "Cool desert evening","icon": "🌙", "weight": 16, "going": 0,  "heat": 0.96, "blurb": "Fresh air off the Nile: fresh legs all round." },
+    "khamsin": { "name": "Khamsin wind",      "icon": "🌪️", "weight": 9,  "going": 1,  "heat": 1.04, "blurb": "The hot wind off the desert: sand in the air and slow going." },
+    "rain":    { "name": "Rain shower",       "icon": "🌧️", "weight": 3,  "going": 2,  "heat": 0.95, "blurb": "Rain in Cairo! A soaked track and heavy going." }
+  }
+}

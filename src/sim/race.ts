@@ -137,6 +137,8 @@ export class RaceSim {
   private lastFinishTick = -1;
   private finalized = false;
   private surfaceSpeed: number;
+  /** The weather's heat: multiplies the stamina every stride costs. */
+  private heat = 1;
 
   constructor(setup: RaceSetup, data: GameData) {
     this.setup = setup;
@@ -151,6 +153,7 @@ export class RaceSim {
     this.aiRng = seedRng.fork('cpu-owners');
     const surface = data.surfaces[setup.surface] ?? data.surfaces.normal;
     this.surfaceSpeed = surface.speed;
+    this.heat = (setup.weather && data.weather?.[setup.weather]?.heat) || 1;
 
     const P = data.physics;
     const C = data.controls;
@@ -179,7 +182,7 @@ export class RaceSim {
         trapD: P.trapFirstOffset + (entry.trap - 1) * P.trapSpacing,
       };
       const consistency = a.consistency / 100;
-      const form = 1 + (rng.next() - 0.5) * 2 * P.formRange * (1 - consistency * 0.8);
+      const form = 1 + (rng.next() - 0.5) * 2 * P.formRange * (1 - consistency * (P.formConsistencyDamp ?? 0.8));
       const jitter = rng.next() * P.reaction.jitter * personality.breakVariance * (1.2 - consistency * 0.5) * (1.2 - (a.focus / 100) * 0.4);
       const reaction = Math.max(0.02, P.reaction.base + P.reaction.range * (1 - a.trapReaction / 100) + jitter - style.reactionBonus);
       const aiBurstPoint = C.cpuOwner.burstPointMin + (C.cpuOwner.burstPointMax - C.cpuOwner.burstPointMin) * this.aiRng.next();
@@ -471,7 +474,7 @@ export class RaceSim {
 
     // ---- energy
     const sp = v / P.drainRefSpeed;
-    r.energy -= P.drainBase * sp * sp * sp * drainMult * dt;
+    r.energy -= P.drainBase * sp * sp * sp * drainMult * this.heat * dt;
     if (r.energy < 0) r.energy = 0;
 
     // ---- progress, with a hard no-overlap guarantee against the dog ahead

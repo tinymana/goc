@@ -7,7 +7,8 @@
 import R from '../data/racing.json';
 import K from '../data/kennel.json';
 import gameData from '../data';
-import { generateRaceSetup } from '../sim/generate';
+import { generateRaceSetup, weatherFor } from '../sim/generate';
+import { hashSeed } from '../sim/rng';
 import type { RaceSetup } from '../sim/types';
 import { injectRivals } from './rivals';
 import { adjustStanding } from './standing';
@@ -123,7 +124,9 @@ export function kennelField(seed: number, s: KennelState, dogId: string, simOnly
   // Graded races run wherever you choose; championship rounds at their own venue and distance.
   const trackId = race.trackId ?? venue.trackId ?? 'palmValley';
   const distance = race.distance ?? (venue.distance && trackDistances(trackId).includes(venue.distance) ? venue.distance : trackDistances(trackId)[1] ?? 480);
-  const setup = generateRaceSetup(seed, gameData, { quality: race.quality, qualitySpread: R.qualitySpread, trackId, distance });
+  // The day's weather at the raceway (the same for every race there that day; new rivals don't change it).
+  const wx = weatherFor(hashSeed(s.seed, `weather-${s.day}-${trackId}`), gameData, trackId);
+  const setup = generateRaceSetup(seed, gameData, { quality: race.quality, qualitySpread: R.qualitySpread, trackId, distance, weather: wx?.weather });
   const lane = gameData.styles[dog.runningStyle].preferredLane;
   let best = setup.entries[0];
   for (const e of setup.entries) {

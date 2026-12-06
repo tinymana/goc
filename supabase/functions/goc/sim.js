@@ -2351,6 +2351,28 @@ function overallRating(a) {
   }
   return Math.round(sum / tw);
 }
+var GOING = ["fast", "normal", "slow", "heavy"];
+function weatherFor(seed, data, trackId) {
+  const table = data.weather;
+  if (!table) return null;
+  const ids = Object.keys(table);
+  const total = ids.reduce((t, id2) => t + table[id2].weight, 0);
+  let r = new Rng(seed).fork("weather").next() * total;
+  let id = ids[ids.length - 1];
+  for (const k of ids) {
+    r -= table[k].weight;
+    if (r < 0) {
+      id = k;
+      break;
+    }
+  }
+  return { weather: id, surface: goingFor(data, trackId, id) };
+}
+function goingFor(data, trackId, weather) {
+  const base = GOING.indexOf(data.tracks[trackId]?.surface ?? "normal");
+  const shift = data.weather?.[weather]?.going ?? 0;
+  return GOING[Math.max(0, Math.min(GOING.length - 1, (base < 0 ? 1 : base) + shift))];
+}
 function generateRaceSetup(seed, data, opts = {}) {
   const rng = new Rng(seed).fork("field");
   const used = /* @__PURE__ */ new Set();
@@ -2370,12 +2392,14 @@ function generateRaceSetup(seed, data, opts = {}) {
     return { trap, dog, controller: isPlayer && !opts.simulationOnly ? "player" : "cpu" };
   });
   const trackId = opts.trackId ?? "palmValley";
+  const wx = opts.weather === "auto" ? weatherFor(seed, data, trackId) : opts.weather && data.weather?.[opts.weather] ? { weather: opts.weather, surface: goingFor(data, trackId, opts.weather) } : null;
   return {
     seed,
     trackId,
     distance: opts.distance ?? 480,
-    surface: opts.surface ?? data.tracks[trackId]?.surface ?? "normal",
-    entries
+    surface: opts.surface ?? wx?.surface ?? data.tracks[trackId]?.surface ?? "normal",
+    entries,
+    ...wx ? { weather: wx.weather } : {}
   };
 }
 function seedTraps(dogs, data, rng) {
@@ -2400,7 +2424,7 @@ function sanitizeDog(dog, data) {
 function buildRoomSetup(seed, runners, data, trackId = "palmValley", distance = 480) {
   const humans = runners.slice(0, MAX_OWNERS).map((r) => ({ ...r, dog: sanitizeDog(r.dog, data) }));
   const avg = humans.length ? humans.reduce((s, h) => s + overallRating(h.dog.attributes), 0) / humans.length : 55;
-  const cpu = generateRaceSetup(seed, data, { quality: clamp3(avg, 30, 85), qualitySpread: 4, trackId, distance });
+  const cpu = generateRaceSetup(seed, data, { quality: clamp3(avg, 30, 85), qualitySpread: 4, trackId, distance, weather: "auto" });
   const rng = new Rng(seed).fork("room-seeding");
   const dogs = [...humans.map((h) => h.dog), ...cpu.entries.slice(0, MAX_OWNERS - humans.length).map((e) => e.dog)];
   const ordered = seedTraps(dogs, data, rng);
@@ -2411,7 +2435,7 @@ function buildRoomSetup(seed, runners, data, trackId = "palmValley", distance = 
     return { trap: i + 1, dog: d, controller: owner.has(dog.id) ? "player" : "cpu" };
   });
   const seats = entries.filter((e) => owner.has(e.dog.id)).map((e) => ({ ownerId: owner.get(e.dog.id).ownerId, ownerName: owner.get(e.dog.id).ownerName, trap: e.trap }));
-  return { setup: { seed, trackId, distance, surface: cpu.surface, entries }, seats };
+  return { setup: { seed, trackId, distance, surface: cpu.surface, entries, ...cpu.weather ? { weather: cpu.weather } : {} }, seats };
 }
 function sanitizeInputs(inputs, setup, maxTicks) {
   const players = new Set(setup.entries.filter((e) => e.controller === "player").map((e) => e.trap));
@@ -2494,6 +2518,8 @@ var RaceSim = class {
   lastFinishTick = -1;
   finalized = false;
   surfaceSpeed;
+  /** The weather's heat: multiplies the stamina every stride costs. */
+  heat = 1;
   constructor(setup, data) {
     this.setup = setup;
     this.data = data;
@@ -2507,6 +2533,7 @@ var RaceSim = class {
     this.aiRng = seedRng.fork("cpu-owners");
     const surface = data.surfaces[setup.surface] ?? data.surfaces.normal;
     this.surfaceSpeed = surface.speed;
+    this.heat = setup.weather && data.weather?.[setup.weather]?.heat || 1;
     const P = data.physics;
     const C = data.controls;
     const sorted = [...setup.entries].sort((a, b) => a.trap - b.trap);
@@ -2534,7 +2561,7 @@ var RaceSim = class {
         trapD: P.trapFirstOffset + (entry.trap - 1) * P.trapSpacing
       };
       const consistency = a.consistency / 100;
-      const form = 1 + (rng.next() - 0.5) * 2 * P.formRange * (1 - consistency * 0.8);
+      const form = 1 + (rng.next() - 0.5) * 2 * P.formRange * (1 - consistency * (P.formConsistencyDamp ?? 0.8));
       const jitter = rng.next() * P.reaction.jitter * personality.breakVariance * (1.2 - consistency * 0.5) * (1.2 - a.focus / 100 * 0.4);
       const reaction = Math.max(0.02, P.reaction.base + P.reaction.range * (1 - a.trapReaction / 100) + jitter - style.reactionBonus);
       const aiBurstPoint = C.cpuOwner.burstPointMin + (C.cpuOwner.burstPointMax - C.cpuOwner.burstPointMin) * this.aiRng.next();
@@ -2821,7 +2848,7 @@ var RaceSim = class {
     }
     r.d = clamp4(r.d + dd, P.railMin, g.width - P.outerMargin);
     const sp = v / P.drainRefSpeed;
-    r.energy -= P.drainBase * sp * sp * sp * drainMult * dt;
+    r.energy -= P.drainBase * sp * sp * sp * drainMult * this.heat * dt;
     if (r.energy < 0) r.energy = 0;
     let sNew = r.s + v * dt * progressFactor(g, trackS, r.d);
     if (ahead >= 0) {
@@ -3263,7 +3290,8 @@ var physics_default = {
     gain: 5
   },
   bendAnticipation: 22,
-  formRange: 0.03,
+  formRange: 0.05,
+  formConsistencyDamp: 0.6,
   bumpSpeedLoss: 0.9,
   checkedThreshold: 0.6,
   postFinishDecel: 0.6,
@@ -4135,6 +4163,18 @@ var coats_default = {
   patterns: ["solid", "brindle", "parti", "ticked"]
 };
 
+// src/data/weather.json
+var weather_default = {
+  _doc: "Cairo weather (game/weather and sim/generate weatherFor, docs/WEATHER.md). It's Egypt: mostly clear, often scorching, now and then the khamsin wind off the desert, cool evenings, and a rain shower is an event. Each race day at each raceway draws one by weight. going shifts the raceway's own surface (fast/normal/slow/heavy: -1 = a step faster, +1 a step slower); heat multiplies the stamina every stride costs. Values are first guesses for the CD.",
+  weather: {
+    clear: { name: "Clear skies", icon: "\u2600\uFE0F", weight: 52, going: 0, heat: 1, blurb: "Not a cloud. It's Egypt." },
+    heat: { name: "Scorching heat", icon: "\u{1F525}", weight: 20, going: -1, heat: 1.08, blurb: "Bone-dry, lightning-fast sand, but the heat bites late on. Stayers and strong finishers love it less." },
+    cool: { name: "Cool desert evening", icon: "\u{1F319}", weight: 16, going: 0, heat: 0.96, blurb: "Fresh air off the Nile: fresh legs all round." },
+    khamsin: { name: "Khamsin wind", icon: "\u{1F32A}\uFE0F", weight: 9, going: 1, heat: 1.04, blurb: "The hot wind off the desert: sand in the air and slow going." },
+    rain: { name: "Rain shower", icon: "\u{1F327}\uFE0F", weight: 3, going: 2, heat: 0.95, blurb: "Rain in Cairo! A soaked track and heavy going." }
+  }
+};
+
 // src/data/index.ts
 var gameData = {
   physics: physics_default,
@@ -4145,7 +4185,8 @@ var gameData = {
   surfaces: surfaces_default.surfaces,
   jackets: jackets_default.jackets,
   names: names_default,
-  coats: coats_default
+  coats: coats_default,
+  weather: weather_default.weather
 };
 var data_default = gameData;
 
@@ -4173,7 +4214,7 @@ var setups = /* @__PURE__ */ new Map();
 function slotSetup(slot) {
   let s = setups.get(slot);
   if (!s) {
-    s = generateRaceSetup(hashSeed(1548, `channel-${slot}`), data_default, { simulationOnly: true });
+    s = generateRaceSetup(hashSeed(1548, `channel-${slot}`), data_default, { simulationOnly: true, weather: "auto" });
     setups.set(slot, s);
     if (setups.size > 6) setups.delete(setups.keys().next().value);
   }
@@ -5952,7 +5993,8 @@ function kennelField(seed, s, dogId, simOnly, venue = {}) {
   const dog = toGreyhound(d);
   const trackId = race.trackId ?? venue.trackId ?? "palmValley";
   const distance = race.distance ?? (venue.distance && trackDistances(trackId).includes(venue.distance) ? venue.distance : trackDistances(trackId)[1] ?? 480);
-  const setup = generateRaceSetup(seed, data_default, { quality: race.quality, qualitySpread: racing_default.qualitySpread, trackId, distance });
+  const wx = weatherFor(hashSeed(s.seed, `weather-${s.day}-${trackId}`), data_default, trackId);
+  const setup = generateRaceSetup(seed, data_default, { quality: race.quality, qualitySpread: racing_default.qualitySpread, trackId, distance, weather: wx?.weather });
   const lane = data_default.styles[dog.runningStyle].preferredLane;
   let best = setup.entries[0];
   for (const e of setup.entries) {
@@ -7226,7 +7268,7 @@ function applyAction(s, a, ctx) {
     case "quickRace": {
       if (!isInt(a.fieldSeed, 0, 4294967295) || !isInt(a.raceSeed, 0, 4294967295) || !isInt(a.playerTrap, 1, 8)) no("No such race.");
       if (!data_default.tracks[a.trackId]) no("No such raceway.");
-      const base = generateRaceSetup(a.fieldSeed, data_default, { playerTrap: a.playerTrap, simulationOnly: !!a.simOnly, trackId: a.trackId, distance: a.distance });
+      const base = generateRaceSetup(a.fieldSeed, data_default, { playerTrap: a.playerTrap, simulationOnly: !!a.simOnly, trackId: a.trackId, distance: a.distance, weather: "auto" });
       const setup = { ...base, seed: a.raceSeed, record: currentRecord(s, base.trackId, base.distance)?.time };
       const cpu = a.simOnly || a.quit;
       const run = cpu ? { ...setup, entries: setup.entries.map((e) => ({ ...e, controller: "cpu" })) } : setup;

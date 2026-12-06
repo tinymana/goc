@@ -68,7 +68,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
           : <button className="btn-ghost" onClick={onNewField}>{lockedTrap ? 'NEW RIVALS ⟳' : 'NEW FIELD ⟳'}</button>}
       </header>
 
-      <VenueBanner trackId={setup.trackId} seed={setup.seed} distance={setup.distance} />
+      <VenueBanner trackId={setup.trackId} seed={setup.seed} distance={setup.distance} weather={setup.weather} surface={setup.surface} />
       {venue && onVenue && event?.kind !== 'champ' && (
         <div className="venue-bar" role="group" aria-label="Raceway and distance">
           <div className="venue-row">
@@ -175,7 +175,8 @@ function personalityTip(p: string): string {
 }
 
 /** The CD's painting of the raceway with its name, along the top of the race card. */
-function VenueBanner({ trackId, seed, distance }: { trackId?: string; seed: number; distance?: number }) {
+function VenueBanner({ trackId, seed, distance, weather, surface }: { trackId?: string; seed: number; distance?: number; weather?: string; surface?: string }) {
+  const wx = weather ? gameData.weather?.[weather] : null;
   const t = gameData.tracks[trackId ?? 'palmValley'] as { name: string; location?: string; blurb?: string } | undefined;
   const art = racewayArt(trackId, seed);
   const rec = distance ? currentRecord(kennel.getState(), trackId ?? 'palmValley', distance) : null;
@@ -188,6 +189,12 @@ function VenueBanner({ trackId, seed, distance }: { trackId?: string; seed: numb
         <span>{t.location}</span>
         {rec && <span className={`venue-record ${rec.mine ? 'mine' : ''}`}>⏱ Track record {rec.time.toFixed(2)}s · {rec.dog} ({rec.mine ? 'yours' : rec.when})</span>}
       </div>
+      {wx && (
+        <div className="venue-weather" title={wx.blurb}>
+          <span className="wx-icon" aria-hidden>{wx.icon}</span>
+          <span><b>{wx.name}</b><small>Going: {gameData.surfaces[surface as keyof typeof gameData.surfaces]?.name ?? 'Normal'}</small></span>
+        </div>
+      )}
     </div>
   );
 }

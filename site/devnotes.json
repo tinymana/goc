@@ -2,6 +2,21 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.16",
+      "date": "2026-12-05",
+      "title": "Cairo weather",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Weather! Mostly clear skies (it's Egypt), but watch for scorching heat that saps stamina, the khamsin wind off the desert, cool evenings by the Nile, and the very rare rain shower. It changes the going, and so which dogs suit the day."
+        },
+        {
+          "tag": "improved",
+          "text": "Racing is a touch less predictable: favourites still win the most, but upsets happen a little more often, like real race nights."
+        }
+      ]
+    },
+    {
       "version": "0.15",
       "date": "2026-12-05",
       "title": "Guineas, career cards and a whole new look",

@@ -111,7 +111,6 @@ Each running style has a rhythm window (runningStyles.json `rhythm`): explosive 
 
 ## Watch list
 - Grades: if dogs bounce between grades, raise `promoteAt` or lengthen the relegation run. If the Derby is never won in play-tests, lower its fields by 2.
-- Favourite strength (42%): consider form range 0.04 or slightly narrower attribute spread for graded fields.
 - Mashing is very punishing (0.3%). Fine for skill, but watch new players in play-tests.
 - Trap 7 is lowest at 8.1%; check over more races before acting.
 
@@ -152,3 +151,34 @@ The script plays whole careers headlessly. The simulated owner feeds and waters 
 - **Honest owner:** 0.5 titles per career, with 11 of 30 careers winning one. Mean owners' table place 4.7 of 7. Pillar of the Club by season 4. About 3 dogs by season 4. Credits hover around 1,000–1,300 while it spends on upgrades: 4 of the 12 upgrade levels and all 3 staff by season 6, so a full set of upgrades remains a long-term goal.
 - **Rogue owner:** reaches Shady by season 3. It lost credits to Zizi and sold 16 dogs to the Prince across 30 careers, and many careers ended with no dogs. Notorious play is risky, as intended.
 
+## A tad more unpredictable, and Cairo weather (Dec 5 2026)
+
+The CD asked for races to be "a tad unpredictable": the best dog on paper won 41% of races, against about 30–35% for real favourites.
+
+| Value | Before | After |
+|---|---|---|
+| `physics.formRange` (each dog's form on the night) | ±3% | ±5% |
+| `physics.formConsistencyDamp` (how much consistency steadies form) | 0.8 (in code) | 0.6 (in data) |
+| Weather (docs/WEATHER.md) | none | going and heat change by the day |
+
+`npm run sim:batch -- 2000` (480m, quality 55, with weather):
+
+| | Before | After |
+|---|---|---|
+| Best dog on paper wins | 41.4% | 36.3% |
+| Upsets (winner rated 5th or lower) | 8.7% | 13.1% |
+| Photo finishes | 32.8% | 30.6% |
+| Within 2 lengths | 47.5% | 46.1% |
+| Trap 1 wins | 18.4% | 16.6% |
+| Trap 7 wins | 8.9% | 10.8% |
+
+Running styles stay between 10% and 17% at 480m.
+
+`npm run sim:controls`: good riding still pays. Win rates: good riding 16.7%, encouraging in rhythm 13.7%, CPU rider 11.8%, no buttons 11.2%, off rhythm 2.8%, mashing 1.7%.
+
+**Career check** (`careerSoak.ts 40 6`): unchanged.
+
+- **Honest owner:** 0.50 titles per career (10 of 40 careers win one), owners' table place 4.7.
+- **Rogue owner:** reaches Shady, and sells to the Prince 28 times across 40 careers.
+- **Not modelled:** the soak owner doesn't buy beds and kit. With credits around 1,000–1,250, a Memory Foam Bed is affordable after the first season and the Pharaoh's Daybed is a real goal.
+- **Online:** races now include weather, so the online replay fingerprint changes. Phones and the server share the code, so they still agree.

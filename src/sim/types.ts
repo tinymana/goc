@@ -65,6 +65,8 @@ export interface RaceSetup {
   entries: RaceEntry[];
   /** The track record to beat in this race (a career's current record); missing = the track's own. */
   record?: number;
+  /** The day's weather (data weather.json): it set the going, and its heat changes the stamina each stride costs. */
+  weather?: string;
 }
 
 export type RaceAction = 'encourage' | 'settle' | 'burst';
@@ -127,7 +129,7 @@ export interface PhysicsData {
   bodyLength: number; laneWidth: number; lookAhead: number;
   lateralSpeed: Range; railMin: number; outerMargin: number;
   wideDrift: { threshold: number; gain: number };
-  bendAnticipation: number; formRange: number; kick: { from: number; need: number; gain: number }; bumpSpeedLoss: number; checkedThreshold: number;
+  bendAnticipation: number; formRange: number; formConsistencyDamp?: number; kick: { from: number; need: number; gain: number }; bumpSpeedLoss: number; checkedThreshold: number;
   postFinishDecel: number; maxEffort: number; finishBufferSeconds: number;
   secondsPerLength: number; photoFinishSeconds: number; trapSpacing: number; trapFirstOffset: number;
 }
@@ -179,6 +181,7 @@ export interface GameData {
   controls: ControlsData;
   tracks: Record<string, TrackData>;
   surfaces: Record<SurfaceId, { name: string; speed: number; grip: number }>;
+  weather?: Record<string, { name: string; icon: string; weight: number; going: number; heat: number; blurb: string }>;
   jackets: JacketData[];
   names: { prefixes: string[]; words: string[]; solo: string[] };
   coats: { colors: Record<CoatColor, { name: string; base: string; accent: string }>; patterns: CoatPattern[] };

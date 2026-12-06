@@ -260,7 +260,7 @@ export function applyAction(s: KennelState, a: KennelAction, ctx: ActionCtx): un
       // A race with nobody's dog: it can only set a track record in this career.
       if (!isInt(a.fieldSeed, 0, 0xffffffff) || !isInt(a.raceSeed, 0, 0xffffffff) || !isInt(a.playerTrap, 1, 8)) no('No such race.');
       if (!gameData.tracks[a.trackId]) no('No such raceway.');
-      const base = generateRaceSetup(a.fieldSeed, gameData, { playerTrap: a.playerTrap, simulationOnly: !!a.simOnly, trackId: a.trackId, distance: a.distance });
+      const base = generateRaceSetup(a.fieldSeed, gameData, { playerTrap: a.playerTrap, simulationOnly: !!a.simOnly, trackId: a.trackId, distance: a.distance, weather: 'auto' });
       const setup = { ...base, seed: a.raceSeed, record: currentRecord(s, base.trackId, base.distance)?.time };
       const cpu = a.simOnly || a.quit;
       const run = cpu ? { ...setup, entries: setup.entries.map((e) => ({ ...e, controller: 'cpu' as const })) } : setup;

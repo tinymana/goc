@@ -46,7 +46,8 @@
     "gain": 5.0
   },
   "bendAnticipation": 22,
-  "formRange": 0.03,
+  "formRange": 0.05,
+  "formConsistencyDamp": 0.6,
   "bumpSpeedLoss": 0.9,
   "checkedThreshold": 0.6,
   "postFinishDecel": 0.6,
