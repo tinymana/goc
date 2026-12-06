@@ -44,7 +44,7 @@ export function buyDog(s: KennelState, lotId: string): { ok: boolean; message: s
   const lot = ensureMarket(s).find((l) => l.id === lotId);
   if (!lot || lot.sold) return { ok: false, message: 'That dog has already gone.' };
   if (activeDogs(s).length >= capacityOf(s)) return { ok: false, message: `The kennel is full (${capacityOf(s)} places). Retire or rehome a dog first, or build more runs.` };
-  if (s.credits < lot.price) return { ok: false, message: `${lot.price} credits needed. You have ${s.credits}.` };
+  if (s.credits < lot.price) return { ok: false, message: `${lot.price} guineas needed. You have ${s.credits}.` };
   s.credits -= lot.price;
   lot.sold = true;
   const d = structuredClone(lot.dog);

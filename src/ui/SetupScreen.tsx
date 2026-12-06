@@ -124,7 +124,7 @@ export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: ()
           <div className="kicker">NEW OWNER · STEP {step === 'owner' ? 1 : 2} OF 2</div>
           <h1>{step === 'owner' ? 'WELCOME, OWNER' : 'PICK OF THE LITTER'}</h1>
         </div>
-        <span className="credits">{k.credits.toLocaleString()} cr</span>
+        <span className="credits">{k.credits.toLocaleString()} gns</span>
       </header>
       <div className="setup-body">
         {step === 'owner' ? (

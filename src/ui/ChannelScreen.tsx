@@ -78,7 +78,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
       if (r.won + r.lost > 0) {
         betSpoke.current = Date.now();
         setTimeout(() => setBarryCall(barry().line(r.longshot ? 'pickOutsider' : r.won ? 'pickWon' : 'pickLost', Date.now() / 1000)), 400);
-        setMsg(r.payout ? `Collected ${r.payout} credits from ${r.won} winning bet${r.won === 1 ? '' : 's'}!` : `${r.lost} bet${r.lost === 1 ? '' : 's'} lost. There's always the next race.`);
+        setMsg(r.payout ? `Collected ${r.payout} guineas from ${r.won} winning bet${r.won === 1 ? '' : 's'}!` : `${r.lost} bet${r.lost === 1 ? '' : 's'} lost. There's always the next race.`);
       }
     });
     return () => { live = false; };
@@ -190,7 +190,7 @@ export function ChannelScreen({ onBack }: { onBack: () => void }) {
           <div className="kicker">📺 RACE CHANNEL · RACE {slot % 1000} · GIZA ROYAL 480M</div>
           <h1>{result ? 'RESULT' : phase === 'betting' ? `OFF IN ${clock(times.raceStart - now)}` : phase === 'closing' ? 'BETTING CLOSED' : 'LIVE NOW'}</h1>
         </div>
-        <span className="credits">{k.credits.toLocaleString()} cr</span>
+        <span className="credits">{k.credits.toLocaleString()} gns</span>
       </header>
 
       <div className="online-body channel-body">

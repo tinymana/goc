@@ -133,7 +133,7 @@ function Auction({ sales, kept, onDone }: { sales: SaleRecord[]; kept: KennelDog
             <h2><CoatSwatch look={sale.look} size={22} /> {sale.sex === 'dog' ? '♂' : '♀'} {sale.pupName}</h2>
             {sale.look.rare && <p className="fine"><RareBadge look={sale.look} /> {sale.look.name}: the bidders are excited.</p>}
             <div className={`auction-price ${sold ? 'sold' : ''}`}>
-              {last ? `${last.amount} cr` : 'Opening…'}
+              {last ? `${last.amount} gns` : 'Opening…'}
               {last && <small>{flag(last.nation)} {last.house}</small>}
             </div>
             <ul className="bids">
@@ -149,7 +149,7 @@ function Auction({ sales, kept, onDone }: { sales: SaleRecord[]; kept: KennelDog
           {sold && lot < sales.length - 1 && <button className="btn-start" onClick={() => { setLot(lot + 1); setShown(0); }}>NEXT LOT ▶</button>}
           {sold && lot === sales.length - 1 && (
             <>
-              <p className="fine">Auction total: <b className="gold">{total} credits</b>.{kept.length ? ` ${kept.map((k) => k.name).join(' and ')} ${kept.length === 1 ? 'stays' : 'stay'} with you.` : ''}</p>
+              <p className="fine">Auction total: <b className="gold">{total} guineas</b>.{kept.length ? ` ${kept.map((k) => k.name).join(' and ')} ${kept.length === 1 ? 'stays' : 'stay'} with you.` : ''}</p>
               <button className="btn-start" onClick={onDone}>{kept.length ? 'TO THE KENNEL ▶' : 'DONE ▶'}</button>
             </>
           )}

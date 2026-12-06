@@ -39,7 +39,7 @@ export function buildFacility(s: KennelState, f: FacilityId): FacilityResult {
   const next = nextLevel(s, f);
   if (!next) return { ok: false, message: `The ${FACILITIES[f].name} is fully built.` };
   const cost = next.cost ?? 0;
-  if (s.credits < cost) return { ok: false, message: `You need ${cost.toLocaleString()} credits to upgrade the ${FACILITIES[f].name}.` };
+  if (s.credits < cost) return { ok: false, message: `You need ${cost.toLocaleString()} guineas to upgrade the ${FACILITIES[f].name}.` };
   s.credits -= cost;
   s.facilities = { ...(s.facilities ?? {}), [f]: levelOf(s, f) + 1 };
   return { ok: true, message: `${FACILITIES[f].name} upgraded: ${next.label}.` };
@@ -49,7 +49,7 @@ export function buildFacility(s: KennelState, f: FacilityId): FacilityResult {
 export function hireStaff(s: KennelState, id: StaffId): FacilityResult {
   const st = STAFF[id];
   if (hasStaff(s, id)) return { ok: false, message: `Your ${st.name} is already on the team.` };
-  if (s.credits < st.wage) return { ok: false, message: `You need ${st.wage} credits for the ${st.name}'s first week.` };
+  if (s.credits < st.wage) return { ok: false, message: `You need ${st.wage} guineas for the ${st.name}'s first week.` };
   s.credits -= st.wage;
   s.staff = [...(s.staff ?? []), id];
   return { ok: true, message: `Welcome aboard: your new ${st.name} starts today.` };
@@ -75,6 +75,6 @@ export function payWages(s: KennelState): string[] {
     } else notes.push(`You couldn't pay your ${STAFF[id].name}, so they've left.`);
   }
   s.staff = kept;
-  if (paid) notes.unshift(`Staff wages paid: ${paid} credits.`);
+  if (paid) notes.unshift(`Staff wages paid: ${paid} guineas.`);
   return notes;
 }

@@ -33,7 +33,7 @@ const HELP: [string, string][] = [
   ['Race calendar', 'The season: graded races, championship heats and finals.'],
   ['Sales ring', 'New dogs to buy every Monday.'],
   ['Multiplayer', 'Race up to 8 owners online with your online kennel (career 1).'],
-  ['Race channel', 'A race every 90 seconds: bet credits on the card and watch it live.'],
+  ['Race channel', 'A race every 90 seconds: bet guineas on the card and watch it live.'],
   ['Upgrades & staff', 'Build better runs, gallops and barns; hire a trainer, a vet and a kennel hand.'],
 ];
 
@@ -70,7 +70,7 @@ export function MainMenu({ onGo, onTitle }: { onGo: (t: MenuTarget) => void; onT
             <span className="kb-text">
               <b>{fresh ? 'New Kennel' : k.name}</b>
               <span>{fresh ? 'Tap My Kennel to begin' : `Career ${kennel.activeSlot()} · ${calendarOf(k.day).label}`}</span>
-              {!fresh && <span className="kb-stats">{dogs} dog{dogs === 1 ? '' : 's'} · {k.credits.toLocaleString()} cr</span>}
+              {!fresh && <span className="kb-stats">{dogs} dog{dogs === 1 ? '' : 's'} · {k.credits.toLocaleString()} gns</span>}
             </span>
           </button>
           <nav className="menu-utils" aria-label="Game options">

@@ -111,7 +111,7 @@ export function nextRace(d: KennelDog, day: number): NextRace {
 /** Why the dog can't take its race today for money reasons (null if it can). */
 export function feeBlock(s: KennelState, d: KennelDog): string | null {
   const r = nextRace(d, s.day);
-  return r.fee > s.credits ? `${gradeInfo(r.grade).name} entry is ${r.fee} credits.` : null;
+  return r.fee > s.credits ? `${gradeInfo(r.grade).name} entry is ${r.fee} guineas.` : null;
 }
 
 /** A field of CPU dogs for the dog's next race, with the dog drawn into the trap its style would be seeded to. */
@@ -151,7 +151,7 @@ export function championships(s: KennelState, d: KennelDog): ChampStatus[] {
     else if (c.grades && !c.grades.includes(gradeOf(d)) && !(c.titleHolders && d.titles?.length)) reason = `${c.grades.map((g) => gradeInfo(g).name).join(' and ')}${c.titleHolders ? ' dogs and title holders' : ''} only.`;
     else if (d.champ && !entered) reason = `Already in the ${champInfo(d.champ.id).short}.`;
     else if (ranThis) reason = `Run this season. Back in season ${ed.season + 1}.`;
-    else if (!entered && s.credits < c.fee) reason = `Entry fee ${c.fee} credits.`;
+    else if (!entered && s.credits < c.fee) reason = `Entry fee ${c.fee} guineas.`;
     return { c, ok: !reason && !entered, reason: entered ? null : reason, entered, days: ed.days, season: ed.season };
   });
 }

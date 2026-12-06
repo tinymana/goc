@@ -44,13 +44,13 @@ export function StandingBadge({ onBarry }: { onBarry?: (c: Call) => void }) {
             </p>
             <ul className="standing-perks">
               {t.id === 'pillar' || t.id === 'honourable' ? <>
-                <li>Club patrons pay you {weekly?.patrons} credits every Monday.</li>
+                <li>Club patrons pay you {weekly?.patrons} guineas every Monday.</li>
                 <li>Pups sell for more at auction; friends, the Professor and the Prince call more often.</li>
                 <li>Zizi Zaki and Lucky Lenny mostly leave you alone.</li>
               </> : t.id === 'notorious' || t.id === 'shady' ? <>
-                <li>"Friends" slip you {weekly?.underworld} credits every Monday.</li>
+                <li>"Friends" slip you {weekly?.underworld} guineas every Monday.</li>
                 <li>Zizi trusts you: her treasures are real more often. Lenny wants your wagers.</li>
-                {weekly?.inquiryChance ? <li>The stewards may fine you ({weekly.fine} credits) after an inquiry.</li> : <li>Friends and the Professor are wary of you.</li>}
+                {weekly?.inquiryChance ? <li>The stewards may fine you ({weekly.fine} guineas) after an inquiry.</li> : <li>Friends and the Professor are wary of you.</li>}
               </> : <li>Neither side's perks yet: lean one way and see who comes calling.</li>}
             </ul>
             <button className="btn-start" onClick={() => setOpen(false)}>OK</button>

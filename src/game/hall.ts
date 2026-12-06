@@ -70,7 +70,7 @@ export function kennelRecords(s: KennelState): { records: KennelRecord[]; totals
     best('Most wins', (d) => d.record.wins, (v) => `${v}`),
     best('Most titles', (d) => d.titles?.length ?? 0, (v) => `${v}`),
     best('Most fame', fame, (v) => `${v}`),
-    best('Most prize money', (d) => d.record.earnings ?? 0, (v) => `${v.toLocaleString()} cr`),
+    best('Most prize money', (d) => d.record.earnings ?? 0, (v) => `${v.toLocaleString()} gns`),
     best('Most starts', (d) => d.record.starts, (v) => `${v}`),
     best('Best strike rate (10+ starts)', (d) => (d.record.starts >= 10 ? d.record.wins / d.record.starts : 0), (v) => `${Math.round(v * 100)}%`),
     best('Most online wins', (d) => d.record.onlineWins ?? 0, (v) => `${v}`),
@@ -81,7 +81,7 @@ export function kennelRecords(s: KennelState): { records: KennelRecord[]; totals
     { label: 'Starts', value: `${sum((d) => d.record.starts)}` },
     { label: 'Wins', value: `${sum((d) => d.record.wins)}` },
     { label: 'Titles', value: `${sum((d) => d.titles?.length ?? 0)}` },
-    { label: 'Prize money', value: `${sum((d) => d.record.earnings ?? 0).toLocaleString()} cr` },
+    { label: 'Prize money', value: `${sum((d) => d.record.earnings ?? 0).toLocaleString()} gns` },
     { label: 'Hall of Famers', value: `${s.dogs.filter((d) => d.hallOfFame).length}` },
   ];
   return { records, totals };

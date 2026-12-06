@@ -16,7 +16,7 @@ export function SeasonRecord({ s, title }: { s: { starts: number; wins: number; 
         <div><b>{s.wins}</b><span>wins</span></div>
         <div><b>{s.places}</b><span>top 3</span></div>
         <div><b>{s.promotions}</b><span>promotions</span></div>
-        <div><b className={s.earned >= 0 ? 'gold' : 'warn'}>{s.earned >= 0 ? '+' : ''}{s.earned.toLocaleString()}</b><span>credits from racing</span></div>
+        <div><b className={s.earned >= 0 ? 'gold' : 'warn'}>{s.earned >= 0 ? '+' : ''}{s.earned.toLocaleString()}</b><span>guineas from racing</span></div>
       </div>
       {s.titles.length > 0 ? <p className="fine gold">🏆 {s.titles.join(' · ')}</p> : <p className="fine">No titles yet. The championships are on the calendar above.</p>}
     </div>
@@ -43,7 +43,7 @@ export function CalendarScreen({ onBack, onKennel }: { onBack: () => void; onKen
           <div className="kicker">{k.name.toUpperCase()} · DAY {k.day}</div>
           <h1>SEASON {cal.season}</h1>
         </div>
-        <span className="credits">{k.credits.toLocaleString()} cr</span>
+        <span className="credits">{k.credits.toLocaleString()} gns</span>
       </header>
       <div className="calendar-body">
         <div className="cal-grid" role="grid" aria-label={`Season ${cal.season}`}>
@@ -78,7 +78,7 @@ export function CalendarScreen({ onBack, onKennel }: { onBack: () => void; onKen
                     <span className="fine">Week {c.week} · {gameData.tracks[v.trackId].name} · {distanceLabel(v.trackId, v.distance)}</span>
                   </div>
                 </div>
-                <p className="fine">{c.blurb} {c.grades ? `(${c.grades.map((g) => gradeInfo(g).short).join('/')})` : ''} Entry {c.fee} cr · winner {c.prize['1'].toLocaleString()} cr.</p>
+                <p className="fine">{c.blurb} {c.grades ? `(${c.grades.map((g) => gradeInfo(g).short).join('/')})` : ''} Entry {c.fee} gns · winner {c.prize['1'].toLocaleString()} gns.</p>
                 <p className="fine">Heat day {days[0]} · semi day {days[1]} · final day {days[2]}{done ? ' · finished this season' : ''}</p>
                 {entered.length > 0 && <p className="fine gold">Entered: {entered.map((d) => `${d.name} (next: ${ROUND_NAMES[d.champ!.round].toLowerCase()})`).join(', ')}</p>}
               </div>

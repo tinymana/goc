@@ -1,0 +1,21 @@
+{
+  "_doc": "Career cards (game/cards.ts, docs/CARDS.md): a collectible card is struck at each milestone of a dog's career and kept in the album (Hall of Fame → Cards), even after the dog has gone. Tiers set the frame. A dog in a rare coat gets a holographic finish on every card. Retirement cards are graded by the career: points = wins + 4 per title + 2 per Grade 1 promotion... (see retiredTier). Values are first guesses for the CD.",
+  "tiers": {
+    "bronze": { "label": "Bronze", "order": 1 },
+    "silver": { "label": "Silver", "order": 2 },
+    "gold": { "label": "Gold", "order": 3 },
+    "legend": { "label": "Legend", "order": 4 }
+  },
+  "kinds": {
+    "firstWin": { "label": "First Win", "tier": "bronze" },
+    "promotion": { "label": "Promoted", "tier": "silver" },
+    "topGrade": { "label": "Grade 1", "tier": "gold" },
+    "title": { "label": "Champion", "tier": "gold" },
+    "record": { "label": "Track Record", "tier": "silver" },
+    "onlineWin": { "label": "Online Winner", "tier": "silver" },
+    "retired": { "label": "Retirement", "tier": "bronze" },
+    "legend": { "label": "Hall of Fame", "tier": "legend" }
+  },
+  "retiredTier": { "silver": 5, "gold": 15, "titleWorth": 4 },
+  "maxCards": 400
+}

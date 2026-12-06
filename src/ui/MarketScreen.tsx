@@ -28,7 +28,7 @@ export function MarketScreen({ onBack, onKennel }: { onBack: () => void; onKenne
           <div className="kicker">NEW DOGS EVERY MONDAY · NEXT ON DAY {nextMonday}</div>
           <h1>SALES RING</h1>
         </div>
-        <span className="credits">{k.credits.toLocaleString()} cr</span>
+        <span className="credits">{k.credits.toLocaleString()} gns</span>
       </header>
       <div className="market-body">
         <p className="fine">{activeDogs(k).length}/{capacityOf(k)} kennel places{full ? ' · the kennel is full: retire or rehome a dog to buy' : ''}. Prices follow each dog's true potential; the stars are the seller's honest guess.</p>
@@ -49,7 +49,7 @@ export function MarketScreen({ onBack, onKennel }: { onBack: () => void; onKenne
                 <p className="fine gold">{d.ageMonths >= K.aging.raceMinMonths ? `Rating ${rating(d)} · ` : 'Too young to race yet · '}{scoutStars(d)} · Best over: {DISTANCE_NAMES[bestTrip(d.runningStyle)].toLowerCase()}</p>
                 <StatBars dog={d} />
                 <div className="lot-buy">
-                  <b className="lot-price">{l.price.toLocaleString()} cr</b>
+                  <b className="lot-price">{l.price.toLocaleString()} gns</b>
                   {l.sold ? <span className="sold-tag">SOLD</span> : (
                     <button className="btn-start" disabled={full || k.credits < l.price} onClick={() => {
                       const r = act<{ ok: boolean; message: string }>({ t: 'buy', lot: l.id });

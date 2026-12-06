@@ -26,9 +26,11 @@ export function hushNpc(): void {
   duckMusic(false);
 }
 
-/** Play a character's clips in order (skips if any are missing). */
-export async function playNpc(ids: string[]): Promise<void> {
+/** Play a character's clips in order (skips if any are missing). An id starting with "?" is optional:
+ *  it is left out when it hasn't been recorded yet. */
+export async function playNpc(wanted: string[]): Promise<void> {
   await load();
+  const ids = wanted.filter((id) => !id.startsWith('?') || manifest?.clips.has(id.slice(1))).map((id) => id.replace(/^\?/, ''));
   const ctx = audioContext(), bus = voiceBus();
   if (!manifest || !ctx || !bus || !audioSettings().voice || isMuted() || !ids.length || !ids.every((id) => manifest!.clips.has(id))) return;
   const my = ++token;

@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.15",
+      "date": "2026-12-05",
+      "title": "Guineas, cosy beds and career cards",
+      "items": [
+        {
+          "tag": "new",
+          "text": "Prize money is now paid in guineas, the way British racing has always done it."
+        },
+        {
+          "tag": "new",
+          "text": "Beds and kit: treat your dogs to anything from a fleece blanket to the Pharaoh's Daybed, plus coats, collars and a squeaky camel. Comfy dogs recover faster and love you more (but it won't make them faster)."
+        },
+        {
+          "tag": "new",
+          "text": "Career cards: every milestone strikes a collectible card, from a first win to the Hall of Fame. Rare coats come up holographic. Find your album in the Hall of Fame."
+        },
+        {
+          "tag": "fixed",
+          "text": "Retired companions can be rehomed again."
+        }
+      ]
+    },
+    {
       "version": "0.14",
       "date": "2026-12-05",
       "title": "A grand new clubhouse",

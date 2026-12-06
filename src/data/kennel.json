@@ -71,7 +71,7 @@
     "swim": { "name": "Hydro & Recovery", "blurb": "Easy, steady strokes. Don't rush.", "gains": { "recovery": 1.6, "stamina": 0.6 }, "fatigue": -25, "focus": ["stamina"], "bond": 1, "condition": 5 }
   },
   "economy": {
-    "_doc": "'credits' is a placeholder name until the CD names the currency. Fictional, never bought with real money.",
+    "_doc": "The currency is guineas (gns), the CD's pick (Dec 5); saves still call the field 'credits'. Fictional, never bought with real money.",
     "startingCredits": 600,
     "purse": {"1": 120, "2": 60, "3": 35, "starter": 10},
     "onlinePurseMult": 2,

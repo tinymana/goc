@@ -1,0 +1,17 @@
+{
+  "_doc": "Beds and kit (game/kit.ts, docs/KIT.md): bought for one dog and kept for life. A dog has one bed (a straw bed to start) and one item in each kit slot; buying a new one replaces the old. Effects are small on purpose: comfort helps a dog recover and stay happy, it never buys speed. Values are first guesses for the CD. Prices in guineas.",
+  "beds": [
+    { "id": "straw", "name": "Straw Bed", "icon": "🌾", "price": 0, "recovery": 1.0, "mood": 0, "condition": 0, "blurb": "Clean straw in a wooden run. Every dog starts here." },
+    { "id": "fleece", "name": "Fleece Blanket", "icon": "🧶", "price": 120, "recovery": 1.05, "mood": 0.5, "condition": 0, "blurb": "Soft and warm on cold desert nights." },
+    { "id": "raised", "name": "Raised Cot", "icon": "🛏️", "price": 320, "recovery": 1.1, "mood": 0.5, "condition": 0.5, "blurb": "Up off the cold floor and away from the draughts." },
+    { "id": "memory", "name": "Memory Foam Bed", "icon": "🛌", "price": 700, "recovery": 1.15, "mood": 1, "condition": 1, "blurb": "Kind on tired legs. Veterans adore it." },
+    { "id": "daybed", "name": "Pharaoh's Daybed", "icon": "👑", "price": 1600, "recovery": 1.2, "mood": 1.5, "condition": 1, "blurb": "Gilded, cushioned and fit for royalty. Your dog will expect breakfast in it." }
+  ],
+  "kit": [
+    { "id": "toy", "slot": "toy", "name": "Squeaky Camel", "icon": "🐫", "price": 40, "effect": { "mood": 1 }, "blurb": "A camel that squeaks. Happiness, every night." },
+    { "id": "collar", "slot": "collar", "name": "Leather Collar", "icon": "🟤", "price": 90, "effect": { "bond": 0.25 }, "blurb": "Hand-stitched, with a brass nameplate. Your dog wears your name with pride." },
+    { "id": "jewelCollar", "slot": "collar", "name": "Jewelled Collar", "icon": "💎", "price": 900, "effect": { "bond": 0.5, "mood": 0.5 }, "blurb": "Lapis and gold, after a royal hound's collar in the Cairo Museum." },
+    { "id": "warmCoat", "slot": "coat", "name": "Warm-up Coat", "icon": "🧥", "price": 180, "effect": { "raceFatigue": 0.85 }, "blurb": "On before the parade and straight back on after the line: races take less out of your dog." },
+    { "id": "coolCoat", "slot": "coat", "name": "Cooling Coat", "icon": "🧊", "price": 220, "effect": { "trainFatigue": 0.85 }, "blurb": "Soaked and worn on the gallops in the heat of the day: training takes less out of your dog." }
+  ]
+}

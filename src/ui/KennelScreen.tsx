@@ -7,6 +7,9 @@ import {
   type CareResult, type ExoticId, type FoodId, type KennelDog,
 } from '../game/kennel';
 import { act } from '../game/act';
+import { BEDS, KIT_ITEMS, KIT_SLOTS, bedOf, kitIn } from '../game/kit';
+import { cardsOf } from '../game/cards';
+import { CardAlbum } from './CareerCard';
 import type { KennelAction } from '../game/actions';
 import type { DayResult } from '../game/career';
 import { useCloudKennel } from '../net/account';
@@ -88,6 +91,8 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
   const [sel, setSel] = useState<string>(selectedId ?? activeDogs(k)[0]?.id ?? k.dogs[0]?.id);
   const [toast, setToast] = useState<string | null>(null);
   const [feeding, setFeeding] = useState(false);
+  const [kitOpen, setKitOpen] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [intro, setIntro] = useState(() => !seenIntro());
   const [farewell, setFarewell] = useState<{ dog: KennelDog; hall: boolean; rehomed?: boolean } | null>(null);
@@ -121,7 +126,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
         </div>
         <div className="header-side">
         {k.owner && <button className="owner-btn" onClick={() => setEditing(true)} aria-label="Owner profile">{k.owner.face !== undefined ? <Face id={k.owner.face} size={34} round /> : <Crest owner={k.owner} size={30} />}</button>}
-        <span className="credits" title="Credits (fictional): win races and sell pups at auction">{k.credits.toLocaleString()} cr</span>
+        <span className="credits" title="Guineas (fictional): win races and sell pups at auction">{k.credits.toLocaleString()} gns</span>
         <button
           className="btn-ghost"
           onClick={() => {
@@ -177,7 +182,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
               </div>
               <p className="coat-name"><CoatSwatch look={dog.look} size={18} /> {dog.look.name} <RareBadge look={dog.look} /></p>
               {(sire || dam) && <p className="fine">by {sire?.name ?? '?'} out of {dam?.name ?? '?'}</p>}
-              <p className="fine">Record: {dog.record.starts} starts · {dog.record.wins}-{dog.record.seconds}-{dog.record.thirds}{dog.record.onlineWins ? ` (${dog.record.onlineWins} online wins)` : ''}{dog.record.bestTime ? ` · best ${dog.record.bestTime.toFixed(2)}s` : ''}{dog.record.earnings ? ` · earned ${dog.record.earnings} cr` : ''}{dog.sex === 'bitch' ? ` · litters ${dog.litters}/3` : ''}</p>
+              <p className="fine">Record: {dog.record.starts} starts · {dog.record.wins}-{dog.record.seconds}-{dog.record.thirds}{dog.record.onlineWins ? ` (${dog.record.onlineWins} online wins)` : ''}{dog.record.bestTime ? ` · best ${dog.record.bestTime.toFixed(2)}s` : ''}{dog.record.earnings ? ` · earned ${dog.record.earnings} gns` : ''}{dog.sex === 'bitch' ? ` · litters ${dog.litters}/3` : ''}</p>
               {!!dog.titles?.length && <p className="fine gold titles">{dog.titles.map((t) => <span key={t}>🏆 {titleName(t)}</span>)}</p>}
               {agingRead(dog) && <p className="fine">⏳ {agingRead(dog)}</p>}
               {(() => {
@@ -209,7 +214,14 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                   <button className="btn-ghost" onClick={() => care({ t: 'water', dogId: dog.id })}>💧 WATER</button>
                   <button className="btn-ghost" onClick={() => care({ t: 'pet', dogId: dog.id })}>✋ PET</button>
                   <button className="btn-ghost" onClick={() => care({ t: 'treat', dogId: dog.id })}>🦴 TREAT</button>
+                  <button className="btn-ghost" onClick={() => setKitOpen(true)}>🛏 BED & KIT</button>
                 </div>
+              )}
+              {cardsOf(k, dog.id).length > 0 && (
+                <button className="btn-ghost small cards-btn" onClick={() => setCardsOpen(true)}>🃏 {cardsOf(k, dog.id).length} CAREER CARD{cardsOf(k, dog.id).length === 1 ? '' : 'S'}</button>
+              )}
+              {dog.origin !== 'stud' && (
+                <p className="fine kit-line">Sleeps on: {bedOf(dog).icon} {bedOf(dog).name}{KIT_SLOTS.some((sl) => kitIn(dog, sl)) ? <> · Kit: {KIT_SLOTS.map((sl) => kitIn(dog, sl)).filter(Boolean).map((it) => <span key={it!.id} title={it!.name}>{it!.icon} </span>)}</> : null}</p>
               )}
             </div>
             <div className="panel">
@@ -222,7 +234,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
 
           {dog.status === 'active' && (
             <div className="detail-actions">
-              <button className="btn-start" disabled={!!(blockRace ?? feeBlock(k, dog))} title={blockRace ?? feeBlock(k, dog) ?? ''} onClick={() => onRace(dog.id)}>{(() => { const r = nextRace(dog, k.day); return r.kind === 'champ' ? `${r.short.toUpperCase()} ▶` : `RACE ▶${r.fee ? ` · ${r.fee} cr` : ''}`; })()}</button>
+              <button className="btn-start" disabled={!!(blockRace ?? feeBlock(k, dog))} title={blockRace ?? feeBlock(k, dog) ?? ''} onClick={() => onRace(dog.id)}>{(() => { const r = nextRace(dog, k.day); return r.kind === 'champ' ? `${r.short.toUpperCase()} ▶` : `RACE ▶${r.fee ? ` · ${r.fee} gns` : ''}`; })()}</button>
               <button className="btn-start alt" onClick={() => onTrain(dog.id)}>TRAIN</button>
               <button className="btn-start alt" disabled={dog.ageMonths < K.aging.raceMinMonths} onClick={() => onBreed(dog.id)}>BREED</button>
               {dog.ageMonths < K.aging.raceMinMonths && !cloud && (
@@ -265,7 +277,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 );
               })}
             </div>
-            <h3 className="exotic-head">EXOTIC PANTRY <small>{k.credits.toLocaleString()} cr</small></h3>
+            <h3 className="exotic-head">EXOTIC PANTRY <small>{k.credits.toLocaleString()} gns</small></h3>
             <p className="fine">A rare meal the dog loves puts it in bloom for {K.bloom.days} days. Breed in bloom (and with race wins behind it) for better pups.</p>
             <div className="food-list">
               {K.exoticFoods.map((f) => {
@@ -284,6 +296,50 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
                 );
               })}
             </div>
+          </div>
+        </div>
+      )}
+      {cardsOpen && (
+        <div className="modal" onClick={() => setCardsOpen(false)}>
+          <div className="modal-card cards-modal" onClick={(e) => e.stopPropagation()}>
+            <h2>{dog.name.toUpperCase()} · CAREER CARDS</h2>
+            <CardAlbum cards={cardsOf(k, dog.id)} empty="No cards yet." />
+            <button className="btn-start" onClick={() => setCardsOpen(false)}>DONE</button>
+          </div>
+        </div>
+      )}
+      {kitOpen && (
+        <div className="modal" onClick={() => setKitOpen(false)}>
+          <div className="modal-card food-card kit-card" onClick={(e) => e.stopPropagation()}>
+            <h2>BED & KIT · {dog.name.toUpperCase()}</h2>
+            <p className="fine">Bought for {dog.name} and kept for life. Comfort helps a dog recover and stay happy; it never buys speed. You have <b className="gold">{k.credits.toLocaleString()} gns</b>.</p>
+            <h3 className="exotic-head">BEDS</h3>
+            <div className="food-list">
+              {BEDS.map((b) => {
+                const mine = bedOf(dog).id === b.id;
+                return (
+                  <div key={b.id} className={`food exotic ${mine ? 'owned' : ''}`}>
+                    <span className="food-icon">{b.icon}</span>
+                    <span className="food-main"><b>{b.name}</b><small>{b.blurb}{b.recovery > 1 ? ` Recovers ${Math.round((b.recovery - 1) * 100)}% faster overnight.` : ''}</small></span>
+                    <span className="exotic-btns">{mine ? <span className="fine gold">IN USE</span> : <button className="btn-ghost small" disabled={k.credits < b.price} onClick={() => care({ t: 'buyKit', dogId: dog.id, item: b.id })}>{b.price ? `BUY ${b.price.toLocaleString()}` : 'USE'}</button>}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <h3 className="exotic-head">KIT <small>one per slot: coat, collar, toy</small></h3>
+            <div className="food-list">
+              {KIT_ITEMS.map((it) => {
+                const mine = dog.kit?.[it.slot] === it.id;
+                return (
+                  <div key={it.id} className={`food exotic ${mine ? 'owned' : ''}`}>
+                    <span className="food-icon">{it.icon}</span>
+                    <span className="food-main"><b>{it.name}</b><small>{it.blurb}</small></span>
+                    <span className="exotic-btns">{mine ? <span className="fine gold">WEARING</span> : <button className="btn-ghost small" disabled={k.credits < it.price} onClick={() => care({ t: 'buyKit', dogId: dog.id, item: it.id })}>BUY {it.price.toLocaleString()}</button>}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <button className="btn-start" onClick={() => setKitOpen(false)}>DONE</button>
           </div>
         </div>
       )}
@@ -321,7 +377,7 @@ export function KennelScreen({ onBack, onTrain, onRace, onBreed, selectedId }: P
           kicker={farewell.hall ? '⭐ INDUCTED INTO THE HALL OF FAME' : 'A WELL-EARNED RETIREMENT'}
           title={farewell.dog.name.toUpperCase()}
           lines={[
-            `${farewell.dog.record.starts} starts · ${farewell.dog.record.wins} win${farewell.dog.record.wins === 1 ? '' : 's'}${farewell.dog.titles?.length ? ` · ${farewell.dog.titles.length} title${farewell.dog.titles.length === 1 ? '' : 's'}` : ''}${farewell.dog.record.earnings ? ` · ${farewell.dog.record.earnings} credits earned` : ''}`,
+            `${farewell.dog.record.starts} starts · ${farewell.dog.record.wins} win${farewell.dog.record.wins === 1 ? '' : 's'}${farewell.dog.titles?.length ? ` · ${farewell.dog.titles.length} title${farewell.dog.titles.length === 1 ? '' : 's'}` : ''}${farewell.dog.record.earnings ? ` · ${farewell.dog.record.earnings} guineas earned` : ''}`,
             farewell.hall ? (farewell.rehomed ? 'A legend of the track, off to a loving home. Their plaque hangs in the Hall of Fame forever.' : 'A legend of the track. Their plaque hangs in the Hall of Fame, and they are still welcome in the Breeding Center.') : 'Feet up, blanket on. Still welcome in the Breeding Center.',
           ]}
           duration={6500}
@@ -361,12 +417,12 @@ function RacingPanel({ dog, onToast }: { dog: KennelDog; onToast: (m: string) =>
             <span className="champ-icon" aria-hidden>{c.icon}</span>
             <div className="champ-main">
               <b>{c.name}</b>
-              <span className="fine">{entered ? `Entered · ${ROUND_NAMES[dog.champ!.round].toLowerCase()} on ${dayName(roundDay(dog)!)} (day ${roundDay(dog)})` : reason ?? `${c.blurb} Heat ${days[0] === k.day ? 'today' : `day ${days[0]}`}${season !== calendarOf(k.day).season ? ` (season ${season})` : ''} · winner ${c.prize['1'].toLocaleString()} cr.`}</span>
+              <span className="fine">{entered ? `Entered · ${ROUND_NAMES[dog.champ!.round].toLowerCase()} on ${dayName(roundDay(dog)!)} (day ${roundDay(dog)})` : reason ?? `${c.blurb} Heat ${days[0] === k.day ? 'today' : `day ${days[0]}`}${season !== calendarOf(k.day).season ? ` (season ${season})` : ''} · winner ${c.prize['1'].toLocaleString()} gns.`}</span>
             </div>
             {entered ? (
               <button className="btn-ghost small" onClick={() => { if (confirm(`Withdraw ${dog.name} from ${theName(c)}? The entry fee isn't refunded.`)) act({ t: 'withdraw', dogId: dog.id }); }}>WITHDRAW</button>
             ) : (
-              <button className="btn-ghost small" disabled={!ok} onClick={() => onToast(act<{ message: string }>({ t: 'enterChamp', dogId: dog.id, champ: c.id }).message)}>ENTER · {c.fee} cr</button>
+              <button className="btn-ghost small" disabled={!ok} onClick={() => onToast(act<{ message: string }>({ t: 'enterChamp', dogId: dog.id, champ: c.id }).message)}>ENTER · {c.fee} gns</button>
             )}
           </div>
         ))}
