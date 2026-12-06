@@ -16,7 +16,7 @@ export function CareersScreen({ onBack, onPlay }: { onBack: () => void; onPlay: 
   return (
     <div className="screen page-screen careers-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">THREE CAREERS ON THIS DEVICE</div>
           <h1>CAREERS</h1>

@@ -58,7 +58,7 @@ export function RaceCard({ setup, playerTrap, lockedTrap, simOnly, onPick, onSim
   return (
     <div className="screen card-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ BACK</button>
+        <button className="btn-ghost" onClick={onBack}>BACK</button>
         <div className="header-title">
           <div className="kicker">{event ? `${event.kind === 'graded' ? `${event.short.toUpperCase()} · ` : ''}` : ''}{track.name.toUpperCase()} · {distanceLabel(setup.trackId, setup.distance).toUpperCase()} · {gameData.surfaces[setup.surface].name.toUpperCase()}</div>
           <h1 className={event?.kind === 'champ' ? 'champ-title' : ''}>{event?.kind === 'champ' ? event.label.toUpperCase() : lockedTrap ? 'RACE CARD' : 'CHOOSE YOUR GREYHOUND'}</h1>

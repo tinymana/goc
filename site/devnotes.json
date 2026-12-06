@@ -4,8 +4,20 @@
     {
       "version": "0.15",
       "date": "2026-12-05",
-      "title": "Guineas, cosy beds and career cards",
+      "title": "Guineas, career cards and a whole new look",
       "items": [
+        {
+          "tag": "new",
+          "text": "The whole game has moved into the clubhouse: gold-rimmed panels, black-and-gold buttons and painted backdrops for the kennel, the parade ring, the winner's enclosure and the commentary box."
+        },
+        {
+          "tag": "new",
+          "text": "Career cards now carry a portrait of your dog in its coat, in bronze, silver, gold or the winged Legend frame."
+        },
+        {
+          "tag": "improved",
+          "text": "Proper icons for every meal, bed, coat, collar and training session."
+        },
         {
           "tag": "new",
           "text": "Prize money is now paid in guineas, the way British racing has always done it."

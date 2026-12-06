@@ -31,7 +31,7 @@ export function HallScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="screen page-screen hall-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">{k.name.toUpperCase()}</div>
           <h1>HALL OF FAME</h1>

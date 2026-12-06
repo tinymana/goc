@@ -22,7 +22,7 @@ export function RivalsScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="screen page-screen hall-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">SEASON {season}</div>
           <h1>RIVALS</h1>

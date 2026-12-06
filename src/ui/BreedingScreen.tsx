@@ -102,7 +102,7 @@ export function BreedingScreen({ onBack, onKennel, preselect }: { onBack: () => 
   return (
     <div className="screen page-screen breeding-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title">
           <div className="kicker">{k.name.toUpperCase()} · DAY {k.day}</div>
           <h1>BREEDING CENTER</h1>

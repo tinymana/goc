@@ -333,7 +333,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     return (
       <div className="screen page-screen online-screen">
         <header className="arcade-header">
-          <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+          <button className="btn-ghost" onClick={onBack}>MENU</button>
           <div className="header-title"><div className="kicker">UP TO 8 OWNERS PER RACE</div><h1>MULTIPLAYER</h1></div>
           <span />
         </header>
@@ -375,7 +375,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     return (
       <div className="screen page-screen online-screen">
         <header className="arcade-header">
-          <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+          <button className="btn-ghost" onClick={onBack}>MENU</button>
           <div className="header-title"><div className="kicker">UP TO 8 OWNERS PER RACE</div><h1>MULTIPLAYER</h1></div>
           <button className="btn-ghost" onClick={() => { if (confirm('Sign out on this device?')) signOut(); }}>{flag(owner.nationality)} {owner.name}</button>
         </header>
@@ -423,7 +423,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
     return (
       <div className="screen page-screen online-screen">
         <header className="arcade-header">
-          <button className="btn-ghost" onClick={() => void leaveRoom()}>◀ LEAVE</button>
+          <button className="btn-ghost" onClick={() => void leaveRoom()}>LEAVE</button>
           <div className="header-title">
             <div className="kicker">{r?.kind === 'private' ? 'PRIVATE ROOM' : 'PUBLIC RACE'} · GIZA ROYAL · 480M</div>
             <h1>{r?.kind === 'private' ? <>PIN <span className="pin-big">{r.pin}</span></> : left !== null && left > 0 ? `OFF IN ${secs(left)}` : 'STARTING…'}</h1>
@@ -468,7 +468,7 @@ export function OnlineScreen({ onBack, onRankings }: { onBack: () => void; onRan
   return (
     <div className="screen page-screen online-screen">
       <header className="arcade-header">
-        <button className="btn-ghost" onClick={onBack}>◀ MENU</button>
+        <button className="btn-ghost" onClick={onBack}>MENU</button>
         <div className="header-title"><div className="kicker">UP TO 8 OWNERS PER RACE</div><h1>MULTIPLAYER</h1></div>
         <button className="btn-ghost" onClick={() => { if (confirm('Sign out on this device?')) signOut(); }}>{flag(owner.nationality)} {owner.name}</button>
       </header>
