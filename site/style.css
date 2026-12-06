@@ -4,14 +4,15 @@
 @font-face { font-family: 'Exo 2'; font-weight: 900; font-style: italic; font-display: swap; src: url(assets/fonts/exo-2-latin-900-italic.woff2) format('woff2'); }
 
 :root {
-  --ink: #060a22;
-  --navy: #0b1440;
-  --navy-2: #121d58;
-  --line: rgba(255, 255, 255, 0.1);
-  --text: #e9ecf8;
-  --muted: #9aa3c7;
-  --gold: #ffcc22;
-  --gold-2: #ff9f1a;
+  --ink: #05060c;
+  --navy: #0a1230;
+  --navy-2: #121a40;
+  --line: rgba(230, 198, 125, 0.18);
+  --text: #f1ece2;
+  --muted: #a9a59b;
+  --gold: #e6c67d;
+  --gold-2: #b8893a;
+  --gold-hi: #ffe7a8;
   --cyan: #46c8ff;
   --red: #e5262b;
   --blue: #2a6cff;
@@ -169,3 +170,54 @@ section { padding: clamp(3.5rem, 8vw, 6.5rem) 1.25rem; }
 .moment-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
 .moment-grid figure:hover img { transform: scale(1.05); }
 .moment-grid figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem 1rem 0.7rem; background: linear-gradient(transparent, rgba(0,0,0,0.8)); font-weight: 800; font-style: italic; letter-spacing: 0.02em; }
+
+/* ---------- the premium clubhouse look (matches the game's main menu) ---------- */
+body { background: radial-gradient(ellipse at 50% 0%, #0f1736 0%, var(--ink) 55%) fixed, var(--ink); }
+a { color: var(--gold); }
+.eyebrow { color: var(--gold); }
+.section-head h2 { background: linear-gradient(180deg, #ffffff 0%, #e9e4d8 45%, #b9ad94 100%); -webkit-background-clip: text; background-clip: text; }
+.btn-gold { color: #1d1405; background: linear-gradient(180deg, #fff1c6 0%, #e6c67d 40%, #b8893a 100%); border: 1px solid #fff0c4; box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 8px 26px rgba(214, 170, 80, 0.35), inset 0 1px 0 rgba(255,255,255,0.7); }
+.btn-gold:hover { box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 22px rgba(255, 210, 120, 0.55), 0 8px 26px rgba(214, 170, 80, 0.4), inset 0 1px 0 rgba(255,255,255,0.7); }
+.btn-glass { border-color: rgba(230, 198, 125, 0.45); background: rgba(10, 10, 14, 0.55); }
+.btn-glass:hover { background: rgba(30, 26, 18, 0.7); box-shadow: 0 0 16px rgba(230, 198, 125, 0.25); }
+.btn:active { transform: scale(0.97); }
+.nav { background: rgba(5, 6, 12, 0.78); border-bottom: 1px solid rgba(230, 198, 125, 0.28); box-shadow: 0 1px 0 rgba(0,0,0,0.6); }
+.nav-brand img { height: 42px; }
+.nav-links a:hover { color: var(--gold-hi); }
+.hero-bg img { object-position: 50% 30%; }
+.hero-bg::after { background: radial-gradient(ellipse at 50% 30%, rgba(5,6,12,0.1), rgba(5,6,12,0.7) 70%), linear-gradient(180deg, rgba(5,6,12,0.55) 0%, rgba(5,6,12,0.15) 40%, var(--ink) 100%); }
+.hero-logo { width: min(700px, 90vw); filter: drop-shadow(0 12px 30px rgba(0,0,0,0.65)); animation: crest-in 1s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes crest-in { from { opacity: 0; transform: scale(0.85) translateY(-16px); } to { opacity: 1; transform: none; } }
+.tagline em { color: var(--gold-hi); }
+.lede { color: #e2dccd; }
+.pill { background: rgba(230, 198, 125, 0.12); color: var(--gold-hi); border-color: rgba(230, 198, 125, 0.45); }
+.latest a { color: var(--gold-hi); }
+.game-frame { border: 2px solid var(--gold); box-shadow: 0 0 0 1px #000, 0 30px 80px rgba(0,0,0,0.65); }
+.feature-media img, .moment-grid figure { border: 2px solid rgba(230, 198, 125, 0.55); box-shadow: 0 0 0 1px #000, 0 24px 60px rgba(0,0,0,0.55); }
+.feature-copy p, .style-card span, .ctl span { color: #d6d0c3; }
+.stats li, .ctl, .style-card, .phase, .note { background: linear-gradient(180deg, rgba(26, 24, 20, 0.85), rgba(8, 8, 12, 0.9)); border: 1px solid rgba(230, 198, 125, 0.35); box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.08); }
+.stats b, .style-card b { color: var(--gold-hi); }
+.styles { background: linear-gradient(180deg, transparent, rgba(10, 18, 48, 0.55) 30%, rgba(10, 18, 48, 0.55) 70%, transparent); }
+.phase.done { border-color: rgba(230, 198, 125, 0.6); }
+.phase.done .phase-n { background: linear-gradient(180deg, #fff1c6, #e6c67d 45%, #b8893a); color: #1d1405; }
+.phase.done em { color: var(--gold-hi); }
+.phase.active { border-color: rgba(120, 170, 255, 0.55); box-shadow: 0 0 26px rgba(80, 130, 255, 0.15); }
+.phase.active .phase-n { background: linear-gradient(180deg, #5d8cff, #1d3fa8); color: #fff; }
+.phase.active em { color: #9fbcff; }
+.chip { border-color: rgba(230, 198, 125, 0.35); }
+.chip.on { color: #1d1405; background: var(--gold); border-color: var(--gold); }
+.note-ver { color: #1d1405; background: linear-gradient(180deg, #fff1c6, #e6c67d); }
+.footer { border-top: 1px solid rgba(230, 198, 125, 0.25); }
+.footer img { opacity: 1; }
+.moment-grid figcaption { color: #fff3d6; }
+
+/* the clubhouse: the game's own menu buttons */
+.club-grid { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 1.4vw, 1.1rem); }
+.club-tile { display: block; aspect-ratio: 345 / 204; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.55)); transition: transform 0.18s cubic-bezier(.2,.9,.3,1.2), filter 0.22s ease; }
+.club-tile img { width: 100%; height: 100%; object-fit: contain; }
+.club-tile:hover, .club-tile:focus-visible { outline: none; transform: translateY(-4px) scale(1.025); filter: drop-shadow(0 0 10px rgba(255,208,112,0.75)) drop-shadow(0 0 22px rgba(255,190,80,0.35)) drop-shadow(0 12px 16px rgba(0,0,0,0.55)); }
+.club-tile:active { transform: scale(0.97); }
+.club-note { max-width: 760px; margin: 2rem auto 0; text-align: center; color: #d6d0c3; }
+@media (max-width: 860px) { .club-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .club-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } .club-tile { transition: none; } }
